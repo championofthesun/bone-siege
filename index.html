@@ -520,11 +520,13 @@ svg.ico.sm{width:18px;height:18px}
 /* the results: a scroll laid over the battle board, the title on a ribbon, stars stamped as wax seals */
 #game.paper #result{background:radial-gradient(ellipse 95% 70% at 50% 40%,rgba(36,20,8,.08),rgba(36,20,8,.58))!important;justify-content:flex-start}
 #game.paper #result::after,.paper #result .res-rays,.paper #result .res-hero{display:none!important}
-#game.paper #result .res-slip{display:flex;flex-direction:column;align-items:center;gap:5px;position:relative;width:min(88%,400px);margin-top:calc(env(safe-area-inset-top) + 13vh + 40px);border-style:solid;border-width:50px 38px 50px;border-image:url(models/paper/a/ui/scroll.webp) 18.5% 14% 18.5% 14% fill/50px 38px 50px stretch;filter:drop-shadow(0 16px 18px rgba(30,15,4,.5));padding:4px 2px 0}
+#game.paper #result{container-type:inline-size}
+#game.paper #result .res-slip{--cw:min(88vw,400px);display:flex;flex-direction:column;align-items:center;gap:7px;position:relative;width:var(--cw);margin-top:calc(env(safe-area-inset-top) + 9vh);border-style:solid;border-width:calc(var(--cw) * .2312) calc(var(--cw) * .1105) calc(var(--cw) * .131);border-image:url(models/paper/a/ui/scroll_ribbon.webp) 23.04% 11.05% 13.05% 11.05% fill/calc(var(--cw) * .2312) calc(var(--cw) * .1105) calc(var(--cw) * .131) stretch;filter:drop-shadow(0 16px 18px rgba(30,15,4,.5));padding:2px 16px 6px} /* (v202as) the ribbon is part of the scroll now; the text keeps clear of its edges */
+@supports (width:1cqw){#game.paper #result .res-slip{--cw:min(88cqw,400px)} #game.paper #result .res-sub{font-size:clamp(14px,4.3cqw,17px)!important} #game.paper #result .res-hint{font-size:clamp(11.5px,3.5cqw,14px)!important;white-space:nowrap} #game.paper #result .res-prog span{font-size:clamp(12px,3.6cqw,15px)!important}} /* (narrow phones: the lines fit the parchment) */
 #game.paper #result.on .res-slip{animation:slipIn .62s cubic-bezier(.2,1.2,.4,1) both}
 @keyframes slipIn{from{transform:translateY(-34px) scale(.92) rotate(-2deg);opacity:0}}
-.paper #result .res-title{position:absolute;top:-146px;left:-12%;right:-12%;height:clamp(64px,19vw,88px);margin:0;display:flex;align-items:center;justify-content:center;padding-bottom:.42em;background:url(models/paper/a/ui/ribbon.webp) center/100% 100% no-repeat;font-family:var(--pk-fell)!important;font-size:clamp(28px,8.6vw,40px)!important;letter-spacing:.5px;color:#fff4d8!important;-webkit-text-stroke:0!important;text-shadow:0 2px 0 #5a1010!important;filter:drop-shadow(0 5px 4px rgba(40,10,5,.35))}
-.paper #result .res-stars{margin:14px 0 0;gap:2px;align-items:center}
+.paper #result .res-title{position:absolute;top:calc(var(--cw) * -.2312);left:calc(var(--cw) * -.1105);width:var(--cw);right:auto;height:calc(var(--cw) * .2312);margin:0;display:flex;align-items:center;justify-content:center;padding:0;background:none;font-family:var(--pk-fell)!important;font-size:clamp(28px,8.6vw,40px)!important;letter-spacing:.5px;color:#fff4d8!important;-webkit-text-stroke:0!important;text-shadow:0 2px 0 #5a1010!important;filter:drop-shadow(0 5px 4px rgba(40,10,5,.35))}
+.paper #result .res-stars{margin:6px 0 0;gap:2px;align-items:center}
 .paper #result .res-stars svg{display:none}
 .paper #result .res-stars img.seal{width:clamp(44px,12vw,54px);opacity:.22;filter:grayscale(1) sepia(.5);transform:scale(.88)}
 .paper #result .res-stars img.seal:nth-of-type(2){width:clamp(58px,16vw,70px)}
@@ -1030,7 +1032,7 @@ svg.ico.sm{width:18px;height:18px}
 
     <div class="res-slip">
     <div class="res-hero" id="resHero"><svg class="res-crown" viewBox="0 0 40 24"><use href="#i-crown"/></svg><svg class="res-ico" id="resIco" viewBox="0 0 48 44"><use id="resIcoUse" href="#i-slime"/></svg></div>
-    <div class="res-title" id="resTitle">VICTORY!</div>
+    <div class="res-title" id="resTitle" data-band=".2 .78 .4709 .2148 .434">VICTORY!</div>
     <div class="res-stars" id="resStars"><svg viewBox="0 0 24 24"><use href="#i-star"/></svg><svg viewBox="0 0 24 24"><use href="#i-star"/></svg><svg viewBox="0 0 24 24"><use href="#i-star"/></svg></div>
     <div class="res-sub" id="resSub"></div>
     <div class="res-prog" id="resProg"><div class="res-bar"><i id="resProgFill"></i></div><span id="resProgTxt"></span></div>
@@ -5464,9 +5466,10 @@ function bendTitle(el) {
   const w = el.clientWidth, h = el.clientHeight; if (!w || !h) { if ((el._btTry = (el._btTry || 0) + 1) < 30) setTimeout(() => bendTitle(el), 150); return; } el._btTry = 0; // (not on screen yet: look again shortly)
   if (keep && el.dataset.bw === w + 'x' + h + txt) return; el.dataset.bw = w + 'x' + h + txt;
   const cs = getComputedStyle(el); let fs = parseFloat(cs.fontSize); const x = BEND.cx || (BEND.cx = document.createElement('canvas').getContext('2d'));
-  fs = Math.min(fs, h * .335); x.font = `${cs.fontWeight} ${fs}px ${cs.fontFamily}`; const tw = x.measureText(txt).width + txt.length * (parseFloat(cs.letterSpacing) || 0), room = w * .58; if (tw > room) fs *= room / tw; // (v202k: the red band is 42% of the ribbon tall; the letters stay inside it)
-  const b = fs * .35, y0 = (h * .464 + b).toFixed(1), yc = (h * .128 + b).toFixed(1), id = 'btp' + (++BEND.n), esc = txt.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  el.innerHTML = `<span class="bt-t">${esc}</span><svg class="bt" viewBox="0 0 ${w} ${h}" aria-hidden="true"><path id="${id}" d="M${(w * .14).toFixed(1)} ${y0} Q${(w / 2).toFixed(1)} ${yc} ${(w * .86).toFixed(1)} ${y0}" fill="none"/><text style="font-size:${fs.toFixed(1)}px;stroke-width:${(fs * .09).toFixed(1)}px"><textPath href="#${id}" startOffset="50%" text-anchor="middle">${esc}</textPath></text></svg>`;
+  const G0 = (el.dataset.band || '').split(' ').map(Number), bd = G0.length === 5 ? G0 : [.14, .86, .464, .128, 1.005]; // (v202as) a ribbon's own band: its ends, the height of its middle line at the ends and the curve's pull, and the band's height
+  fs = Math.min(fs, h * bd[4] * (G0.length === 5 ? .6 : .335)); x.font = `${cs.fontWeight} ${fs}px ${cs.fontFamily}`; const tw = x.measureText(txt).width + txt.length * (parseFloat(cs.letterSpacing) || 0), room = w * (bd[1] - bd[0]) * (G0.length === 5 ? .88 : .806); if (tw > room) fs *= room / tw; // (v202k: the letters stay inside the red band, clear of its gold edges)
+  const b = fs * .35, y0 = (h * bd[2] + b).toFixed(1), yc = (h * bd[3] + b).toFixed(1), id = 'btp' + (++BEND.n), esc = txt.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  el.innerHTML = `<span class="bt-t">${esc}</span><svg class="bt" viewBox="0 0 ${w} ${h}" aria-hidden="true"><path id="${id}" d="M${(w * bd[0]).toFixed(1)} ${y0} Q${(w * (bd[0] + bd[1]) / 2).toFixed(1)} ${yc} ${(w * bd[1]).toFixed(1)} ${y0}" fill="none"/><text style="font-size:${fs.toFixed(1)}px;stroke-width:${(fs * .09).toFixed(1)}px"><textPath href="#${id}" startOffset="50%" text-anchor="middle">${esc}</textPath></text></svg>`;
 }
 function bendWatch(el) { if (!el) return; if (!BEND.ro) BEND.ro = new ResizeObserver(es => es.forEach(e => bendTitle(e.target))); BEND.ro.observe(el); bendTitle(el); }
 for (const el of document.querySelectorAll('#map .map-title, #rewards > .map-title, #resTitle')) bendWatch(el); if (document.fonts) document.fonts.ready.then(() => document.querySelectorAll('.map-title, #resTitle').forEach(el => { el.dataset.bw = ''; bendTitle(el); }));
