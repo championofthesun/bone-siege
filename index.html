@@ -1249,7 +1249,7 @@ let BOMB_K = 1, ARCH_K = 1;       // how many bomb skeletons and bone archers ov
 let CHARGE_HITK = 1, CHARGE_HPK = 1.5, LATE_K = .065; // LATE_K: how fast the horde keeps growing past level 20 (levels out at 2.1×) // gatehouse damage and toughness of charging brutes overall
 const chargeHit = () => Math.round(CHARGE_HITK * (10 + eff(G.level))); // about a quarter of a typical gatehouse at that level: miss three and you're done
 // fails = attempts lost on this level since the last win; each one quietly softens it (castle up to 50% weaker, faster on bosses), so there are no walls
-const LV_ADJ = { 8: 1.1, 9: 1.15, 12: 1.08, 18: 1.08, 19: 1.2, 22: 1.08, 23: 1.1, 24: 1.15, 25: 1.08, 27: 1.12, 28: 1.1, 30: .75, 33: 1.1, 34: 1.12, 38: 1.3, 40: 1.22, 41: .88, 42: .94, 43: 1.12, 44: 1.12, 45: .72, 47: 1.12, 48: 1.1, 49: 1.04, 50: .8 }, BOON_GROW = .028; // (by campaigns)
+const LV_ADJ = { 8: 1.1, 9: 1.15, 11: 1.18, 12: 1.27, 13: 1.18, 14: 1.08, 15: 1.05, 16: 1.25, 17: 1.25, 18: 1.27, 19: 1.44, 21: 1.12, 22: 1.3, 23: 1.23, 24: 1.38, 25: 1.24, 26: 1.2, 27: 1.25, 28: 1.3, 30: .7, 31: 1.05, 33: 1.16, 34: 1.18, 35: 1.05, 36: 1.05, 37: .93, 38: 1.3, 39: .85, 40: 1.22, 41: .79, 42: .85, 43: 1.12, 44: 1.12, 45: .65, 47: 1.12, 48: 1.1, 49: 1.04, 50: .7 }, BOON_GROW = .028; // (by campaigns; v202as21: worlds 2-3 given some bite, the late spikes eased, from 6-8 bot campaigns per pass)
 function levelCfg(n, fails = 0) {
   const e = eff(n);
   const ease = Math.max(isBoss(n) || e > 20 ? .4 : .5, 1 - (isBoss(n) || e > 20 ? .16 : .12) * fails);
@@ -4413,7 +4413,7 @@ function chargeCall() { meleeDuck(1.2); smp('send', .42, .02); } // recorded: a 
 // a bowstring's twang and the arrow's whip; a mage's bolt: two rising notes a fifth apart and a hiss
 function bowTwang() { smp('bow', .19, .08); } // recorded: an arrow's swing (archers and the guard tower)
 function mageCast() { smp('mage', .36, .05); } // recorded: a fire spell
-const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+const buzz = ms => { try { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(ms); } catch (e) {} }; // (not before the first tap: browsers refuse it and log an error each time)
 function noiseBuf(ac) { if (!ac._nz) { const b = ac.createBuffer(1, ac.sampleRate, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; ac._nz = b; } return ac._nz; }
 function noise(dur, vol, type, freq, slideTo) {
   if (!actx || muted) return; const t = actx.currentTime, src = actx.createBufferSource(), f = actx.createBiquadFilter(), g = actx.createGain();
@@ -8068,7 +8068,7 @@ window.__CR = {
   G, ants, beetles, get save() { return save; }, get PA() { return PA; }, get DIR() { return DIR; }, get GHUD() { return GHUD; }, pause: () => pauseGame(), musicProbe, winProbe, start: startPlay, menu: showMenu, tale: (k, at) => { psStart(k); if (at) PS.t = at; }, get PS() { return PS; }, get RI() { const m = renderer.info.memory, r = renderer.info.render; return { geo: m.geometries, tex: m.textures, progs: (renderer.info.programs || []).length, calls: r.calls, tris: r.triangles, scene: scene.children.length, paG: PA.g ? PA.g.children.length : 0 }; }, win: () => win(), ending: () => startEnding(), arrival: () => { const p = G.practice; G.practice = false; delete (save.scenes || {})["a" + G.level]; const r = arrival(); G.practice = p; return r; },
   step(sec, opts = {}) { const n = Math.round(sec * 60); for (let i = 0; i < n; i++) { if (opts.aim) G.lx = opts.aim(G); if (opts.fire !== undefined) G.firing = opts.fire; if (opts.giant) sendGiant(); update(1 / 60); } render(); return { mode: G.mode, ants: ants.n, beetles: beetles.n, fort: Math.ceil(G.fortHp), nest: Math.ceil(G.nestHp), t: +G.t.toFixed(1) }; },
   boonAfter(C) { const sv = { boons: { w: boonWorld(C.lv), list: C.boons } }; if (C.lv < 2) return; boonTake(sv, C.lv, null); const ids = boonOffer(sv, C.lv, Math.random); boonTake(sv, C.lv, ids[(Math.random() * ids.length) | 0]); C.boons = sv.boons.list; },
-  UPG, upCost, freshSave, levelCfg, coinFly, TIERS, get world() { return world; }, get KK() { return KK; },
+  UPG, upCost, freshSave, levelCfg, coinFly, TIERS, LV_ADJ, get world() { return world; }, get KK() { return KK; },
   dumpAtlas() { const w = ATLAS_W, h = ATLAS_H, px = new Uint8Array(w * h * 4); renderer.readRenderTargetPixels(crowdAtlas, 0, 0, w, h, px); const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const x = cv.getContext('2d'), im = x.createImageData(w, h); for (let y = 0; y < h; y++) im.data.set(px.subarray((h - 1 - y) * w * 4, (h - y) * w * 4), y * w * 4); x.putImageData(im, 0, 0); return cv; }, /* debug: the baked crowd sprite sheet */
   setPR(k) { pixelRatio = prCap = k; renderer.setPixelRatio(k); resize(); }, setLowQ(on) { setLowQuality(on); },
   get WL() { return WL; }, voiceProbe, VOICE, get camera() { return camera; }, setFov(f) { camera.fov = f; camera.updateProjectionMatrix(); }, get HZ() { return HZ; }, get geysers() { return geysers; }, setWl(hpk, ward, fall) { WL_HPK = hpk; WL_WARD = ward; WL_FALL = fall; }, // debug: render sharper for close-up screenshots
@@ -8604,7 +8604,7 @@ function clearEnding() { // everything the ending put on stage or put away
   scene.remove(E.g);
   $('cine').classList.remove('on', 'end', 'dir'); endCap(''); dirTitle(); gameEl.classList.remove('cinema');
   if (laneWalls) laneWalls.visible = true; sawGroup.visible = fortDress.visible = aim.visible = launcher.visible = true; campShow(); paladin.visible = false; paladin.scale.setScalar(PAL_S); paladin.rotation.y = Math.PI; if (palRig) palRig.visible = true; for (const o of paladin.children) if (o.isSprite) o.visible = true;
-  ants.n = beetles.n = P.n = 0; clearBones(); if (horse) { horse.body.position.y = horse.body.rotation.x = 0; horseGait(0, 1); } resize();
+  ants.n = beetles.n = P.n = 0; clearBones(); if (horse) { horse.body.position.y = horse.body.rotation.x = 0; for (const L of palLegs || []) L.hip.rotation.x = L.knee.rotation.x = 0; } resize(); // (v202as21: horseGait had been pruned, and this threw, so the ending never reached its results card)
 }
 function finishEnding() {
   if (!G.end) return; const replay = !!G.fin; clearEnding(); if (worldSt !== 0) applyWorld(HALLW, 0); king.visible = kingCrown.visible = false;
