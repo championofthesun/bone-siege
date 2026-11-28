@@ -5068,7 +5068,7 @@ function paGate(grp, g) { // the gate as a painted signpost standing on the page
   Object.assign(p.material, { map: tex, transparent: false, alphaTest: .5, depthWrite: true }); p.material.needsUpdate = true; p.position.set(0, 0, 0); p.rotation.set(-.38, 0, 0); p.renderOrder = 0; p.userData.pa = true; // (the army marches through the gates: a soldier nearer the reader stands in front of the sign)
   if (grp.userData.bar) { grp.userData.bar.position.set(0, B[2] * H + .2, .04); } // a +N gate's recharge bar sits along the foot of the board
   const iceG = grp.userData.ice; if (iceG) { for (const c of iceG.children) if (c.isMesh) c.visible = false; // (v202ar) a frozen gate: a paper slab of ice hung over the board and a spray of ice spikes at its foot, in place of the glassy 3D ice
-    const pm = (n, w, h, x, y, z, fl) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: paTex('fx/' + n), alphaTest: .5, side: THREE.DoubleSide, toneMapped: false, fog: false })); m.position.set(x, y, z); m.rotation.x = -.38; if (fl) m.scale.x = -1; m.renderOrder = 1; iceG.add(m); };
+    const pm = (n, w, h, x, y, z, fl) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: paTex('fx/' + n), alphaTest: .5, alphaToCoverage: true, side: THREE.DoubleSide, toneMapped: false, fog: false })); m.position.set(x, y, z); m.rotation.x = -.38; if (fl) m.scale.x = -1; m.renderOrder = 1; iceG.add(m); };
     const sh = W * 1.1 / PFX_DIM.iceslab, kw = W * .34, kh = kw / PFX_DIM.icespikes; pm('iceslab', W * 1.1, sh, 0, H + sh * .12, .12); pm('icespikes', kw, kh, -W * .4, kh * .4, .26); pm('icespikes', kw, kh, W * .4, kh * .4, .26, true); } // the slab hangs along the board's top edge and the spikes stand at its feet, so the number stays readable
 }
 function paGrain(c, w, h, n = 260) { c.save(); c.globalCompositeOperation = 'source-atop'; for (let i = 0; i < n; i++) { c.fillStyle = Math.random() < .55 ? 'rgba(70,40,15,.14)' : 'rgba(255,250,235,.18)'; c.fillRect(Math.random() * w, Math.random() * h, 1.3, 1.3); } c.restore(); } /* paper grain on a drawn piece */
@@ -5140,7 +5140,7 @@ function paTex(n) { if (PA.w && PA_WKEYS[PA.w] && PA_WKEYS[PA.w].has(n)) n = PA_
 function paCard(n, h, x, z, o = {}) { // a cut-out h tall standing on the page at (x, z), its top leaning back toward the reader
   const u = o.u || [0, 1], v = o.v || [0, 1], w = h * PA_DIM[n] * (u[1] - u[0]) / (v[1] - v[0]), geo = new THREE.PlaneGeometry(w, h).translate(0, h / 2, 0);
   if (o.u || o.v) { const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, u[0] + uv.getX(i) * (u[1] - u[0]), v[0] + uv.getY(i) * (v[1] - v[0])); } // just part of the picture
-  const c = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: paTex(n), alphaTest: .5, side: THREE.DoubleSide, toneMapped: false, fog: false }));
+  const c = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: paTex(n), alphaTest: .5, alphaToCoverage: true, side: THREE.DoubleSide, toneMapped: false, fog: false }));
   c.position.set(x, o.y || 0, z); c.rotation.set(-(o.lean === undefined ? .3 : o.lean), o.ry || 0, 0); /* leaning back, like a pop-up page facing the reader's raised eye */ if (o.flip) c.scale.x = -1; PA.g.add(c);
   c.userData.sh = new THREE.Object3D(); // (v202ad) no shadow on the page: the World 1 look was built without any (the old blob never drew), and every cast shadow tried since looked stuck on. paCast() is kept for reference
   return c;
@@ -5203,25 +5203,25 @@ const paKeep = o => o === king || o.userData.holder || WL.built.some(b => b && b
 const PA_THROW = { 0: 'cleaver_t', 1: 'fx/scarab', 2: 'fx/spear', 3: 'fx/lavark', 4: 'fx/skullorb', [-1]: 'fx/skullorb' };
 function paSaws() { // (v202ar) the bone saw's blade as a paper cut-out (it spins with the 3D blade's group); the slot in the road stays
   for (const sw of saws) { if (sw.pa) continue; sw.pa = true; for (const c of sw.g.children) if (c !== sw.blade) c.visible = false; for (const c of sw.blade.children) c.visible = false;
-    const h = 2.3, m = new THREE.Mesh(new THREE.PlaneGeometry(h * PFX_DIM.sawblade, h), new THREE.MeshBasicMaterial({ map: paTex('fx/sawblade'), alphaTest: .5, side: THREE.DoubleSide, toneMapped: false, fog: false })); sw.blade.add(m);
+    const h = 2.3, m = new THREE.Mesh(new THREE.PlaneGeometry(h * PFX_DIM.sawblade, h), new THREE.MeshBasicMaterial({ map: paTex('fx/sawblade'), alphaTest: .5, alphaToCoverage: true, side: THREE.DoubleSide, toneMapped: false, fog: false })); sw.blade.add(m);
     if (sw.slot && !sw.slot.userData.pa) { const S = sw.slot; S.userData.pa = true; const L = Math.min(2 * LANE - .5, (sw.range || 2) * 2 + 1.7) + .5; /* (the track's own length, as sawSlot has it) */ for (const c of S.children) c.visible = false; // (v202as) the slot: a groove inked on the page
       const t = PA.groove || (PA.groove = canvasTex(512, 64, (x, w, hh) => { x.fillStyle = '#e7d8b8'; x.beginPath(); x.roundRect(4, 8, w - 8, hh - 16, 22); x.fill(); x.fillStyle = '#7b5634'; x.beginPath(); x.roundRect(14, 20, w - 28, hh - 40, 12); x.fill(); x.lineWidth = 4; x.strokeStyle = '#4a2c14'; x.beginPath(); x.roundRect(4, 8, w - 8, hh - 16, 22); x.stroke(); x.beginPath(); x.roundRect(14, 20, w - 28, hh - 40, 12); x.stroke(); x.fillStyle = '#4a2c14'; for (let k = 40; k < w - 30; k += 56) { x.beginPath(); x.arc(k, 14, 3, 0, 7); x.arc(k, hh - 14, 3, 0, 7); x.fill(); } }));
       const g = new THREE.Mesh(new THREE.PlaneGeometry(L, .62), new THREE.MeshBasicMaterial({ map: t, alphaTest: .5, depthWrite: false, toneMapped: false, fog: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 })); g.rotation.x = -Math.PI / 2; g.position.y = .035; S.add(g); } } // (drawn with the page, under the gate signs)
 }
 function paTower() { // the Guard Tower as a paper cut-out standing where the 3D one did
-  if (!turret.visible) return; if (!PA.tower || PA.tower.parent !== turret) { const h = (TOWER_TOP || 1.7) / .62; PA.tower = new THREE.Mesh(new THREE.PlaneGeometry(h * PFX_DIM.tower, h).translate(0, h / 2, 0), new THREE.MeshBasicMaterial({ map: paTex('fx/tower'), alphaTest: .5, side: THREE.DoubleSide, toneMapped: false, fog: false })); PA.tower.rotation.x = -.25; turret.add(PA.tower); }
+  if (!turret.visible) return; if (!PA.tower || PA.tower.parent !== turret) { const h = (TOWER_TOP || 1.7) / .62; PA.tower = new THREE.Mesh(new THREE.PlaneGeometry(h * PFX_DIM.tower, h).translate(0, h / 2, 0), new THREE.MeshBasicMaterial({ map: paTex('fx/tower'), alphaTest: .5, alphaToCoverage: true, side: THREE.DoubleSide, toneMapped: false, fog: false })); PA.tower.rotation.x = -.25; turret.add(PA.tower); }
   for (const c of turret.children) if (c !== PA.tower && c !== turretHead && c.visible) { c.visible = false; c.userData.paHid = true; } for (const c of turretHead.children) if (c.visible) { c.visible = false; c.userData.paHid = true; } PA.tower.visible = true;
 }
 const squireRides = () => onRoadLv(G.level || save.level); // (v202as) on the Endless Road Rowan holds the wall: his squire rides his horse for you
 function paPaladin() { // Rowan the Paladin as a paper puppet: two gallop strides while he charges, rearing at the end of it, standing otherwise
   const P = G.pal || (DIR.s && paladin.visible ? { ph: G.t * 13, rear: -1 } : null), on = paladin.visible && !!P, who = squireRides() ? 'sq' : 'pal'; PA.riders = PA.riders || {};
   if (!PA.riders[who]) { const g = PA.riders[who] = { g: new THREE.Group(), m: {} }; PA.g.add(g.g); for (const k of ['gallop', 'charge', 'rear', 'stand']) { const h = 4.3 * (k === 'rear' ? 1.25 : k === 'stand' ? 1.12 : k === 'charge' ? .91 : 1) * (who === 'sq' ? { gallop: 1, charge: .861, rear: 1.023, stand: 1.003 }[k] : 1) /* (the squire's sheet drawn at Rowan's scale: its cards' own heights) */, w = h * PFX_DIM[who + '_' + k];
-    const m = g.m[k] = new THREE.Mesh(new THREE.PlaneGeometry(w, h).translate(0, h / 2, 0), new THREE.MeshBasicMaterial({ map: paTex('fx/' + who + '_' + k), alphaTest: .5, side: THREE.DoubleSide, toneMapped: false, fog: false })); m.rotation.x = -.28; m.visible = false; g.g.add(m); } }
+    const m = g.m[k] = new THREE.Mesh(new THREE.PlaneGeometry(w, h).translate(0, h / 2, 0), new THREE.MeshBasicMaterial({ map: paTex('fx/' + who + '_' + k), alphaTest: .5, alphaToCoverage: true, side: THREE.DoubleSide, toneMapped: false, fog: false })); m.rotation.x = -.28; m.visible = false; g.g.add(m); } }
   for (const k in PA.riders) PA.riders[k].g.visible = on && k === who; PA.pal = PA.riders[who]; if (!on) return; for (const c of paladin.children) if (c.visible) { c.visible = false; c.userData.paHid = true; }
   const pose = P.rear >= 0 ? 'rear' : P.ph !== undefined ? (Math.floor(P.ph / Math.PI) % 2 ? 'charge' : 'gallop') : 'stand'; for (const k in PA.pal.m) PA.pal.m[k].visible = k === pose;
   paladin.getWorldPosition(_paV); PA.pal.g.position.copy(_paV); PA.pal.g.position.y = pose === 'rear' ? 0 : Math.abs(Math.sin((P.ph || 0) * .5)) * .25;
 }
-function paStand(n, h, parent, x = 0, z = 0, lean = .25) { const w = h * (PFX_DIM[n] || PA_DIM[n] || 1), m = new THREE.Mesh(new THREE.PlaneGeometry(w, h).translate(0, h / 2, 0), new THREE.MeshBasicMaterial({ map: paTex(n in PFX_DIM ? 'fx/' + n : n), alphaTest: .5, side: THREE.DoubleSide, toneMapped: false, fog: false })); m.position.set(x, 0, z); m.rotation.x = -lean; parent.add(m); return m; } // (v202ar)
+function paStand(n, h, parent, x = 0, z = 0, lean = .25) { const w = h * (PFX_DIM[n] || PA_DIM[n] || 1), m = new THREE.Mesh(new THREE.PlaneGeometry(w, h).translate(0, h / 2, 0), new THREE.MeshBasicMaterial({ map: paTex(n in PFX_DIM ? 'fx/' + n : n), alphaTest: .5, alphaToCoverage: true, side: THREE.DoubleSide, toneMapped: false, fog: false })); m.position.set(x, 0, z); m.rotation.x = -lean; parent.add(m); return m; } // (v202ar)
 function paKerbs() { // (v202ar) the lane walls as painted kerbs on the page: a row of cut-stone blocks inked flat, in place of the 3D ones
   const w = G.walls; if (!laneWalls || !w || laneWalls.userData.pa) return; laneWalls.userData.pa = true; for (const c of laneWalls.children) c.visible = false;
   const t = PA.kerb || (PA.kerb = canvasTex(64, 512, (x, cw, ch) => { const n = 9, bh = ch / n; for (let i = 0; i < n; i++) { const y = i * bh + 2; x.fillStyle = i % 2 ? '#d9cdb4' : '#e6dbc3'; x.beginPath(); x.roundRect(5, y, cw - 10, bh - 4, 6); x.fill(); x.lineWidth = 3; x.strokeStyle = '#5a3c22'; x.stroke(); x.fillStyle = 'rgba(90,60,34,.18)'; x.fillRect(8, y + bh - 12, cw - 16, 5); } }));
@@ -5239,22 +5239,22 @@ function paHide() { world.visible = campWall.visible = hoard.visible = nest.visi
       const n = PA_THROW[ks.who] || 'fx/skullorb'; if (!ks.pa || ks.pa.parent !== ks.thrown || ks.paN !== n) { ks.pa = new THREE.Sprite(new THREE.SpriteMaterial({ map: paTex(n), alphaTest: .4, depthWrite: false, toneMapped: false })); const h = n === 'cleaver_t' ? 2.1 : 1.5; ks.pa.scale.set(h * (n === 'cleaver_t' ? PA_DIM.cleaver_t : PFX_DIM[n.slice(3)] || 1), h, 1); ks.thrown.add(ks.pa); ks.paN = n; }
       for (const c of ks.thrown.children) if (c !== ks.pa && c.visible) { c.visible = false; c.userData.paHid = true; } ks.pa.visible = true; ks.pa.material.rotation -= n === 'fx/spear' ? 0 : n === 'fx/skullorb' ? .05 : .22; ks.glow.visible = false; if (ks.core) ks.core.visible = false; } }
   if (PAPER === 'a') for (const c of P2.v.cl || []) if (c && c.q) { // Grimbald's thrown cleavers: a painted cut-out stands in for the 3D one
-    if (!c.pa) { const h = 3.3, w = h * PA_DIM.cleaver_t; c.pa = new THREE.Mesh(new THREE.PlaneGeometry(w, h).translate(0, h / 2, 0), new THREE.MeshBasicMaterial({ map: paTex('cleaver_t'), alphaTest: .5, side: THREE.DoubleSide, toneMapped: false, fog: false })); c.pa.rotation.x = -.3; c.pa.position.y = -.15; c.q.add(c.pa); }
+    if (!c.pa) { const h = 3.3, w = h * PA_DIM.cleaver_t; c.pa = new THREE.Mesh(new THREE.PlaneGeometry(w, h).translate(0, h / 2, 0), new THREE.MeshBasicMaterial({ map: paTex('cleaver_t'), alphaTest: .5, alphaToCoverage: true, side: THREE.DoubleSide, toneMapped: false, fog: false })); c.pa.rotation.x = -.3; c.pa.position.y = -.15; c.q.add(c.pa); }
     c.pa.visible = true; for (const o of c.q.children) if (o !== c.pa && o.visible) { o.visible = false; o.userData.paHid = true; } }
 } // every frame: the game turns castle pieces back on as it plays
 function paExtras() { // the cannon card (on the real cannon, so it slides and leans with it) and Grimbald's puppet
-  { const ch = 3.6, can = PA.can = new THREE.Mesh(new THREE.PlaneGeometry(ch * PA_DIM.cannon, ch).translate(0, ch / 2, 0), new THREE.MeshBasicMaterial({ map: paTex('cannon'), alphaTest: .5, side: THREE.DoubleSide, toneMapped: false, fog: false }));
+  { const ch = 3.6, can = PA.can = new THREE.Mesh(new THREE.PlaneGeometry(ch * PA_DIM.cannon, ch).translate(0, ch / 2, 0), new THREE.MeshBasicMaterial({ map: paTex('cannon'), alphaTest: .5, alphaToCoverage: true, side: THREE.DoubleSide, toneMapped: false, fog: false }));
   can.position.set(0, 0, .3); launcher.add(can); can.visible = false;
   }
   const gb = PA.gb = { g: new THREE.Group(), m: {} }; PA.g.add(gb.g); gb.g.visible = false;
-  for (const k in PA_GB) { const h = 6.6 * PA_GB[k][1] / PA_GB.idle[1], w = h * PA_GB[k][0], m = gb.m[k] = new THREE.Mesh(new THREE.PlaneGeometry(w, h).translate(0, h / 2, 0), new THREE.MeshBasicMaterial({ map: paTex('gb_' + k), alphaTest: .5, side: THREE.DoubleSide, toneMapped: false, fog: false }));
+  for (const k in PA_GB) { const h = 6.6 * PA_GB[k][1] / PA_GB.idle[1], w = h * PA_GB[k][0], m = gb.m[k] = new THREE.Mesh(new THREE.PlaneGeometry(w, h).translate(0, h / 2, 0), new THREE.MeshBasicMaterial({ map: paTex('gb_' + k), alphaTest: .5, alphaToCoverage: true, side: THREE.DoubleSide, toneMapped: false, fog: false }));
     m.rotation.x = -.28; m.visible = false; gb.g.add(m); }
   if (PAPER === 'a') { const rw = PA.rw = { g: new THREE.Group(), m: {} }; PA.g.add(rw.g); rw.g.visible = false; // (v202as) Rowan, crowned, on the Endless Road
-    for (const k in PA_RW) { const h = 5.6 * PA_RW[k][1] / PA_RW.idle[1], w = h * PA_RW[k][0], m = rw.m[k] = new THREE.Mesh(new THREE.PlaneGeometry(w, h).translate(0, h / 2, 0), new THREE.MeshBasicMaterial({ map: paTex('rowan/gb_' + k), alphaTest: .5, side: THREE.DoubleSide, toneMapped: false, fog: false }));
+    for (const k in PA_RW) { const h = 5.6 * PA_RW[k][1] / PA_RW.idle[1], w = h * PA_RW[k][0], m = rw.m[k] = new THREE.Mesh(new THREE.PlaneGeometry(w, h).translate(0, h / 2, 0), new THREE.MeshBasicMaterial({ map: paTex('rowan/gb_' + k), alphaTest: .5, alphaToCoverage: true, side: THREE.DoubleSide, toneMapped: false, fog: false }));
       m.rotation.x = -.28; m.visible = false; rw.g.add(m); } }
   const sh = new THREE.Mesh(new THREE.PlaneGeometry(7.5, 2.2), PA.sh); sh.rotation.x = -Math.PI / 2; sh.position.set(1.6, .03, -.3); sh.renderOrder = 1; /* (v202ad) not added: no shadows on the page */
   if (PAPER === 'a') { const cp = PA.cp = { g: new THREE.Group(), m: {} }; PA.g.add(cp.g); cp.g.visible = false; // The Carver
-    for (const k in PA_CP) { const h = 5.2 * PA_CP[k][1] / PA_CP.walk[1], w = h * PA_CP[k][0], m = cp.m[k] = new THREE.Mesh(new THREE.PlaneGeometry(w, h).translate(0, h / 2, 0), new THREE.MeshBasicMaterial({ map: paTex('cp_' + k), alphaTest: .5, side: THREE.DoubleSide, toneMapped: false, fog: false }));
+    for (const k in PA_CP) { const h = 5.2 * PA_CP[k][1] / PA_CP.walk[1], w = h * PA_CP[k][0], m = cp.m[k] = new THREE.Mesh(new THREE.PlaneGeometry(w, h).translate(0, h / 2, 0), new THREE.MeshBasicMaterial({ map: paTex('cp_' + k), alphaTest: .5, alphaToCoverage: true, side: THREE.DoubleSide, toneMapped: false, fog: false }));
       m.rotation.x = -.28; m.visible = false; cp.g.add(m); }
     const s2 = new THREE.Mesh(new THREE.PlaneGeometry(5, 1.6), PA.sh); s2.rotation.x = -Math.PI / 2; s2.position.set(1.1, .03, -.2); s2.renderOrder = 1; }
 }
@@ -5395,8 +5395,8 @@ function psStart(key = 0, snap0) {
   PS.layers = [];
   for (const [nm, hk, zk, at, lean, sway] of TL.layers) {
     let h = H * hk, w = h * (PS_DIM[nm] || 1); if (w > W * 1.0) { w = W * 1.0; h = w / PS_DIM[nm]; }
-    const g = new THREE.PlaneGeometry(w, h).translate(0, h / 2, 0), o = new THREE.Mesh(g, basic({ map: paTex(nm), alphaTest: .5, side: THREE.DoubleSide }));
-    o.position.set(0, .004 * (PS.layers.length + 2), SP + zk); o.rotation.x = -Math.PI / 2; sc.add(o);
+    const g = new THREE.PlaneGeometry(w, h).translate(0, h / 2, 0), o = new THREE.Mesh(g, basic({ map: paTex(nm), transparent: true, alphaTest: .01, depthWrite: false, side: THREE.DoubleSide })); // (v202as) blended edges: smooth on a phone
+    o.position.set(0, .004 * (PS.layers.length + 2), SP + zk); o.rotation.x = -Math.PI / 2; o.renderOrder = 2 + PS.layers.length; sc.add(o);
     const sh = new THREE.Mesh(new THREE.PlaneGeometry(w * 1.05, h * .4), basic({ map: blobTex, color: C('#5a3818'), transparent: true, opacity: 0, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.position.set(0, .003, SP + zk - h * .14); sh.renderOrder = 1; sc.add(sh); // its shadow on the page as it stands
     PS.layers.push({ o, sh, at, lean, sway: !!sway });
   }
@@ -5742,7 +5742,7 @@ const PFX_DIM = { ball: 1.0309, arrow: 1.1223, fireball: 1.362, earrow: 1.0396, 
   pal_gallop: 1.0217, pal_charge: 1.2596, pal_rear: .6809, pal_stand: .7385, sq_gallop: 1.0083, sq_charge: 1.4735, sq_rear: .6697, sq_stand: .8356 }; // (v202as) sq_: Rowan's squire in his saddle, on the Endless Road
 const PFX = {}, _fq = new THREE.Quaternion(), _fz = new THREE.Vector3(0, 0, 1), _fa = new THREE.Vector3(), _fb = new THREE.Vector3();
 const paOn = () => PA.on && PAPER === 'a';
-function pfx(n, cap, h) { if (PFX[n]) return PFX[n]; const w = h * (PFX_DIM[n] || 1), m = new THREE.InstancedMesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: paTex('fx/' + n), alphaTest: .5, side: THREE.DoubleSide, toneMapped: false, fog: false }), cap);
+function pfx(n, cap, h) { if (PFX[n]) return PFX[n]; const w = h * (PFX_DIM[n] || 1), m = new THREE.InstancedMesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: paTex('fx/' + n), alphaTest: .5, alphaToCoverage: true, side: THREE.DoubleSide, toneMapped: false, fog: false }), cap);
   m.frustumCulled = false; m.count = 0; m.renderOrder = 2; scene.add(m); return PFX[n] = m; }
 function pfxAngle(a, b) { _fa.copy(a).project(camera); _fb.copy(b).project(camera); return Math.atan2(_fb.y - _fa.y, (_fb.x - _fa.x) * camera.aspect); } // the direction of travel in the picture
 function pfxSet(m, i, pos, ang, sc) { _fq.setFromAxisAngle(_fz, ang); _q.copy(camera.quaternion).multiply(_fq); _m.compose(pos, _q, _s.setScalar(sc)); m.setMatrixAt(i, _m); }
@@ -6321,7 +6321,7 @@ function wlFx(b, dt, at, k) { // a warlord's own signs of life, wherever he stan
 function updateWarlord(dt, play) {
   captainTick(dt, play); holdTick(dt); p2Tick(dt, play);
   // effects keep animating whatever happens
-  for (const s of spikes) { if (s.t <= 0) continue; if (paOn() !== !!s.pa) { if (!s.g0) { s.g0 = s.m.geometry; s.m0 = s.m.material; const h = 1.25; s.g1 = new THREE.PlaneGeometry(h * PFX_DIM.icespikes, h).translate(0, h / 2, 0); s.m1 = new THREE.MeshBasicMaterial({ map: paTex('fx/icespikes'), alphaTest: .5, side: THREE.DoubleSide, toneMapped: false, fog: false }); } s.pa = paOn(); s.m.geometry = s.pa ? s.g1 : s.g0; s.m.material = s.pa ? s.m1 : s.m0; } if (s.pa) s.m.rotation.set(-.25, 0, 0); s.t -= dt; /* (v202ar) on paper: cut-out ice spikes */ const k = s.t > .9 ? (1.1 - s.t) / .2 : s.t < .35 ? s.t / .35 : 1; s.m.scale.y = Math.max(.01, k * 1.2); if (s.t <= 0) s.m.visible = false; }
+  for (const s of spikes) { if (s.t <= 0) continue; if (paOn() !== !!s.pa) { if (!s.g0) { s.g0 = s.m.geometry; s.m0 = s.m.material; const h = 1.25; s.g1 = new THREE.PlaneGeometry(h * PFX_DIM.icespikes, h).translate(0, h / 2, 0); s.m1 = new THREE.MeshBasicMaterial({ map: paTex('fx/icespikes'), alphaTest: .5, alphaToCoverage: true, side: THREE.DoubleSide, toneMapped: false, fog: false }); } s.pa = paOn(); s.m.geometry = s.pa ? s.g1 : s.g0; s.m.material = s.pa ? s.m1 : s.m0; } if (s.pa) s.m.rotation.set(-.25, 0, 0); s.t -= dt; /* (v202ar) on paper: cut-out ice spikes */ const k = s.t > .9 ? (1.1 - s.t) / .2 : s.t < .35 ? s.t / .35 : 1; s.m.scale.y = Math.max(.01, k * 1.2); if (s.t <= 0) s.m.visible = false; }
   if (fireRing.visible) { const u = (fireRing.userData.t += dt) / .45; if (u >= 1) fireRing.visible = false; else { fireRing.scale.setScalar(.3 + u * fireRing.userData.R); fireRing.material.opacity = 1 - u; } }
   if (ward.visible) { const pw = PA.on && PAPER === 'a'; ward.material.opacity = pw ? .9 + .08 * Math.sin(G.t * 2.4) : .28 + .14 * Math.sin(G.t * 5); if (!pw) wardTex.offset.y = (G.t * .08) % 1; ward.rotation.z = pw ? Math.sin(G.t * 1.3) * .012 : 0; }
   for (let k = 0; k < WL.tg.length; k++) { const t = WL.tg[k], p = .5 + .5 * Math.abs(Math.sin(WL.st * 12)), RR = tgRings[t.ri || 0], mk = t.kind === 's' ? tgStrips[k].mark : RR.mark;
@@ -6504,7 +6504,7 @@ function updateHazards(dt, play) {
     else {
       if (!g.blown) { g.blown = true; if (play) geyserBlow(g); }
       const u = (g.t - 1.05) / .7; g.ring.visible = false; g.pool.material.opacity = .55 * Math.max(0, 1 - u); g.jet.visible = u < 1;
-      if (paOn()) { if (!g.pc) { const h = 4.6; g.pc = new THREE.Mesh(new THREE.PlaneGeometry(h * PFX_DIM.geyser, h).translate(0, h / 2, 0), new THREE.MeshBasicMaterial({ map: paTex('fx/geyser'), alphaTest: .5, side: THREE.DoubleSide, toneMapped: false, fog: false })); g.pc.rotation.x = -.25; scene.add(g.pc); } g.pc.visible = u < 1; g.jet.visible = false; g.pc.position.set(g.x, 0, g.z); g.pc.scale.set(g.R * .9, Math.sin(Math.min(1, u * 1.6) * Math.PI / 2) * (1 - u * .4) + .01, 1); } // (v202ar) a paper jet of lava
+      if (paOn()) { if (!g.pc) { const h = 4.6; g.pc = new THREE.Mesh(new THREE.PlaneGeometry(h * PFX_DIM.geyser, h).translate(0, h / 2, 0), new THREE.MeshBasicMaterial({ map: paTex('fx/geyser'), alphaTest: .5, alphaToCoverage: true, side: THREE.DoubleSide, toneMapped: false, fog: false })); g.pc.rotation.x = -.25; scene.add(g.pc); } g.pc.visible = u < 1; g.jet.visible = false; g.pc.position.set(g.x, 0, g.z); g.pc.scale.set(g.R * .9, Math.sin(Math.min(1, u * 1.6) * Math.PI / 2) * (1 - u * .4) + .01, 1); } // (v202ar) a paper jet of lava
       g.jet.scale.set(g.R * (1 - u * .3), 4.5 * Math.sin(Math.min(1, u * 1.6) * Math.PI / 2) * (1 - u * .4) + .01, g.R * (1 - u * .3)); g.jet.material.opacity = Math.max(0, 1 - u);
       if (u >= 1) { g.t = -1; g.pool.visible = false; g.jet.visible = false; if (g.pc) g.pc.visible = false; }
     }
