@@ -1303,8 +1303,8 @@ const gameEl = $('game'), canvas = $('c');
 const LEAN = !/[?&]full(=|&|$)/.test(location.search) && (/[?&]lean(=|&|$)/.test(location.search) || !!(window.matchMedia && matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) <= 1100));
 const GEOJ = LEAN ? 'geo_lite.json' : 'geo.json'; // (blender/lite.py: about half the triangles)
 const geoFetch = p => { const full = () => fetch(p + 'geo.json').then(r => { if (!r.ok) throw new Error(p + ' ' + r.status); return r.json(); }); return LEAN ? fetch(p + GEOJ).then(r => r.ok ? r.json() : full(), full) : full(); }; // (a copy of the game without the light shapes still runs)
-const DPR = window.devicePixelRatio || 1, MAX_PR = Math.min(DPR, 3), PHONE_PRS = [3, 2.5, 2, 1.75]; // starts at 2x with 4x multisampling; a phone that holds 60 fps climbs towards its screen's own 3x on the menu (see adaptResolution)
-let pixelRatio = Math.min(DPR, LEAN ? 2.5 : 2); try { const q = +localStorage.getItem('bs.pr'); if (q > 2 && !LEAN) pixelRatio = Math.min(MAX_PR, q); if (LEAN) { const k = JSON.parse(localStorage.getItem('bs.phone') || 'null'); if (k && Date.now() - k.at < 36e5) pixelRatio = Math.min(MAX_PR, k.pr); } } catch (e) {} // (kept from a battle that ran well at that sharpness: see adaptResolution)
+const DPR = window.devicePixelRatio || 1, MAX_PR = Math.min(DPR, 3), PHONE_PRS = [2.5, 2, 1.75]; // starts at 2x with 4x multisampling; a phone that holds 60 fps climbs towards its screen's own 3x on the menu (see adaptResolution)
+let pixelRatio = Math.min(DPR, LEAN ? 2.5 : 2); try { const q = +localStorage.getItem('bs.pr'); if (q > 2 && !LEAN) pixelRatio = Math.min(MAX_PR, q); if (LEAN) { const k = JSON.parse(localStorage.getItem('bs.phone') || 'null'); if (k && Date.now() - k.at < 36e5) pixelRatio = Math.min(MAX_PR, 2.5, k.pr); } } catch (e) {} // (kept from a battle that ran well at that sharpness: see adaptResolution)
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: DPR < 2, powerPreference: 'high-performance' });
 if (LEAN) canvas.addEventListener('webglcontextrestored', () => location.reload()); // (the phone version keeps no second copies to rebuild from)
 renderer.setPixelRatio(pixelRatio);
@@ -5026,7 +5026,7 @@ function paSetWorld(w) { PA.w = w; Object.assign(PA_DIM, PA_BASE.dim, PA_DIM_W[w
 function paTeardown() { // one world's book is put away before another's is built (only while it is off)
   scene.remove(PA.g); PA.g.traverse(o => { if (o.geometry) o.geometry.dispose(); }); if (PA.can && PA.can.parent) PA.can.parent.remove(PA.can);
   for (const k of Object.keys(PA.tex)) if (PA_WD.some(d => d && k.startsWith(d))) { PA.tex[k].dispose(); delete PA.tex[k]; } // that world's own pictures
-  PA.g = PA.castle = PA.castleF = PA.castle2 = PA.camp = PA.hoard = PA.bossB = PA.gb = PA.cp = PA.can = PA.heroes = PA.shreds = PA.throne = null; PA.torn = false;
+  PA.g = PA.castle = PA.castleF = PA.castle2 = PA.camp = PA.hoard = PA.bossB = PA.gb = PA.cp = PA.can = PA.heroes = PA.shreds = PA.throne = PA.pal = PA.riders = PA.rw = null; PA.torn = false; /* (v202as: the riders are built again on the new book: they had stayed on the old one, unseen) */
 }
 function paPre() { // the sign pictures are drawn into each gate's lettering, so they must be in hand before the first gate is built
   const font = document.fonts ? Promise.race([document.fonts.load('800 60px Fraunces').catch(() => 0), new Promise(ok => setTimeout(ok, 2500))]) : null; // (v202ae) and the lettering's face, or the boards would be lettered in Georgia
@@ -5446,6 +5446,7 @@ function psEnd(stop) { // (stop: leaving the tale altogether, to the menu or the
   const TL = stop ? {} : PS.T; let snap = null; if (TL.next) { psRender(); const cv = renderer.domElement; snap = document.createElement('canvas'); snap.width = cv.width; snap.height = cv.height; snap.getContext('2d').drawImage(cv, 0, 0); } // the next page turns over this one
   PS.scene.traverse(o => { try { if (o.geometry) o.geometry.dispose(); for (const m of [].concat(o.material || [])) { if (m.map && m.map.isTexture && !Object.values(PA.tex).includes(m.map)) m.map.dispose(); if (m.dispose) m.dispose(); } } catch (e) {} }); /* (the hardcover's boxes carry several materials each) */ 
   Object.assign(PS, { on: false, ready: false, done: true, doneLv: G.level, motes: null, scene: null, cam: null, layers: null, up: null, src: null, t0: null, full: false, shown: 0, nch: -1, dn: false, lay: null, tc: null, tt: null });
+  if (!TL.next) for (const k of Object.keys(PA.tex)) if (k.startsWith('tale/') || k.startsWith('st1_')) { PA.tex[k].dispose(); delete PA.tex[k]; } // (v202as) the tale's big pictures are let go once it is over
   if (TL.next) psStart(TL.next, snap); else if (TL.end) TL.end();
 }
 /* ---- turning the page: every move from one screen to the next is a page of the book turning over the spine on the left ---- */
@@ -7660,7 +7661,7 @@ const WIN_LINES = ["his castle has fallen", "his walls came tumbling down", "ano
 // tips for a lost level: only about things that were in it
 const loseTips = () => { const c = G.cfg, n = G.level, g = c.gates; return ['Steer through the biggest × gates', 'Tap SEND as soon as the meter fills', g.some(q => q.arm != null) && 'Weapon gates make every soldier stronger', g.some(q => q.add) && 'Hit the +N gates while they are lit', g.some(q => q.k < 1) && 'Steer around the red gates', n >= 4 && 'Keep your army out of the red circles', c.charge && 'Block charging brutes: steer into the red lane', c.saws.length && 'Steer around the bone saw', c.bombs && 'Steer around the bomb skeletons'].filter(Boolean); };
 function showResult(won) {
-  G.mode = won ? 'resultWin' : 'resultLose'; G.resBusy = false; // a fresh card: its buttons work again
+  G.mode = won ? 'resultWin' : 'resultLose'; G.resBusy = false; G.resT = performance.now(); // a fresh card: its buttons work again
   $('resTitle').textContent = won ? 'VICTORY!' : 'OVERRUN!';
   $('resTitle').style.color = won ? 'var(--gold)' : '#ff9aa9';
   $('resHero').classList.toggle('lost', !won); gameEl.classList.toggle('lostwash', !won); if (LEAN) { POST.mat.uniforms.uWash.value = won ? 0 : 1; G.pauseDrawn = false; }
@@ -7776,7 +7777,9 @@ $('upSheet').addEventListener('click', e => { if (e.target === e.currentTarget) 
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('upSheet').hidden) openUp(false); });
 // each result button works once per result card: during the ad countdown the card stays underneath with the button focused,
 // so Enter or Space pressed it again (paying twice and skipping a level)
-const resOnce = fn => () => { if (G.resBusy) return; G.resBusy = true; if (document.activeElement) document.activeElement.blur(); fn(); };
+const resOnce = fn => () => { if (G.resBusy || performance.now() - (G.resT || 0) < 1200 || !(G.resDown > G.resT)) return; // (v202as) not in the card's first 1.2 s, and only a tap that began on the card itself
+  G.resBusy = true; if (document.activeElement) document.activeElement.blur(); fn(); };
+$('result').addEventListener('pointerdown', () => { G.resDown = performance.now(); }, true);
 $('collectBtn').onclick = resOnce(() => collect(1));
 $('x3Btn').onclick = resOnce(() => showAd('Rewarded video · player chose to watch', 3, () => collect(G.adMul || 2)));
 $('contBtn').onclick = resOnce(() => showAd('Rewarded video · player chose to watch', 3, () => pageTurn(keepFighting)));
@@ -7998,7 +8001,7 @@ function adaptResolution(raw) {
   if (LEAN) { // a phone starts sharp; when a battle can't hold 60 for two stretches running it takes one step down (and remembers it for an hour)
     if (G.mode !== 'play') { // two smooth battles in a row at 2.5x: the rest go at the screen's own sharpness, if it is sharper (changed behind a card, never in a fight)
       if (G.phOk >= 10) G.phRuns = (G.phRuns || 0) + 1; else if (G.phOk) G.phRuns = 0; G.phOk = 0; frSlow = 0;
-      if (G.phRuns >= 2 && !G.phStep && pixelRatio < MAX_PR && pixelRatio >= 2.5 && gameEl.classList.contains('overlay')) { G.phRuns = 0; pixelRatio = prCap = MAX_PR; renderer.setPixelRatio(pixelRatio); resize(); frCool = 5; if (GHUD) GHUD.prep(); try { localStorage.setItem('bs.phone', JSON.stringify({ pr: pixelRatio, at: Date.now() })); } catch (e) {} }
+      if (false) { /* (v202as: no climb past 2.5x on a phone: the heat) */ G.phRuns = 0; pixelRatio = prCap = MAX_PR; renderer.setPixelRatio(pixelRatio); resize(); frCool = 5; if (GHUD) GHUD.prep(); try { localStorage.setItem('bs.phone', JSON.stringify({ pr: pixelRatio, at: Date.now() })); } catch (e) {} }
       return; }
     if (avg < 1 / 54) { frSlow = 0; G.phOk = (G.phOk || 0) + (avg < 1 / 57 ? 1 : 0); return; } G.phOk = -9; if (++frSlow < 2) return; frSlow = 0;
     if (avg > 1 / 33 && avg < 1 / 27.5 && sd < .0025 && G.phStep === pixelRatio) return; // (a step down changed nothing and it is a steady 30: that is the phone's own cap)
@@ -8020,7 +8023,7 @@ function adaptResolution(raw) {
 const ease01 = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
 const winSpeed = w => w < .22 ? .28 + .72 * ease01(w / .22) : w < BOOM_AT ? 1 - .6 * ease01((w - BOOM_AT + .07) / .07) : .4 + .6 * ease01((w - BOOM_AT) / .22);
 function frame(now) {
-  requestAnimationFrame(frame); if (PA.on) paHide();
+  requestAnimationFrame(frame); if (LEAN && now - last < 14.5) return; /* (v202as) at most 60 a second */ if (PA.on) paHide();
   const raw = (now - last) / 1000; let dt = Math.min(0.05, raw); last = now; adaptResolution(raw); if (PA.on) paTick(dt); if (PS.on) psTick(Math.min(.1, raw));
   if (LEAN) { const q = raw * 60, n = Math.round(q); if (n >= 1 && n <= 3 && Math.abs(q - n) < .3) dt = n / 60; } // the phone's clock is only good to a millisecond: move by whole sixtieths, so nothing shivers
   if (LEAN && (G.mode === 'menu' || G.mode === 'resultWin' || G.mode === 'resultLose') && !G.cine && !G.end && !DIR.s && DIR.fade < .01) { if ((G.halfN = !G.halfN)) { G.halfDt = dt; return; } dt += G.halfDt || 0; } G.halfDt = 0;
@@ -8035,7 +8038,7 @@ function frame(now) {
 
 /* debug hooks for automated playtests */
 window.__CR = {
-  G, ants, beetles, get save() { return save; }, get PA() { return PA; }, get DIR() { return DIR; }, get GHUD() { return GHUD; }, pause: () => pauseGame(), musicProbe, winProbe, start: startPlay, menu: showMenu, tale: (k, at) => { psStart(k); if (at) PS.t = at; }, get PS() { return PS; }, win: () => win(), ending: () => startEnding(), arrival: () => { const p = G.practice; G.practice = false; delete (save.scenes || {})["a" + G.level]; const r = arrival(); G.practice = p; return r; },
+  G, ants, beetles, get save() { return save; }, get PA() { return PA; }, get DIR() { return DIR; }, get GHUD() { return GHUD; }, pause: () => pauseGame(), musicProbe, winProbe, start: startPlay, menu: showMenu, tale: (k, at) => { psStart(k); if (at) PS.t = at; }, get PS() { return PS; }, get RI() { const m = renderer.info.memory, r = renderer.info.render; return { geo: m.geometries, tex: m.textures, progs: (renderer.info.programs || []).length, calls: r.calls, tris: r.triangles, scene: scene.children.length, paG: PA.g ? PA.g.children.length : 0 }; }, win: () => win(), ending: () => startEnding(), arrival: () => { const p = G.practice; G.practice = false; delete (save.scenes || {})["a" + G.level]; const r = arrival(); G.practice = p; return r; },
   step(sec, opts = {}) { const n = Math.round(sec * 60); for (let i = 0; i < n; i++) { if (opts.aim) G.lx = opts.aim(G); if (opts.fire !== undefined) G.firing = opts.fire; if (opts.giant) sendGiant(); update(1 / 60); } render(); return { mode: G.mode, ants: ants.n, beetles: beetles.n, fort: Math.ceil(G.fortHp), nest: Math.ceil(G.nestHp), t: +G.t.toFixed(1) }; },
   boonAfter(C) { const sv = { boons: { w: boonWorld(C.lv), list: C.boons } }; if (C.lv < 2) return; boonTake(sv, C.lv, null); const ids = boonOffer(sv, C.lv, Math.random); boonTake(sv, C.lv, ids[(Math.random() * ids.length) | 0]); C.boons = sv.boons.list; },
   UPG, upCost, freshSave, levelCfg, coinFly, TIERS, get world() { return world; }, get KK() { return KK; },
