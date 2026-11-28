@@ -5085,7 +5085,7 @@ function paWard(on) { /* the ward in the paper round: a sheet of purple vellum w
   m.needsUpdate = true;
 }
 function paReset() { // each round: gates lettered on signs, the castle and camp wall stood back up, the horde's bones left their own colour
-  for (const g of G.gates) paGate(g.mesh, g); if (PAPER === 'a' && !PA.img.gold) paPre().then(() => { if (PA.on) for (const g of G.gates) paGate(g.mesh, g); }); /* the signs letter themselves as soon as their pictures are in */ PA.shredded = false; PA.cpShred = false; PS.done = false; if (PAPER === 'a' && isBoss(G.level)) { ['shred', 'turn', 'pop'].forEach(psLoad); if (PA.w === 0) { psLoad('st1'); psFont(); ['story_bg', 'st1_back', 'st1_sekra', 'st1_front'].forEach(paTex); } } if (PA.shreds) { for (const q of PA.shreds) PA.g.remove(q.s); PA.shreds = null; } FOE_TINT.setRGB(1, 1, 1);
+  for (const g of G.gates) paGate(g.mesh, g); if (PAPER === 'a' && !PA.img.gold) paPre().then(() => { if (PA.on) for (const g of G.gates) paGate(g.mesh, g); }); /* the signs letter themselves as soon as their pictures are in */ PA.shredded = false; PA.cpShred = false; PS.done = false; if (PAPER === 'a' && isBoss(G.level)) { ['shred', 'turn', 'pop'].forEach(psLoad); if (PA.w === 0) { psLoad('st1a'); psFont(); ['story_bg', 'st1_back', 'st1_sekra', 'st1_front'].forEach(paTex); } } if (PA.shreds) { for (const q of PA.shreds) PA.g.remove(q.s); PA.shreds = null; } FOE_TINT.setRGB(1, 1, 1);
   if (PA.castle) PA.castle.rotation.x = -.22; if (PA.castle2) PA.castle2.rotation.x = -.22; PA.torn = false; for (const c of [PA.castle, PA.castle2]) if (c) { c.visible = true; if (c.userData.sh) c.userData.sh.visible = true; } if (PA.castleF) { PA.castleF.visible = true; PA.castleF.rotation.x = -.22; } if (PA.hoard) PA.hoard.visible = PA.hoard.userData.sh.visible = false; PA.popped = false; for (const c of PA.camp || []) c.rotation.x = -.32; PA.rec = 0; PA.fired = G.fired;
 }
 /* (v201b) boss levels on paper: the page turns to dusk (plum shadows, warm orange light) and Grimbald's red banners line the road */
@@ -5115,7 +5115,7 @@ function paTick(dt) { // the paper pieces that move
   const kw = PAPER === 'a' && PA.w >= 4 && HOLD.i < 0 && king.visible; // (v202an) the Bone King himself watches from his gate (or his throne)
   const fight = !!(WL.on && WL.b), b = fight ? WL.b : HOLD.i >= 0 ? HOLD.b : kw ? (PA.kb || (PA.kb = { g: king })) : null, gb = !fight && HOLD.i === ROWAN && PA.rw ? PA.rw : PA.gb; if (PA.rw && gb !== PA.rw) PA.rw.g.visible = false; if (PA.gb && gb !== PA.gb) PA.gb.g.visible = false; if (gb) { const on = !!(b && b.g.visible) && !PA.shredded; gb.g.visible = on; // fighting on the road, or watching from his gate
     if (on) { const st = !fight && PA.poseHold ? PA.poseHold : fight ? WL.state : HOLD.act ? (HOLD.k === 'strike' ? 'wind' : 'stun') : kw && kingActs.Throw && kingActs.Throw.isRunning() ? 'wind' : kw && kingActs.Hit_A && kingActs.Hit_A.isRunning() ? 'stun' : 'idle', pose = st === 'wind' || st === 'smash' ? 'wind' : st === 'roar' ? 'roar' : st === 'stun' || st === 'kneel' || st === 'recover' || st === 'dead' ? 'daze' : 'idle';
-      for (const k in gb.m) gb.m[k].visible = k === pose; b.g.getWorldPosition(_paV); gb.g.position.copy(_paV); if (!fight && PAPER === 'a') { if (kw && PA.w === 5) { gb.g.position.y -= 1.1; gb.g.position.z += .9; if (PA.throne) PA.throne.position.z = _paV.z - .6; } else { gb.g.position.y += 1.62; gb.g.position.z -= 1.2; } } /* on his gate he stands a step up, looking over the wall: clear behind the leaning wall card (it was cutting his legs) */ if (fight && st === 'dead' && PAPER === 'a' && WL.st > .8) { gb.g.updateMatrixWorld(true); paShred(gb); PA.shredded = true; }
+      for (const k in gb.m) gb.m[k].visible = k === pose; b.g.getWorldPosition(_paV); gb.g.position.copy(_paV); if (!fight && PAPER === 'a') { if (kw && PA.w === 5) { gb.g.position.y -= 1.1; gb.g.position.z += .9; if (PA.throne) PA.throne.position.z = _paV.z - .6; } else { gb.g.position.y += 1.62; gb.g.position.z -= 1.2; } } /* on his gate he stands a step up, looking over the wall: clear behind the leaning wall card (it was cutting his legs) */ if (!fight && PA.gbOff) gb.g.position.y += PA.gbOff.y; /* (v202as) an entrance lifts or sinks him */ if (fight && st === 'dead' && PAPER === 'a' && WL.st > .8) { gb.g.updateMatrixWorld(true); paShred(gb); PA.shredded = true; }
       const grow = fight ? b.g.scale.x / (WL_S * ((WL.def && WL.def.s) || 1)) : 1; gb.g.scale.set(1, 1 + (st === 'idle' ? Math.sin((G.t || 0) * 2.2) * .018 : 0), 1).multiplyScalar(grow || 1); // (he breathes)
       const walk = st === 'walk' || st === 'enter' || st === 'leap', tt = G.t || 0;
       gb.g.rotation.z = walk ? Math.sin(tt * 9) * .07 : st === 'roar' ? Math.sin(tt * 30) * .02 : 0; gb.g.position.y += walk ? Math.abs(Math.sin(tt * 9)) * .25 : 0;
@@ -5278,6 +5278,7 @@ function paperScene(on) { // the storybook level in place of the 3D land, castle
   if (on) { PA.was = { bg: scene.background, far: scene.fog.far, near: scene.fog.near, wc: WCAM.clone(), wl: WLOOK.clone() }; if (PAPER === 'a') { WCAM.set(0, 9.5, -20); WLOOK.set(0, 2.6, -55); }; scene.background = C('#3b2414'); scene.fog.near = 900; scene.fog.far = 1000; paHide(); }
   else { scene.background = PA.was.bg; WCAM.copy(PA.was.wc); WLOOK.copy(PA.was.wl); scene.fog.near = PA.was.near; scene.fog.far = PA.was.far; PA.was = null; world.visible = campWall.visible = hoard.visible = nest.visible = true; for (const o of fort.children) if (!paKeep(o)) o.visible = true; for (const b of WL.built) if (b && b.g) for (const c of b.g.children) if (c.userData.paHid) { c.visible = true; c.userData.paHid = false; } for (const c of launcher.children) if (c.userData.paHid) { c.visible = true; c.userData.paHid = false; } PA.gb.g.visible = false; if (PA.cp) PA.cp.g.visible = false; if (PA.pal) PA.pal.g.visible = false; for (const o of [paladin, turret, turretHead]) for (const c of o.children) if (c.userData.paHid) { c.visible = true; c.userData.paHid = false; } if (PA.tower) PA.tower.visible = false; if (kingRig && kingRig.userData.paHid) { kingRig.visible = true; kingRig.userData.paHid = false; } if (kingCrown.userData.paHid) { kingCrown.visible = king.visible; kingCrown.userData.paHid = false; } if (LINE.g) for (const c of LINE.g.children) if (c.userData.paHid) { c.visible = true; c.userData.paHid = false; } if (CAP.b) for (const c of CAP.b.g.children) if (c.userData.paHid) { c.visible = true; c.userData.paHid = false; } litter.m.visible = true; for (const ks of kingShots) { if (ks.pa) ks.pa.visible = false; for (const c of ks.thrown.children) if (c.userData.paHid) { c.visible = true; c.userData.paHid = false; } } for (const c of P2.v.cl || []) if (c && c.q) for (const o of c.q.children) { if (o === c.pa) o.visible = false; else if (o.userData.paHid) { o.visible = true; o.userData.paHid = false; } } }
 }
+const PS_DIM_PAGES = { back: 4.2227, castle: 1.5202, gb_daze: 1.0653, 'w2/back': 4.2216, 'w2/castle': 1.6298, 'w2/gb_daze': .9833, 'w3/back': 4.2237, 'w3/castle': 1.5301, 'w3/gb_daze': 1.1118, 'w4/back': 4.2228, 'w4/castle': 1.5625, 'w4/gb_daze': 1.1102, 'fx/pal_gallop': 1.0217, 'open/p3_c0': .644, 'open/p3_c1': .6597, 'open/p3_c3': .5759 };
 const PS_DIM = { st1_back: 2.3988, st1_sekra: .6982, st1_front: 2.4768, 'tale/t2_back': 2.3324, 'tale/t2_front': 2.3564, 'tale/t3_back': 2.3392, 'tale/t3_front': 2.3324, 'tale/t4_back': 2.3564, 'tale/t4_front': 2.3324, 'tale/e_hall': 2.3426, 'tale/e_crown': 2.623, 'tale/e_peace': 2.6756, 'tale/e_night': 2.3324, 'tale/e_hand': 2.7073, 'tale/rowan_crown': .5889, 'tale/rowan_dark': .5889,
   'w3/gb_idle': .8456, 'w4/gb_roar': 1.2121, 'w5/gb_idle': 1.0369, 'w5/gb_daze': 1.1232 }; // (v202as) every tale's layers
 // ---- the tale between the worlds (look A under test): the beaten warlord tears away as paper on the wind; after the win the
@@ -5285,16 +5286,31 @@ const PS_DIM = { st1_back: 2.3988, st1_sekra: .6982, st1_front: 2.4768, 'tale/t2
 //      read aloud by the narrator ----
 const PS = { on: false, ready: false, done: false, t: 0, once: {} };
 const PSND = {};
-const PS_TEXT = ['And so the Bone Butcher knelt in the road. “At last,” he whispered… and the wind carried him away, like scraps of paper.', 'But the King’s road ran on, into the golden dunes, where Sek-Ra, the Sand Pharaoh, was waiting.'];
 /* (v202as) every tale of the book: after each warlord falls, his farewell and the next one's land stand up off the page; at the end the
    three pages of the ending. Layers: [picture, height of the page, depth from the spine, when it stands, lean, sways]. Narrated by Myrddin */
-const PS_TALES = {
-  0: { txt: PS_TEXT, snd: 'st1', layers: [['st1_back', .4, .14, 1.35, .06], ['st1_sekra', .32, .7, 1.6, .12, 1], ['st1_front', .24, 1.55, 1.85, .18]] },
-  1: { txt: ['The Sand Pharaoh’s golden mask cracked in two. “Let it sleep,” he sighed… and the desert wind carried him away.', 'But the King’s road climbed on, into the frozen peaks, where Hrimgar, the Frost Jarl, stood guard.'], snd: 'st2',
+const PS_TALES = { // (v202as) each warlord's tale is three pages: his fall before his own gate, the march on with Rowan at the head, the next land and who waits there
+  0: { txt: ['And so the Bone Butcher knelt in the road. “At last,” he whispered… and the wind carried him away, like scraps of paper.'], snd: 'st1a', next: '0b',
+    layers: [['back', .3, .14, 1.35, .06], ['castle', .36, .62, 1.6, .1], ['gb_daze', .3, 1.45, 1.85, .16, 1]] },
+  '0b': { txt: ['Sir Rowan rode at the head of the column, and the little army followed him out of the green meadows.'], snd: 'st1b', next: '0c',
+    layers: [['back', .3, .14, 1.35, .06], ['fx/pal_gallop', .32, .85, 1.6, .12, 1], ['open/p3_c1', .2, 1.5, 1.85, .18, 0, -.3], ['open/p3_c3', .19, 1.5, 1.95, .18, 0, .3]] },
+  '0c': { txt: ['But the King’s road ran on, into the golden dunes, where Sek-Ra, the Sand Pharaoh, was waiting.'], snd: 'st1c', layers: [['st1_back', .4, .14, 1.35, .06], ['st1_sekra', .32, .7, 1.6, .12, 1], ['st1_front', .24, 1.55, 1.85, .18]] },
+  1: { txt: ['The Sand Pharaoh’s golden mask cracked in two. “Let it sleep,” he sighed… and the desert wind carried him away.'], snd: 'st2a', next: '1b',
+    layers: [['w2/back', .3, .14, 1.35, .06], ['w2/castle', .36, .62, 1.6, .1], ['w2/gb_daze', .3, 1.45, 1.85, .16, 1]] },
+  '1b': { txt: ['Across the burning sand they marched, day after day, with the mountains growing tall ahead of them.'], snd: 'st2b', next: '1c',
+    layers: [['w2/back', .3, .14, 1.35, .06], ['fx/pal_gallop', .32, .85, 1.6, .12, 1], ['open/p3_c0', .2, 1.5, 1.85, .18, 0, -.3], ['open/p3_c3', .19, 1.5, 1.95, .18, 0, .3]] },
+  '1c': { txt: ['But the King’s road climbed on, into the frozen peaks, where Hrimgar, the Frost Jarl, stood guard.'], snd: 'st2c',
     layers: [['tale/t2_back', .4, .14, 1.35, .06], ['w3/gb_idle', .34, .7, 1.6, .12, 1], ['tale/t2_front', .24, 1.55, 1.85, .18]] },
-  2: { txt: ['The Frost Jarl’s crown of ice shattered in the snow. “Leave it,” he rumbled… and the blizzard carried him away.', 'Beyond the peaks, the road sank into Ember Hollow, where Magmaw, the smith who made the crown, was waiting at his forge.'], snd: 'st3',
+  2: { txt: ['The Frost Jarl’s crown of ice shattered in the snow. “Leave it,” he rumbled… and the blizzard carried him away.'], snd: 'st3a', next: '2b',
+    layers: [['w3/back', .3, .14, 1.35, .06], ['w3/castle', .36, .62, 1.6, .1], ['w3/gb_daze', .3, 1.45, 1.85, .16, 1]] },
+  '2b': { txt: ['The snow grew thin, the air grew warm, and a red glow lit the clouds ahead.'], snd: 'st3b', next: '2c',
+    layers: [['w3/back', .3, .14, 1.35, .06], ['fx/pal_gallop', .32, .85, 1.6, .12, 1], ['open/p3_c1', .2, 1.5, 1.85, .18, 0, -.3], ['open/p3_c0', .2, 1.5, 1.95, .18, 0, .3]] },
+  '2c': { txt: ['Beyond the peaks, the road sank into Ember Hollow, where Magmaw, the smith who made the crown, was waiting at his forge.'], snd: 'st3c',
     layers: [['tale/t3_back', .4, .14, 1.35, .06], ['w4/gb_roar', .32, .7, 1.6, .12, 1], ['tale/t3_front', .24, 1.55, 1.85, .18]] },
-  3: { txt: ['The great forge went cold, and Magmaw crumbled into grey ash. “Not again…” he groaned.', 'Only one road was left now: the bridge to the Bone King’s citadel, where the crown still sat upon his head.'], snd: 'st4',
+  3: { txt: ['The great forge went cold, and Magmaw crumbled into grey ash. “Not again…” he groaned.'], snd: 'st4a', next: '3b',
+    layers: [['w4/back', .3, .14, 1.35, .06], ['w4/castle', .36, .62, 1.6, .1], ['w4/gb_daze', .3, 1.45, 1.85, .16, 1]] },
+  '3b': { txt: ['Through smoke and cinders the army marched on, and Rowan said nothing, his eyes on the far black towers.'], snd: 'st4b', next: '3c',
+    layers: [['w4/back', .3, .14, 1.35, .06], ['fx/pal_gallop', .32, .85, 1.6, .12, 1], ['open/p3_c3', .19, 1.5, 1.85, .18, 0, -.3], ['open/p3_c1', .2, 1.5, 1.95, .18, 0, .3]] },
+  '3c': { txt: ['Only one road was left now: the bridge to the Bone King’s citadel, where the crown still sat upon his head.'], snd: 'st4c',
     layers: [['tale/t4_back', .4, .14, 1.35, .06], ['w5/gb_idle', .34, .7, 1.6, .12, 1], ['tale/t4_front', .24, 1.55, 1.85, .18]] },
   e1: { txt: ['At last the Bone King fell, and his crown rolled across the floor, to Rowan’s feet.', '“Don’t… put it… on,” the old king whispered.'], snd: 'se1', next: 'e2',
     layers: [['tale/e_hall', .4, .14, 1.35, .06], ['w5/gb_daze', .3, .7, 1.6, .1], ['tale/e_crown', .24, 1.55, 1.85, .18]] },
@@ -5343,7 +5359,7 @@ function psFont() { // the storybook's own typeface (Fraunces, soft: v202f), fet
 }
 const PS_SERIF = 'Fraunces, Georgia, "Times New Roman", serif';
 function psStart(key = 0, snap0) {
-  const TL = PS.T = PS_TALES[key]; PS.key = key; PS.on = true; PS.ready = false; PS.t = 0; PS.once = {}; Object.assign(PS, { lay: null, nch: -1, dn: false, t0: null, full: false, shown: 0 }); clearToasts(); endCap(''); ['turn', 'pop', TL.snd].forEach(psLoad); psFont();
+  const TL = PS.T = PS_TALES[key]; PS.key = key; PS.on = true; PS.ready = false; PS.t = 0; PS.once = {}; Object.assign(PS, { lay: null, nch: -1, dn: false, t0: null, full: false, shown: 0 }); clearToasts(); endCap(''); ['turn', 'pop', TL.snd, TL.next && PS_TALES[TL.next].snd].filter(Boolean).forEach(psLoad); // (the next page's voice is fetched while this one is read) psFont();
   for (const f of floats) { f.t = 0; if (f.el) f.el.style.opacity = '0'; } // (v201: his last words were still fading and showed through the story page)
   const cv = renderer.domElement; let snap = snap0; if (!snap) { render(); snap = document.createElement('canvas'); snap.width = cv.width; snap.height = cv.height; snap.getContext('2d').drawImage(cv, 0, 0); } // the battlefield as it is now (or the last page, when the tale runs on)
   const sc = PS.scene = new THREE.Scene(), asp = cv.width / cv.height, fov = 40, H = 10, W = H * asp, D = H / 2 / Math.tan(fov * Math.PI / 360), SP = -.5, HU = 5 + SP, HL = 5 - SP;
@@ -5393,11 +5409,11 @@ function psStart(key = 0, snap0) {
   PS.front.renderOrder = PS.back.renderOrder = 5; sc.add(PS.front, PS.back);
   // the pop-up pieces stand on the lower page in front of the upper one
   PS.layers = [];
-  for (const [nm, hk, zk, at, lean, sway] of TL.layers) {
-    let h = H * hk, w = h * (PS_DIM[nm] || 1); if (w > W * 1.0) { w = W * 1.0; h = w / PS_DIM[nm]; }
+  for (const [nm, hk, zk, at, lean, sway, xk] of TL.layers) {
+    let h = H * hk, w = h * (PS_DIM[nm] || PS_DIM_PAGES[nm] || 1); const D = PS_DIM[nm] || PS_DIM_PAGES[nm] || 1; if (w > W * 1.0) { w = W * 1.0; h = w / D; }
     const g = new THREE.PlaneGeometry(w, h).translate(0, h / 2, 0), o = new THREE.Mesh(g, basic({ map: paTex(nm), transparent: true, alphaTest: .01, depthWrite: false, side: THREE.DoubleSide })); // (v202as) blended edges: smooth on a phone
-    o.position.set(0, .004 * (PS.layers.length + 2), SP + zk); o.rotation.x = -Math.PI / 2; o.renderOrder = 2 + PS.layers.length; sc.add(o);
-    const sh = new THREE.Mesh(new THREE.PlaneGeometry(w * 1.05, h * .4), basic({ map: blobTex, color: C('#5a3818'), transparent: true, opacity: 0, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.position.set(0, .003, SP + zk - h * .14); sh.renderOrder = 1; sc.add(sh); // its shadow on the page as it stands
+    o.position.set((xk || 0) * W, .004 * (PS.layers.length + 2), SP + zk); o.rotation.x = -Math.PI / 2; o.renderOrder = 2 + PS.layers.length; sc.add(o);
+    const sh = new THREE.Mesh(new THREE.PlaneGeometry(w * 1.05, h * .4), basic({ map: blobTex, color: C('#5a3818'), transparent: true, opacity: 0, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.position.set((xk || 0) * W, .003, SP + zk - h * .14); sh.renderOrder = 1; sc.add(sh); // its shadow on the page as it stands
     PS.layers.push({ o, sh, at, lean, sway: !!sway });
   }
   PS.tap = () => { if (!PS.on || PS.t < 2.8 || PT.on) return; if (PS.shown < 1) PS.full = true; else pageTurn(() => psEnd()); };
@@ -5453,7 +5469,7 @@ function psEnd(stop) { // (stop: leaving the tale altogether, to the menu or the
   if (!PS.on) return; window.removeEventListener('pointerdown', PS.tap); if (PS.src) try { PS.src.stop(); } catch (e) {}
   const TL = stop ? {} : PS.T; let snap = null; if (TL.next) { psRender(); const cv = renderer.domElement; snap = document.createElement('canvas'); snap.width = cv.width; snap.height = cv.height; snap.getContext('2d').drawImage(cv, 0, 0); } // the next page turns over this one
   PS.scene.traverse(o => { try { if (o.geometry) o.geometry.dispose(); for (const m of [].concat(o.material || [])) { if (m.map && m.map.isTexture && !Object.values(PA.tex).includes(m.map)) m.map.dispose(); if (m.dispose) m.dispose(); } } catch (e) {} }); /* (the hardcover's boxes carry several materials each) */ 
-  Object.assign(PS, { on: false, ready: false, done: true, doneLv: G.level, motes: null, scene: null, cam: null, layers: null, up: null, src: null, t0: null, full: false, shown: 0, nch: -1, dn: false, lay: null, tc: null, tt: null });
+  Object.assign(PS, { on: false, ready: false, done: true, doneLv: TL.next ? PS.doneLv : G.level, /* (only the last page lets the results card in) */ motes: null, scene: null, cam: null, layers: null, up: null, src: null, t0: null, full: false, shown: 0, nch: -1, dn: false, lay: null, tc: null, tt: null });
   if (!TL.next) for (const k of Object.keys(PA.tex)) if (k.startsWith('tale/') || k.startsWith('st1_')) { PA.tex[k].dispose(); delete PA.tex[k]; } // (v202as) the tale's big pictures are let go once it is over
   if (TL.next) psStart(TL.next, snap); else if (TL.end) TL.end();
 }
@@ -8488,20 +8504,44 @@ function paHeroMarch(t) { for (const c of PA.heroes.children) { const u = c.user
 function puReset() { if (PU.list) for (const p of PU.list) { p.c.scale.y = p.s; p.c.rotation.x = p.b; if (p.c.userData.sh) p.c.userData.sh.scale.set(1, 1, 1); } PU.list = null; }
 // ---- a new land: the King shouts for its warlord from his battlements, the warlord wakes, and the camera sweeps back to your cannon
 const ROAR = ['', 'Sek-Ra! They’re coming!', 'Stop them, Hrimgar!', 'Magmaw! They’re at my door!', 'Guards! Hold the bridge!'];
-function arrival() { // (v202as) on paper: the new warlord on his gate (or Rowan, on the road), the King's shout from off the page, the roar and the name; then the flight down to your cannon
+function arrival() { // (v202as) each warlord his own entrance on his gate (Rowan on the road), the King's shout from off the page, then the flight down to your cannon
   const n = G.level, k = (n - 1) % WORLD_LEN, w = worldOf(n), road = onRoadLv(n), key = 'a' + n; save.scenes = save.scenes || {};
   if (G.sim || (G.practice && !G.demo) || G.fin || G.worldOverride != null || G.paused || G.lowQ || (save.scenes[key] && !G.demo) || !paOn()) return false; if (n === 1 && save.openSeen) return false; /* (v201: the opening already showed him on his gate) */ if (!(n === 46 || n === LAP_LEN + 1 || (!road && k === 0) || (road && k % 5 === 0))) return false;
-  const shots = [], ev = [], at = (t, f) => ev.push([t, f]), gr = road ? 'storm' : WGRADE[w], T0 = 2.7, L = 2.5;
-  const gp = PA.gb && PA.gb.g.visible ? PA.gb.g.position.clone() : new THREE.Vector3(0, 2.2, -41.5), Y = gp.y + 3.4, Z = gp.z, i = HOLD.i >= 0 ? HOLD.i : 4, wl = WARLORDS[i], line = road ? '' : n === 46 ? 'Out of my hall!' : ROAR[w];
-  const d = i === 4 ? 1.3 : 1, Yk = i === 4 ? Y + 1.2 : Y; shots.push({ t: [0, T0], pos: [[0, Yk + .9, Z + 13 * d], [0, Yk + .5, Z + 10.2 * d]], at: [[0, Yk, Z], [0, Yk + .15, Z]], fov: [34, 30], grade: gr, vig: .7 }); // (the King's card is the biggest: a step further back)
-  if (line) at(.3, () => { endCap('“' + line + '”'); kingVoice('roar', .95, 4); });
-  at(1.05, () => { PA.poseHold = 'roar'; bossSay('roar', i, .9); hitBoom(.6); buzz(40); if (wl) dirTitle(wlName(wl), n === LAP_LEN + 1 ? 'Now on the wall' : wl.title); });
-  at(2.45, () => { endCap(''); dirTitle(); PA.poseHold = null; });
+  const shots = [], ev = [], at = (t, f) => ev.push([t, f]), gr = road ? 'storm' : WGRADE[w], L = 2.5, i = HOLD.i >= 0 ? HOLD.i : 4, wl = WARLORDS[i];
+  const V = n === 46 ? 'hall' : road ? 'rowan' : ['', 'sekra', 'hrimgar', 'magmaw', 'king'][w] || 'king', T0 = V === 'hall' ? 3.3 : 3;
+  const gp = PA.gb && PA.gb.g.visible ? PA.gb.g.position.clone() : new THREE.Vector3(0, 2.2, -41.5), Z = gp.z, Yk = gp.y + (V === 'rowan' ? 2.7 : i === 4 ? 4.6 : 3.4), d = i === 4 ? 1.3 : 1;
+  const line = road ? '' : n === 46 ? 'Out of my hall!' : ROAR[w], pose = p => { PA.poseHold = p; }, puff = (cols, cnt, kind, y = Yk - 1.5) => burst(gp.x, y, Z + 1, cols, cnt, 7, { sph: true, life: 1.1, g: 3, sz: 1.6, kind });
+  const roar = () => { pose('roar'); bossSay('roar', i, .9); hitBoom(.6); buzz(40); }, title = () => { if (wl) dirTitle(wlName(wl), n === LAP_LEN + 1 ? 'Now on the wall' : wl.title); };
+  let tick = null; PA.gbOff = { y: 0 };
+  if (V === 'sekra') { // he rises out of the sand behind his gate, and the camera rises with him
+    shots.push({ t: [0, T0], pos: [[0, Yk - 1.8, Z + 9.5], [0, Yk + .5, Z + 11.5]], at: [[0, Yk - .9, Z], [0, Yk + .15, Z]], fov: [38, 31], grade: gr, vig: .7 });
+    tick = t => { const u = clamp((t - .2) / 1.1, 0, 1); PA.gbOff.y = -3.4 * (1 - u) * (1 - u); };
+    at(.25, () => puff(['#e8c784', '#d9b06a', '#f3dca8'], 30, PK.PAPER)); at(.8, () => puff(['#e8c784', '#f3dca8'], 22, PK.PAPER)); at(1.35, () => { roar(); title(); });
+  } else if (V === 'hrimgar') { // the camera swoops down out of the sky; he raises his spear, a burst of snow, then the roar
+    shots.push({ t: [0, T0], pos: [[0, Yk + 8, Z + 15], [0, Yk + 2.2, Z + 12], [0, Yk + .55, Z + 10.5]], at: [[0, Yk - 1.2, Z], [0, Yk + .1, Z]], fov: [46, 31], grade: gr, vig: .7 });
+    at(.55, () => pose('wind')); at(1.0, () => puff(['#ffffff', '#dff1ff', '#bfe4ff'], 44, PK.PAPER, Yk)); at(1.45, () => { roar(); title(); });
+  } else if (V === 'magmaw') { // the camera tracks across his gate; he leaps up out of it in a spray of embers
+    shots.push({ t: [0, T0], pos: [[-7, Yk + 1, Z + 11.5], [0, Yk + .5, Z + 11], [5, Yk + .7, Z + 10.5]], at: [[-1.5, Yk, Z], [0, Yk + .1, Z], [.8, Yk + .1, Z]], fov: [36, 32], grade: gr, vig: .7 });
+    tick = t => { const u = clamp((t - .85) / .55, 0, 1); PA.gbOff.y = Math.sin(u * Math.PI) * 1.7; };
+    at(.85, () => pose('wind')); at(1.4, () => { puff(['#ff7a1a', '#ffcf4a', '#ff3a1a'], 36, PK.SPARK, Yk - 1); roar(); title(); });
+  } else if (V === 'king') { // on his bridge: the camera pulls back as the lens closes in (the land falls away behind him), and he winds up to throw
+    shots.push({ t: [0, T0], pos: [[0, Yk + .4, Z + 9 * d], [0, Yk + .9, Z + 16 * d]], at: [[0, Yk, Z], [0, Yk + .1, Z]], fov: [42, 25], grade: gr, vig: .75 });
+    at(1.1, () => { puff(['#c050ff', '#ffffff', '#7a2aff'], 30, PK.SPARK, Yk); roar(); title(); }); at(2.2, () => pose('wind'));
+  } else if (V === 'hall') { // the camera glides up the hall to his throne; he rises from it and shouts
+    shots.push({ t: [0, T0], pos: [[0, 2.4, Z + 24], [0, Yk - .5, Z + 18], [0, Yk + .8, Z + 13 * d]], at: [[0, Yk - 1.6, Z], [0, Yk + .15, Z]], fov: [50, 30], grade: gr, vig: .75 });
+    tick = t => { const u = clamp((t - 1.1) / .5, 0, 1); PA.gbOff.y = -.8 * (1 - u); };
+    at(1.25, () => { puff(['#c050ff', '#ffd84a', '#ffffff'], 26, PK.SPARK, Yk); roar(); title(); });
+  } else { // Rowan, crowned: from the crown down to his eyes, and the sword goes up
+    shots.push({ t: [0, T0], pos: [[0, Yk + 1.8, Z + 6.5], [0, Yk + .5, Z + 9]], at: [[0, Yk + 1.7, Z], [0, Yk + .1, Z]], fov: [26, 31], grade: gr, vig: .75 });
+    at(1.0, () => { puff(['#b400ff', '#e8c0ff', '#ffffff'], 24, PK.SPARK, Yk + 1); pose('wind'); title(); });
+  }
+  if (line) at(V === 'hall' ? 1.25 : .3, () => { endCap('“' + line + '”'); kingVoice('roar', .95, 4); });
+  at(T0 - .25, () => { endCap(''); dirTitle(); PA.poseHold = null; PA.gbOff.y = 0; });
   const name = n === 46 ? ['The Throne Room', 'You are inside'] : road ? [WORLDS[worldIdx].name, 'The Endless Road'] : [WORLDS[worldIdx].name, 'Chapter ' + ['I', 'II', 'III', 'IV', 'V'][w]]; // (the book's chapters, as the ribbons have it)
   shots.push({ t: [T0, T0 + L], raw: true, pos: [[0, 12, -25], [0, 18, -9], () => [CAM.x, CAM.y, CAM.z]], at: [[0, 5, -47], () => [LOOK.x, LOOK.y, LOOK.z]], fov: [46, () => 0], grade: gr, gk: .3, vig: .45 });
   at(T0 + .12, () => { dirTitle(name[0], name[1]); brass(196, .5, .05); brass(294, .9, .05, .14); swell(L * .8, .05, 1800, 260); }); at(T0 + L * .62, () => dirTitle()); at(T0 + L * .7, () => { for (const g of G.gates) { g.mesh.visible = true; g.pulse = 1; } if (laneWalls) laneWalls.visible = true; sawGroup.visible = true; tone(660, .08, 'triangle', .04, 1.4); });
-  const s = { len: T0 + L, freeze: true, noAnts: false, shots, fadeIn: true, start: () => hold(s.len * .8), tick: t => { for (const e of ev) if (!e[2] && t >= e[0]) { e[2] = 1; e[1](); } } };
-  const tidy = () => { PA.poseHold = null; endCap(''); dirTitle(); if (G.sqLater) setTimeout(maybeStory, 0); }; // (then the squire's card, on the road's first level)
+  const s = { len: T0 + L, freeze: true, noAnts: false, shots, fadeIn: true, start: () => hold(s.len * .8), tick: t => { if (tick && t < T0) tick(t); if (V === 'hall') s.foeZ = t < T0 ? -33 : undefined; /* (no skeletons in the lens as it glides up the hall) */ for (const e of ev) if (!e[2] && t >= e[0]) { e[2] = 1; e[1](); } } };
+  const tidy = () => { PA.poseHold = null; PA.gbOff = null; endCap(''); dirTitle(); if (G.sqLater) setTimeout(maybeStory, 0); }; // (then the squire's card, on the road's first level)
   s.done = () => { tidy(); save.scenes[key] = 1; persist(); }; s.abort = tidy; dirStart(s); return true;
 }
 // ---- a captain marches out: a second and a half
