@@ -567,8 +567,8 @@ svg.ico.sm{width:18px;height:18px}
 .pill-btn img.pi,.uptoggle img.pi{width:22px;height:22px;object-fit:contain;vertical-align:-5px;margin-right:5px}
 /* the Realm: a painted map page; lands you haven't reached stay sepia */
 #game.papermenu #map{background:#3a2412 url(models/paper/a/ui/map.webp) center/cover no-repeat!important;justify-content:flex-start}
-#game.papermenu #map .map-head{margin-top:calc(env(safe-area-inset-top) + 6px);z-index:2}
-#game.papermenu #map .map-title,#game.papermenu #rewards>.map-title{font-family:var(--pk-fell);font-size:28px;color:#fff4d8;text-shadow:0 2px 0 #5a1010;background:url(models/paper/a/ui/ribbon.webp) center/100% 100% no-repeat;padding:8px 54px 22px;filter:drop-shadow(0 4px 3px rgba(40,10,5,.35))}
+#game.papermenu #map .map-head{margin-top:calc(env(safe-area-inset-top) - 8px);z-index:2}
+#game.papermenu #map .map-title,#game.papermenu #rewards>.map-title{font-family:var(--pk-fell);font-size:30px;color:#fff4d8;text-shadow:0 2px 0 #5a1010;background:url(models/paper/a/ui/ribbon2.webp) center/100% 100% no-repeat;width:min(66vw,260px);aspect-ratio:3/1;padding:0;box-sizing:border-box;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 4px 3px rgba(40,10,5,.35))} /* (v202as) the ribbon that matches the results scroll's, never squashed */
 #game.papermenu #map .map-ng{color:#fff4d8;text-shadow:0 1px 2px #000}
 #game.papermenu #map .map-path{position:absolute;left:0;right:0;top:0;bottom:0;width:auto;margin:0;padding:calc(env(safe-area-inset-top) + 64px) 0 calc(env(safe-area-inset-bottom) + 92px);gap:0;z-index:1}
 #game.papermenu #map .map-path::before{display:none}
@@ -611,8 +611,10 @@ svg.ico.sm{width:18px;height:18px}
 #game.papermenu .up.locked{background:rgba(120,80,40,.12)!important;border:1.5px dashed #8a5a2a!important;color:var(--pk-ink2)}#game.papermenu .up.locked span{color:var(--pk-ink2)}
 /* Pause: a slip of parchment over the board */
 .paper #pause{background:radial-gradient(ellipse at 50% 45%,rgba(36,20,8,.25),rgba(36,20,8,.66))}
-.paper .pause-card{border-style:solid;border-width:50px 38px 50px;border-image:url(models/paper/a/ui/scroll.webp) 18.5% 14% 18.5% 14% fill/50px 38px 50px stretch;padding:0 6px;filter:drop-shadow(0 14px 16px rgba(30,15,4,.5))}
-.paper .pause-card .res-title{font-family:var(--pk-fell)!important;color:var(--pk-red)!important;-webkit-text-stroke:0!important;text-shadow:none!important;font-size:34px}
+#game.paper #pause{container-type:inline-size}
+.paper .pause-card{--cw:min(86vw,360px);position:relative;width:var(--cw);border-style:solid;border-width:calc(var(--cw) * .2312) calc(var(--cw) * .1105) calc(var(--cw) * .131);border-image:url(models/paper/a/ui/scroll_ribbon.webp) 23.04% 11.05% 13.05% 11.05% fill/calc(var(--cw) * .2312) calc(var(--cw) * .1105) calc(var(--cw) * .131) stretch;padding:4px 16px 8px;filter:drop-shadow(0 14px 16px rgba(30,15,4,.5))} /* (v202as) the results scroll, ribbon and all */
+@supports (width:1cqw){.paper .pause-card{--cw:min(86cqw,360px)}}
+.paper .pause-card .res-title{position:absolute;top:calc(var(--cw) * -.2312);left:calc(var(--cw) * -.1105);width:var(--cw);height:calc(var(--cw) * .2312);margin:0;display:flex;align-items:center;justify-content:center;font-family:var(--pk-fell)!important;color:#fff4d8!important;-webkit-text-stroke:0!important;text-shadow:0 2px 0 #5a1010!important;font-size:calc(var(--cw) * .1)}
 .paper .pause-card .res-sub{color:var(--pk-ink)!important;text-shadow:none!important;font-family:var(--pk-fell);font-style:italic}
 .paper #pauseBoons{color:var(--pk-ink)}.paper #pauseBoons em{background:none!important;box-shadow:none!important;border-radius:50%}
 .paper #pauseBoons div{color:var(--pk-ink2)!important;text-shadow:none!important}.paper #pauseBoons b{color:var(--pk-red)!important;text-shadow:none!important}
@@ -1048,11 +1050,11 @@ svg.ico.sm{width:18px;height:18px}
     </div>
   </div>
 
-<div class="screen" id="pause"><div class="pause-card"><div class="res-title" style="color:var(--gold)">PAUSED</div><div class="res-sub" id="pauseSub"></div><div id="pauseBoons"></div><div class="stack"><button class="btn green big sm" id="resumeBtn">Resume</button><button class="btn violet big sm" id="restartBtn">Restart level</button><button class="link" id="quitBtn">Quit to menu</button></div></div></div>
+<div class="screen" id="pause"><div class="pause-card"><div class="res-title" id="pauseTitle" data-band=".2 .78 .4709 .2148 .434">Paused</div><div class="res-sub" id="pauseSub"></div><div id="pauseBoons"></div><div class="stack"><button class="btn green big sm" id="resumeBtn">Resume</button><button class="btn violet big sm" id="restartBtn">Restart level</button><button class="link" id="quitBtn">Quit to menu</button></div></div></div>
   <div class="screen" id="boon"><div class="boon-h">Choose a boon</div><div class="boon-s" id="boonSub"></div><div id="boonRow"></div><div id="boonHave"></div></div>
-  <div class="screen" id="map"><div class="map-head"><div class="map-title">The Realm</div><span class="map-ng" id="mapNg"></span></div><div class="map-path" id="mapPath"></div><button class="btn green big sm" id="mapClose">Back</button></div>
+  <div class="screen" id="map"><div class="map-head"><div class="map-title" data-band=".235 .765 .45 .306 .297 .68">The Realm</div><span class="map-ng" id="mapNg"></span></div><div class="map-path" id="mapPath"></div><button class="btn green big sm" id="mapClose">Back</button></div>
   <div class="screen" id="story"><div class="story-card"><img class="story-art" id="storyArt" alt="" draggable="false"><svg class="story-emb" viewBox="0 0 48 48"><use id="storyEmb" href="#t-0"/></svg><div class="story-name" id="storyName"></div><div class="story-title" id="storyTitle"></div><p class="story-txt" id="storyTxt"></p><button class="btn green big sm" id="storyGo">Fight!</button></div></div>
-  <div class="screen" id="rewards"><span class="pill wallet" id="rwWallet"><svg class="ico sm"><use href="#i-coin"/></svg><span id="rwCoinN">0</span></span><div class="map-title">Rewards</div>
+  <div class="screen" id="rewards"><span class="pill wallet" id="rwWallet"><svg class="ico sm"><use href="#i-coin"/></svg><span id="rwCoinN">0</span></span><div class="map-title" data-band=".235 .765 .45 .306 .297 .68">Rewards</div>
     <div class="rw-sec"><div class="rw-chest" id="rwChest"><div class="rw-box" id="rwBox"></div><div><b>Daily chest</b><span id="rwChestTxt"></span></div><button class="btn violet sm" id="rwChestBtn">Open</button></div></div>
     <div class="rw-sec"><div class="rw-head">Today's missions</div><div id="rwMissions"></div></div>
     <div class="rw-sec"><div class="rw-head">The Stable</div><div class="rw-stable" id="rwStable"></div></div>
@@ -5466,13 +5468,13 @@ function bendTitle(el) {
   const w = el.clientWidth, h = el.clientHeight; if (!w || !h) { if ((el._btTry = (el._btTry || 0) + 1) < 30) setTimeout(() => bendTitle(el), 150); return; } el._btTry = 0; // (not on screen yet: look again shortly)
   if (keep && el.dataset.bw === w + 'x' + h + txt) return; el.dataset.bw = w + 'x' + h + txt;
   const cs = getComputedStyle(el); let fs = parseFloat(cs.fontSize); const x = BEND.cx || (BEND.cx = document.createElement('canvas').getContext('2d'));
-  const G0 = (el.dataset.band || '').split(' ').map(Number), bd = G0.length === 5 ? G0 : [.14, .86, .464, .128, 1.005]; // (v202as) a ribbon's own band: its ends, the height of its middle line at the ends and the curve's pull, and the band's height
-  fs = Math.min(fs, h * bd[4] * (G0.length === 5 ? .6 : .335)); x.font = `${cs.fontWeight} ${fs}px ${cs.fontFamily}`; const tw = x.measureText(txt).width + txt.length * (parseFloat(cs.letterSpacing) || 0), room = w * (bd[1] - bd[0]) * (G0.length === 5 ? .88 : .806); if (tw > room) fs *= room / tw; // (v202k: the letters stay inside the red band, clear of its gold edges)
+  const G0 = (el.dataset.band || '').split(' ').map(Number), own = G0.length >= 5, bd = own ? G0 : [.14, .86, .464, .128, 1.005]; // (v202as) a ribbon's own band: its ends, the height of its middle line at the ends and the curve's pull, and the band's height
+  fs = Math.min(fs, h * bd[4] * (own ? bd[5] || .6 : .335)); // (the letters fill that much of the band's height, at most) x.font = `${cs.fontWeight} ${fs}px ${cs.fontFamily}`; const tw = x.measureText(txt).width + txt.length * (parseFloat(cs.letterSpacing) || 0), room = w * (bd[1] - bd[0]) * (own ? .88 : .806); if (tw > room) fs *= room / tw; // (v202k: the letters stay inside the red band, clear of its gold edges)
   const b = fs * .35, y0 = (h * bd[2] + b).toFixed(1), yc = (h * bd[3] + b).toFixed(1), id = 'btp' + (++BEND.n), esc = txt.replace(/&/g, '&amp;').replace(/</g, '&lt;');
   el.innerHTML = `<span class="bt-t">${esc}</span><svg class="bt" viewBox="0 0 ${w} ${h}" aria-hidden="true"><path id="${id}" d="M${(w * bd[0]).toFixed(1)} ${y0} Q${(w * (bd[0] + bd[1]) / 2).toFixed(1)} ${yc} ${(w * bd[1]).toFixed(1)} ${y0}" fill="none"/><text style="font-size:${fs.toFixed(1)}px;stroke-width:${(fs * .09).toFixed(1)}px"><textPath href="#${id}" startOffset="50%" text-anchor="middle">${esc}</textPath></text></svg>`;
 }
 function bendWatch(el) { if (!el) return; if (!BEND.ro) BEND.ro = new ResizeObserver(es => es.forEach(e => bendTitle(e.target))); BEND.ro.observe(el); bendTitle(el); }
-for (const el of document.querySelectorAll('#map .map-title, #rewards > .map-title, #resTitle')) bendWatch(el); if (document.fonts) document.fonts.ready.then(() => document.querySelectorAll('.map-title, #resTitle').forEach(el => { el.dataset.bw = ''; bendTitle(el); }));
+for (const el of document.querySelectorAll('#map .map-title, #rewards > .map-title, #resTitle, #pauseTitle')) bendWatch(el); if (document.fonts) document.fonts.ready.then(() => document.querySelectorAll('.map-title, #resTitle, #pauseTitle').forEach(el => { el.dataset.bw = ''; bendTitle(el); }));
 function fadeSwap(change, ms = 650) { // v202k: the picture as it is holds a moment over the change, then melts away (the camera is the same on both sides)
   let c = null; try { c = ptSnap(); } catch (e) {} if (c) { c.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;z-index:79;pointer-events:none;opacity:1;transition:opacity ' + ms + 'ms ease'; gameEl.appendChild(c); }
   try { change(); } catch (e) { console.error(e); } if (!c) return; requestAnimationFrame(() => requestAnimationFrame(() => { c.style.opacity = '0'; })); setTimeout(() => c.remove(), ms + 150);
