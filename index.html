@@ -522,10 +522,10 @@ svg.ico.sm{width:18px;height:18px}
 #game.paper #result::after,.paper #result .res-rays,.paper #result .res-hero{display:none!important}
 #game.paper #result{container-type:inline-size}
 #game.paper #result .res-slip{--cw:min(88vw,400px);display:flex;flex-direction:column;align-items:center;gap:7px;position:relative;width:var(--cw);margin-top:calc(env(safe-area-inset-top) + 9vh);border-style:solid;border-width:calc(var(--cw) * .2312) calc(var(--cw) * .1105) calc(var(--cw) * .131);border-image:url(models/paper/a/ui/scroll_ribbon.webp) 23.04% 11.05% 13.05% 11.05% fill/calc(var(--cw) * .2312) calc(var(--cw) * .1105) calc(var(--cw) * .131) stretch;filter:drop-shadow(3px 0 0 #fffaee) drop-shadow(-3px 0 0 #fffaee) drop-shadow(0 3px 0 #fffaee) drop-shadow(0 -3px 0 #fffaee) drop-shadow(0 0 1px rgba(90,60,30,.7)) drop-shadow(0 16px 18px rgba(30,15,4,.5));padding:2px 16px 6px} /* (v202as) the ribbon is part of the scroll now; the text keeps clear of its edges */
-@supports (width:1cqw){#game.paper #result .res-slip{--cw:min(88cqw,400px)} #game.paper #result .res-sub{font-size:clamp(14px,4.3cqw,17px)!important} #game.paper #result .res-hint{font-size:clamp(11.5px,3.5cqw,14px)!important;white-space:nowrap} #game.paper #result .res-prog span{font-size:clamp(12px,3.6cqw,15px)!important}} /* (narrow phones: the lines fit the parchment) */
+@supports (width:1cqw){#game.paper #result .res-slip{--cw:min(88cqw,400px)} #game.paper #result .res-sub{font-size:clamp(15px,4.9cqw,19.5px)!important} #game.paper #result .res-hint{font-size:clamp(12px,3.9cqw,15.5px)!important;white-space:nowrap} #game.paper #result .res-prog span{font-size:clamp(13px,4.1cqw,17px)!important}} /* (narrow phones: the lines fit the parchment) */
 #game.paper #result.on .res-slip{animation:slipIn .62s cubic-bezier(.2,1.2,.4,1) both}
 @keyframes slipIn{from{transform:translateY(-34px) scale(.92) rotate(-2deg);opacity:0}}
-.paper #result .res-title{position:absolute;top:calc(var(--cw) * -.2312);left:calc(var(--cw) * -.1105);width:var(--cw);right:auto;height:calc(var(--cw) * .2312);margin:0;display:flex;align-items:center;justify-content:center;padding:0;background:none;font-family:var(--pk-fell)!important;font-size:clamp(28px,8.6vw,40px)!important;letter-spacing:.5px;color:#fff4d8!important;-webkit-text-stroke:0!important;text-shadow:0 2px 0 #5a1010!important;filter:drop-shadow(0 5px 4px rgba(40,10,5,.35))}
+.paper #result .res-title{font-size:calc(var(--cw) * .12)!important;position:absolute;top:calc(var(--cw) * -.2312);left:calc(var(--cw) * -.1105);width:var(--cw);right:auto;height:calc(var(--cw) * .2312);margin:0;display:flex;align-items:center;justify-content:center;padding:0;background:none;font-family:var(--pk-fell)!important;font-size:clamp(28px,8.6vw,40px)!important;letter-spacing:.5px;color:#fff4d8!important;-webkit-text-stroke:0!important;text-shadow:0 2px 0 #5a1010!important;filter:drop-shadow(0 5px 4px rgba(40,10,5,.35))}
 .paper #result .res-stars{margin:6px 0 0;gap:2px;align-items:center}
 .paper #result .res-stars svg{display:none}
 .paper #result .res-stars img.seal{width:clamp(44px,12vw,54px);opacity:.22;filter:grayscale(1) sepia(.5);transform:scale(.88)}
@@ -568,7 +568,7 @@ svg.ico.sm{width:18px;height:18px}
 /* the Realm: a painted map page; lands you haven't reached stay sepia */
 #game.papermenu #map{background:#3a2412 url(models/paper/a/ui/map.webp) center/cover no-repeat!important;justify-content:flex-start}
 #game.papermenu #map .map-head{margin-top:calc(env(safe-area-inset-top) - 8px);z-index:2}
-#game.papermenu #map .map-title,#game.papermenu #rewards>.map-title{font-family:var(--pk-fell);font-size:30px;color:#fff4d8;text-shadow:0 2px 0 #5a1010;background:url(models/paper/a/ui/ribbon2.webp) center/100% 100% no-repeat;width:min(66vw,260px);aspect-ratio:3/1;padding:0;box-sizing:border-box;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 4px 3px rgba(40,10,5,.35))} /* (v202as) the ribbon that matches the results scroll's, never squashed */
+#game.papermenu #map .map-title,#game.papermenu #rewards>.map-title{font-family:var(--pk-fell);font-size:36px;color:#fff4d8;text-shadow:0 2px 0 #5a1010;background:url(models/paper/a/ui/ribbon2.webp) center/100% 100% no-repeat;width:min(66vw,260px);aspect-ratio:3/1;padding:0;box-sizing:border-box;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 4px 3px rgba(40,10,5,.35))} /* (v202as) the ribbon that matches the results scroll's, never squashed */
 #game.papermenu #map .map-ng{color:#fff4d8;text-shadow:0 1px 2px #000}
 #game.papermenu #map .map-path{position:absolute;left:0;right:0;top:0;bottom:0;width:auto;margin:0;padding:calc(env(safe-area-inset-top) + 64px) 0 calc(env(safe-area-inset-bottom) + 92px);gap:0;z-index:1}
 #game.papermenu #map .map-path::before{display:none}
@@ -591,7 +591,7 @@ svg.ico.sm{width:18px;height:18px}
 #game.papermenu #rewards{isolation:isolate;padding:calc(env(safe-area-inset-top) + 30px) 0 0}
 #game.papermenu #rewards>.map-title{margin-top:auto}#game.papermenu #rwBack{margin-top:auto;margin-bottom:calc(env(safe-area-inset-bottom) + var(--tpt,90px) * .28)}
 #game.papermenu #rwWallet,#game.papermenu .pill.wallet{background:linear-gradient(170deg,#fffaea,#f1e0b8)!important;color:#4a2c14!important;border:2px solid #8a5a2a!important;box-shadow:0 3px 0 rgba(90,55,20,.35)!important;text-shadow:none!important}
-#game.papermenu .rw-head{font-family:var(--pk-fell);color:var(--pk-red);text-shadow:none;font-size:19px}
+#game.papermenu .rw-head{font-family:var(--pk-fell);color:var(--pk-red);text-shadow:none;font-size:21px}
 #game.papermenu .rw-chest,#game.papermenu .rw-m,#game.papermenu .rw-skin{background:rgba(255,250,234,.72);border:1.5px solid #b08a5a;box-shadow:0 2px 0 rgba(90,55,20,.25)}
 #game.papermenu .rw-chest b,#game.papermenu .rw-m b,#game.papermenu .rw-skin b{color:var(--pk-ink)}
 #game.papermenu .rw-chest span,#game.papermenu .rw-m span,#game.papermenu .rw-skin span{color:var(--pk-ink2)}
@@ -614,8 +614,9 @@ svg.ico.sm{width:18px;height:18px}
 #game.paper #pause{container-type:inline-size}
 .paper .pause-card{--cw:min(86vw,360px);position:relative;width:var(--cw);border-style:solid;border-width:calc(var(--cw) * .2312) calc(var(--cw) * .1105) calc(var(--cw) * .131);border-image:url(models/paper/a/ui/scroll_ribbon.webp) 23.04% 11.05% 13.05% 11.05% fill/calc(var(--cw) * .2312) calc(var(--cw) * .1105) calc(var(--cw) * .131) stretch;padding:4px 16px 8px;filter:drop-shadow(3px 0 0 #fffaee) drop-shadow(-3px 0 0 #fffaee) drop-shadow(0 3px 0 #fffaee) drop-shadow(0 -3px 0 #fffaee) drop-shadow(0 0 1px rgba(90,60,30,.7)) drop-shadow(0 14px 16px rgba(30,15,4,.5))} /* (a cream cut-out edge, like the pieces on the board) */ /* (v202as) the results scroll, ribbon and all */
 @supports (width:1cqw){.paper .pause-card{--cw:min(86cqw,360px)}}
-.paper .pause-card .res-title{position:absolute;top:calc(var(--cw) * -.2312);left:calc(var(--cw) * -.1105);width:var(--cw);height:calc(var(--cw) * .2312);margin:0;display:flex;align-items:center;justify-content:center;font-family:var(--pk-fell)!important;color:#fff4d8!important;-webkit-text-stroke:0!important;text-shadow:0 2px 0 #5a1010!important;font-size:calc(var(--cw) * .1)}
-.paper .pause-card .res-sub{color:var(--pk-ink)!important;text-shadow:none!important;font-family:var(--pk-fell);font-style:italic}
+.paper .pause-card .stack .btn{white-space:nowrap;font-size:calc(var(--cw) * .068)} /* (one line each, on a narrow phone too) */
+.paper .pause-card .res-title{position:absolute;top:calc(var(--cw) * -.2312);left:calc(var(--cw) * -.1105);width:var(--cw);height:calc(var(--cw) * .2312);margin:0;display:flex;align-items:center;justify-content:center;font-family:var(--pk-fell)!important;color:#fff4d8!important;-webkit-text-stroke:0!important;text-shadow:0 2px 0 #5a1010!important;font-size:calc(var(--cw) * .12)}
+.paper .pause-card .res-sub{color:var(--pk-ink)!important;text-shadow:none!important;font-family:var(--pk-fell);font-style:italic;font-size:21px}
 .paper #pauseBoons{color:var(--pk-ink)}.paper #pauseBoons em{background:none!important;box-shadow:none!important;border-radius:50%}
 .paper #pauseBoons div{color:var(--pk-ink2)!important;text-shadow:none!important}.paper #pauseBoons b{color:var(--pk-red)!important;text-shadow:none!important}
 .paper .pause-card .link,.paper #quitBtn{color:var(--pk-ink2)!important;text-shadow:none!important;font-family:var(--pk-fell);font-style:italic;font-size:18px;text-decoration:underline;text-decoration-color:rgba(107,68,38,.4)}
@@ -797,7 +798,7 @@ svg.ico.sm{width:18px;height:18px}
 #game.papermenu #map #mapClose.btn.big::after{transform:translate(-50%,-50%) rotate(-45deg)}
 #game.papermenu #rewards #rwBack.btn.big{max-width:250px!important;width:62%!important;margin-left:auto;margin-right:auto}
 /* rewards: the title sits up top instead of floating mid-page */
-#game.papermenu #rewards>.map-title{margin-top:calc(env(safe-area-inset-top) + 34px)!important}
+#game.papermenu #rewards>.map-title{margin-top:calc(env(safe-area-inset-top) + 34px)!important;width:min(88vw,400px)!important} /* (v202as) the Rewards banner full size */ #game.papermenu #rewards b{font-size:17px} #game.papermenu #rewards b+span{font-size:13.5px} /* (a size up for the rows) */
 #game.papermenu #map .mcard.here{cursor:pointer}
 #game.papermenu #map .mcard.here i{background:linear-gradient(180deg,#5b8ee0,#3461b0)!important;border:2px solid #fffaea!important;box-shadow:0 0 0 1.5px #1d2f5a,0 3px 0 1.5px #1d2f5a!important;color:#fffaea!important;font-family:var(--disp);animation:herePulse 1.6s ease-in-out infinite}
 #game.papermenu #map .mcard.here:active i{transform:translateY(2px)}
@@ -1034,7 +1035,7 @@ svg.ico.sm{width:18px;height:18px}
 
     <div class="res-slip">
     <div class="res-hero" id="resHero"><svg class="res-crown" viewBox="0 0 40 24"><use href="#i-crown"/></svg><svg class="res-ico" id="resIco" viewBox="0 0 48 44"><use id="resIcoUse" href="#i-slime"/></svg></div>
-    <div class="res-title" id="resTitle" data-band=".2 .78 .4709 .2148 .434">VICTORY!</div>
+    <div class="res-title" id="resTitle" data-band=".2 .78 .4709 .2148 .434 .74">VICTORY!</div>
     <div class="res-stars" id="resStars"><svg viewBox="0 0 24 24"><use href="#i-star"/></svg><svg viewBox="0 0 24 24"><use href="#i-star"/></svg><svg viewBox="0 0 24 24"><use href="#i-star"/></svg></div>
     <div class="res-sub" id="resSub"></div>
     <div class="res-prog" id="resProg"><div class="res-bar"><i id="resProgFill"></i></div><span id="resProgTxt"></span></div>
@@ -1050,11 +1051,11 @@ svg.ico.sm{width:18px;height:18px}
     </div>
   </div>
 
-<div class="screen" id="pause"><div class="pause-card"><div class="res-title" id="pauseTitle" data-band=".2 .78 .4709 .2148 .434">Paused</div><div class="res-sub" id="pauseSub"></div><div id="pauseBoons"></div><div class="stack"><button class="btn green big sm" id="resumeBtn">Resume</button><button class="btn violet big sm" id="restartBtn">Restart level</button><button class="link" id="quitBtn">Quit to menu</button></div></div></div>
+<div class="screen" id="pause"><div class="pause-card"><div class="res-title" id="pauseTitle" data-band=".2 .78 .4709 .2148 .434 .74">Paused</div><div class="res-sub" id="pauseSub"></div><div id="pauseBoons"></div><div class="stack"><button class="btn green big sm" id="resumeBtn">Resume</button><button class="btn violet big sm" id="restartBtn">Restart level</button><button class="link" id="quitBtn">Quit to menu</button></div></div></div>
   <div class="screen" id="boon"><div class="boon-h">Choose a boon</div><div class="boon-s" id="boonSub"></div><div id="boonRow"></div><div id="boonHave"></div></div>
-  <div class="screen" id="map"><div class="map-head"><div class="map-title" data-band=".235 .765 .45 .306 .297 .68">The Realm</div><span class="map-ng" id="mapNg"></span></div><div class="map-path" id="mapPath"></div><button class="btn green big sm" id="mapClose">Back</button></div>
+  <div class="screen" id="map"><div class="map-head"><div class="map-title" data-band=".235 .765 .45 .306 .297 .8">The Realm</div><span class="map-ng" id="mapNg"></span></div><div class="map-path" id="mapPath"></div><button class="btn green big sm" id="mapClose">Back</button></div>
   <div class="screen" id="story"><div class="story-card"><img class="story-art" id="storyArt" alt="" draggable="false"><svg class="story-emb" viewBox="0 0 48 48"><use id="storyEmb" href="#t-0"/></svg><div class="story-name" id="storyName"></div><div class="story-title" id="storyTitle"></div><p class="story-txt" id="storyTxt"></p><button class="btn green big sm" id="storyGo">Fight!</button></div></div>
-  <div class="screen" id="rewards"><span class="pill wallet" id="rwWallet"><svg class="ico sm"><use href="#i-coin"/></svg><span id="rwCoinN">0</span></span><div class="map-title" data-band=".235 .765 .45 .306 .297 .68">Rewards</div>
+  <div class="screen" id="rewards"><span class="pill wallet" id="rwWallet"><svg class="ico sm"><use href="#i-coin"/></svg><span id="rwCoinN">0</span></span><div class="map-title" data-band=".235 .765 .45 .306 .297 .8">Rewards</div>
     <div class="rw-sec"><div class="rw-chest" id="rwChest"><div class="rw-box" id="rwBox"></div><div><b>Daily chest</b><span id="rwChestTxt"></span></div><button class="btn violet sm" id="rwChestBtn">Open</button></div></div>
     <div class="rw-sec"><div class="rw-head">Today's missions</div><div id="rwMissions"></div></div>
     <div class="rw-sec"><div class="rw-head">The Stable</div><div class="rw-stable" id="rwStable"></div></div>
