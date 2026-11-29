@@ -1129,7 +1129,8 @@ let NEST_HIT = 1, NEST_HIT_BIG = 5; // gatehouse damage per skeleton that gets t
 const twinChance = l => Math.min(.9, .15 * l);                                                          // Twin Shot: chance of a second slime per shot
 const bombEvery = l => l ? Math.max(6, 16 - 2 * l) : 0, bombDmg = l => 3 + 1.5 * l, bombRadius = l => 1.7 + .2 * l; // Bomb Slime
 const luckyChance = l => Math.min(.4, .1 * l);                                                          // Lucky Gates: chance of one extra slime at a gate
-const turretGap = l => Math.max(.45, 1.25 - .16 * l), turretDmg = l => 2 + l;                           // Guard Tower
+const turretGap = l => Math.max(.35, 1.25 - .13 * l), turretDmg = l => 2 + l; // (v202as27: 8 levels; see TOWER_NEXT)
+const TOWER_NEXT = ['A tower that shoots skeletons, brutes first', 'Tower fires faster', 'Two arrows a shot', 'Fire arrows: they burst among the horde', 'A second tower on the right', 'Both towers fire faster', 'Great bolt: every fourth shot hits six times as hard', 'Volleys of three arrows']; // what the NEXT level of the Guard Tower adds                           // Guard Tower
 const arrow = (a, b, maxed) => maxed ? a : a + ' → ' + b, pct = v => Math.round(v * 100) + '%';
 // the first four are always there; the rest unlock at the level shown and change how a battle plays
 // shop lines say what the next level gets you, in plain words ("Soldiers 20% tougher"), not raw stat pairs
@@ -1147,7 +1148,7 @@ const UPG = [
   { id: 'twin',   ico: 'i-twin',   c: '#cfe6ff', name: 'Twin Shot',    base: 60,  grow: 1.7, max: 6, unlock: 3,  desc: (l, m) => !l ? 'Some soldiers come out in pairs' : m ? pct(twinChance(l)) + ' of soldiers come out in pairs' : pct(twinChance(l + 1)) + ' of soldiers come out in pairs (now ' + pct(twinChance(l)) + ')' },
   { id: 'bomb',   ico: 'i-bomb',   c: '#ffd0b0', name: 'Powder Keg',   base: 90,  grow: 1.7, max: 5, unlock: 6,  desc: (l, m) => !l ? 'Sappers carry kegs that blast the horde and wreck brutes' : m ? 'A sapper every ' + bombEvery(l) + ' soldiers, bigger blasts' : 'Sappers more often and bigger blasts' },
   { id: 'lucky',  ico: 'i-star',   c: '#fff0b0', name: 'Lucky Gates',  base: 130, grow: 1.7, max: 4, unlock: 11, desc: (l, m) => !l ? 'Gates sometimes give a bonus soldier' : 'Gates give a bonus soldier ' + pct(luckyChance(m ? l : l + 1)) + ' of the time' },
-  { id: 'turret', ico: 'i-tower',  c: '#d9e2f5', name: 'Guard Tower',  base: 120, grow: 1.7, max: 5, unlock: 16, desc: (l, m) => !l ? 'A tower that shoots skeletons, brutes first' : m ? 'Your tower fires as fast as it can' : 'Tower fires ' + gain(1 / turretGap(l), 1 / turretGap(l + 1)) + ' faster' },
+  { id: 'turret', ico: 'i-tower',  c: '#d9e2f5', name: 'Guard Tower',  base: 120, grow: 1.7, max: 8, unlock: 16, desc: (l, m) => m ? 'Two towers at full strength' : TOWER_NEXT[l] },
   { id: 'arsenal', ico: 'i-bow',   c: '#d6f5c4', name: 'Arsenal',      base: 70,  grow: 1.6, max: 8, unlock: 3,  desc: (l, m) => m ? 'Your weapons are at full power' : 'Archers, mages and cannons hit ' + gain(arsenalMul(l), arsenalMul(l + 1)) + ' harder, knights ' + gain(knightMul(l), knightMul(l + 1)) + ' tougher' },
 ];
 const upCost = (u, l) => Math.round(u.base * Math.pow(u.grow || 1.55, l));
@@ -5248,8 +5249,11 @@ function paSaws() { // (v202ar) the bone saw's blade as a paper cut-out (it spin
       const g = new THREE.Mesh(new THREE.PlaneGeometry(L, .62), new THREE.MeshBasicMaterial({ map: t, alphaTest: .5, depthWrite: false, toneMapped: false, fog: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 })); g.rotation.x = -Math.PI / 2; g.position.y = .035; S.add(g); } } // (drawn with the page, under the gate signs)
 }
 function paTower() { // the Guard Tower as a paper cut-out standing where the 3D one did
-  if (!turret.visible) return; if (!PA.tower || PA.tower.parent !== turret) { const h = (TOWER_TOP || 1.7) / .62; PA.tower = new THREE.Mesh(new THREE.PlaneGeometry(h * PFX_DIM.tower, h).translate(0, h / 2, 0), new THREE.MeshBasicMaterial({ map: paTex('fx/tower'), alphaTest: .5, alphaToCoverage: true, side: THREE.DoubleSide, toneMapped: false, fog: false })); PA.tower.rotation.x = -.25; turret.add(PA.tower); }
+  if (!turret.visible) { if (PA.turret2) PA.turret2.visible = false; return; } if (!PA.tower || PA.tower.parent !== turret) { const h = (TOWER_TOP || 1.7) / .62; PA.tower = new THREE.Mesh(new THREE.PlaneGeometry(h * PFX_DIM.tower, h).translate(0, h / 2, 0), new THREE.MeshBasicMaterial({ map: paTex('fx/tower'), alphaTest: .5, alphaToCoverage: true, side: THREE.DoubleSide, toneMapped: false, fog: false })); PA.tower.rotation.x = -.25; turret.add(PA.tower); }
   for (const c of turret.children) if (c !== PA.tower && c !== turretHead && c.visible) { c.visible = false; c.userData.paHid = true; } for (const c of turretHead.children) if (c.visible) { c.visible = false; c.userData.paHid = true; } PA.tower.visible = true;
+  const tl = save.up.turret || 0, sc = 1 + .05 * Math.max(0, tl - 1); PA.tower.scale.setScalar(sc); // (v202as27) it grows a little with each upgrade
+  if (!PA.turret2) { PA.turret2 = new THREE.Group(); PA.turret2.position.set(-TOWER_X, 0, TOWER_Z); scene.add(PA.turret2); }
+  const two = tl >= 5 && !LINE.on; PA.turret2.visible = two; if (two) { if (!PA.tower2) { PA.tower2 = new THREE.Mesh(PA.tower.geometry, PA.tower.material); PA.tower2.rotation.x = -.25; PA.turret2.add(PA.tower2); } PA.tower2.scale.set(-sc, sc, sc); } // the second tower, across the road, drawn mirrored
 }
 const squireRides = () => onRoadLv(G.level || save.level); // (v202as) on the Endless Road Rowan holds the wall: his squire rides his horse for you
 function paPaladin() { // Rowan the Paladin as a paper puppet: two gallop strides while he charges, rearing at the end of it, standing otherwise
@@ -5616,7 +5620,7 @@ function setupLevel(n) {
   G.lx = 0; G.charge = G.bn.eager ? Math.ceil(sendCharge() * .5) : 0; G.waveT = n === 1 ? 3.2 : 2.2; G.waveQ = 0; G.waves = 0; G.fired = 0; G.firedSent = 0; G.killsSent = 0; G.firing = false; G.fireT = 0;
   G.shake = 0; G.fortFlash = 0; G.endT = 0; G.t = 0; G.clk = 0; G.squash = 0; G.continued = false; G.kingS = G.cfg.boss ? 9.2 : 8; G.crowdShown = 0;
   for (const f of floats) { f.t = 0; f.el.style.opacity = 0; }
-  G.shadowDirty = true; if (SHC) SHC.reset(); resetCastle(); towerShow(); G.turT = 1; blasts.forEach(b => { b.visible = false; });
+  G.shadowDirty = true; if (SHC) SHC.reset(); resetCastle(); towerShow(); G.turT = 1; G.turT2 = 1.4; G.turN = G.turN2 = 0; blasts.forEach(b => { b.visible = false; });
   clearBones(); spawnHorde(G.cfg.horde); G.kingT = 4; G.casts = 0; resetKingShots(); resetCharges(); resetHoard(); resetSaws(); resetPaladin(); resetWarlord(); resetCaptain(); setHolder(holderOf(n)); resetHazards(); G.kills = 0; G.dps = 0; G.fortPrev = null; G.surged = false; G.rage = false; rageGlow.visible = false;
   if (FUSE && !G.sim) FUSE.level();
   $('lvlPill').textContent = lvName(n);
@@ -5661,20 +5665,26 @@ function updateExtras(dt, play) {
   }
   // Guard Tower: a charging brute first (it hits those 3× as hard), otherwise whichever skeleton is closest to your gatehouse
   const tl = save.up.turret; if (!play || !tl) return;
-  G.turT -= dt; if (G.turT > 0) return;
-  let best = -1; for (let j = 0; j < beetles.n; j++) if (beetles.hp[j] > 0 && beetles.pass[j] === 2 && beetles.z[j] > -26 && (best < 0 || beetles.z[j] > beetles.z[best])) best = j;
-  if (best < 0) for (let j = 0; j < beetles.n; j++) if (beetles.hp[j] > 0 && beetles.z[j] > -15 && (best < 0 || beetles.z[j] > beetles.z[best])) best = j;
-  if (best < 0) { G.turT = .15; return; }
-  G.turT = turretGap(tl);
-  // the watchtower's archer looses a real arrow, on the same arc as your archers' (it lands where the skeleton is heading)
-  const bx = beetles.x[best], bz = beetles.z[best], tx = turret.position.x, tz = turret.position.z, d = Math.hypot(bx - tx, bz - tz);
-  turretHead.rotation.y = Math.atan2(-(bx - tx), -(bz - tz));
-  if (SH.n < SCAP) {
-    const k = SH.n++, T = Math.max(.2, d / 16);
+  towerFire(0, tl, dt); if (tl >= 5 && !LINE.on) towerFire(1, tl, dt); // (v202as27: from level 5 a second tower stands across the road)
+}
+/* (v202as27) the Guard Tower grows with its upgrades: faster (2, 6), two arrows a shot (3), fire arrows that burst (4), a second tower on
+   the right (5), a great bolt every fourth shot that hits six times as hard (7), volleys of three (8). Each tower keeps its own clock */
+function towerFire(i, tl, dt) {
+  const tk = i ? 'turT2' : 'turT'; G[tk] = (G[tk] ?? 1) - dt; if (G[tk] > 0) return;
+  const tx = i ? -TOWER_X : turret.position.x, tz = turret.position.z, n = tl >= 8 ? 3 : tl >= 3 ? 2 : 1, picked = [];
+  for (let s = 0; s < n; s++) { // a charging brute first (it hits those 3× as hard), otherwise whichever skeleton is closest to your gatehouse
+    let best = -1; for (let j = 0; j < beetles.n; j++) if (beetles.hp[j] > 0 && beetles.pass[j] === 2 && beetles.z[j] > -26 && !picked.includes(j) && (best < 0 || beetles.z[j] > beetles.z[best])) best = j;
+    if (best < 0) for (let j = 0; j < beetles.n; j++) if (beetles.hp[j] > 0 && beetles.z[j] > -15 && !picked.includes(j) && (best < 0 || beetles.z[j] > beetles.z[best])) best = j;
+    if (best < 0) break; picked.push(best); }
+  if (!picked.length) { G[tk] = .15; return; }
+  G[tk] = turretGap(tl) * (i ? 1.07 : 1); const sk = i ? 'turN2' : 'turN'; G[sk] = (G[sk] || 0) + 1; const great = tl >= 7 && G[sk] % 4 === 0, fire = tl >= 4;
+  // the watchtower's archer looses real arrows, on the same arc as your archers' (each lands where its skeleton is heading)
+  if (!i) turretHead.rotation.y = Math.atan2(-(beetles.x[picked[0]] - tx), -(beetles.z[picked[0]] - tz));
+  picked.forEach((best, m) => { if (SH.n >= SCAP) return;
+    const bx = beetles.x[best], bz = beetles.z[best], d = Math.hypot(bx - tx, bz - tz), k = SH.n++, T = Math.max(.2, d / 16), big = great && !m;
     SH.x0[k] = tx; SH.y0[k] = LINE.on ? LINE.py + .6 : TOWER_TOP; SH.z0[k] = tz; SH.tx[k] = bx; SH.ty[k] = .35; SH.tz[k] = bz + beetles.sp[best] * T;
-    SH.t[k] = 0; SH.T[k] = T; SH.h[k] = d * .12; SH.kind[k] = 0; SH.dmg[k] = turretDmg(tl) * (beetles.pass[best] === 2 ? 3 : 1); SH.splash[k] = 0; SH.fort[k] = 0;
-  }
-  sfx('bow', 45, bowTwang);
+    SH.t[k] = 0; SH.T[k] = T; SH.h[k] = d * .12; SH.kind[k] = big ? 2 : fire ? 1 : 0; SH.dmg[k] = turretDmg(tl) * (beetles.pass[best] === 2 ? 3 : 1) * (big ? 6 : 1); SH.splash[k] = big ? 1.4 : fire ? .9 : 0; SH.fort[k] = 0; });
+  sfx('bow', 45, bowTwang); if (great) tone(110, .25, 'sawtooth', .04, .5);
 }
 // SEND!'s hero: the Champion (a giant barbarian with a great axe) until the first captain falls, then the Paladin, who joins
 // your army as the reward for beating level 5. The Champion comes four times as often; the Paladin hits far harder.
