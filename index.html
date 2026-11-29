@@ -458,7 +458,7 @@ svg.ico.sm{width:18px;height:18px}
 .paper #result.win .res-rays{background:repeating-conic-gradient(rgba(255,244,214,.3) 0 9deg,rgba(255,244,214,0) 9deg 22.5deg)}
 .paper .res-sub{text-shadow:0 2px 0 #4a2c14,0 0 8px rgba(40,20,5,.8)!important}
 .paper .res-hint{background:linear-gradient(170deg,#fffaea,#f1e0b8);border-color:#8a5a2a;color:#4a2c14}
-.paper #dirT b{display:inline-block;padding:.1em .55em .16em;color:#7a1f14;-webkit-text-stroke:0;text-shadow:none;background:var(--grain),linear-gradient(180deg,#fffaea,#efdcb2);background-blend-mode:multiply,normal;border-top:.06em solid #6b4426;border-bottom:.06em solid #6b4426;clip-path:polygon(0 0,100% 0,95% 50%,100% 100%,0 100%,5% 50%)}
+.paper #dirT b{display:inline-block;white-space:nowrap;padding:.1em .55em .16em;color:#7a1f14;-webkit-text-stroke:0;text-shadow:none;background:var(--grain),linear-gradient(180deg,#fffaea,#efdcb2);background-blend-mode:multiply,normal;border-top:.06em solid #6b4426;border-bottom:.06em solid #6b4426;clip-path:polygon(0 0,100% 0,95% 50%,100% 100%,0 100%,5% 50%)}
 .paper #dirT{filter:drop-shadow(0 4px 0 rgba(74,44,20,.4))}
 .paper #dirT i{margin-top:6px;color:#fffaea;-webkit-text-stroke:4px #4a2c14;paint-order:stroke fill;text-shadow:0 3px 0 #4a2c14}
 .paper #endCap{color:#fffaea;-webkit-text-stroke:4px #4a2c14;paint-order:stroke fill;text-shadow:0 3px 0 #4a2c14}
@@ -677,6 +677,7 @@ svg.ico.sm{width:18px;height:18px}
 #dk .dk-txt{font-size:clamp(16px,5.3vw,23px);min-height:6.2em}
 .dk-skip{display:none;position:absolute;z-index:3;top:calc(env(safe-area-inset-top) + 12px);right:12px;padding:6px 14px;border-radius:999px;border:2px solid #8a5a2a;background:linear-gradient(170deg,#fffaea,#f1e0b8);box-shadow:0 3px 0 #8a5a2a;font-family:var(--disp);font-size:15px;color:#4a2c14;cursor:pointer}
 #dk.tale .dk-skip{display:block}
+#psSkip{z-index:16}#game.pson #psSkip{display:block} /* (v202as26) the storybook tales can be skipped */
 #dk .dk-hint{display:none!important}
 #dk .dk-txt{text-wrap:pretty}
 #dk .dk-txt span{transition:none}
@@ -974,6 +975,7 @@ svg.ico.sm{width:18px;height:18px}
   <div id="audBtns"><button id="pauseBtn" aria-label="Pause"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1.2" fill="#fff"/><rect x="14" y="5" width="4" height="14" rx="1.2" fill="#fff"/></svg></button><button id="mute" aria-label="Sound effects on/off"><svg viewBox="0 0 24 24"><use id="muteUse" href="#i-sound"/></svg></button><button id="musBtn" aria-label="Music on/off"><svg viewBox="0 0 24 24"><use id="musUse" href="#i-music"/></svg></button></div>
 
   <div id="shk"><svg viewBox="0 0 64 26"><path d="M22 3 4 13l18 10zM42 3l18 10-18 10z" fill="#fff"/></svg>SHAKE IT LOOSE<span><b></b></span></div>
+  <button id="psSkip" class="dk-skip" type="button">Skip ›</button>
   <div id="cine"><div id="endFade"></div><b id="endCap"></b><div id="dirT"><i></i><b></b></div><div class="cine-flash"></div><span class="cine-skip">Tap to skip</span></div>
   <div id="hud">
     <div id="topbar">
@@ -5161,7 +5163,7 @@ function paTick(dt) { // the paper pieces that move
   // a win folds the castle down flat, like a pop-up page closing; a loss folds the camp wall over
   if (PA.cp) { const cp = PA.cp, b = CAP.b, on = !!(b && b.g.visible && CAP.on) && !PA.cpShred; cp.g.visible = on; // The Carver follows his fight
     if (on) { const pose = CAP.pose || (CAP.dead ? 'down' : CAP.act ? 'swing' : (CAP.flash || 0) > .45 ? 'hit' : 'walk'), tt = G.t || 0, walk = pose === 'walk'; for (const k in cp.m) cp.m[k].visible = k === pose;
-      b.g.getWorldPosition(_paV); cp.g.position.copy(_paV); cp.g.position.y = (walk && !CAP.pose ? Math.abs(Math.sin(tt * 8)) * .2 : 0) + (CAP.rise || 0); /* (v202as24: CAP.pose / CAP.rise: his entrance) */ cp.g.rotation.z = walk ? Math.sin(tt * 8) * .06 : 0;
+      b.g.getWorldPosition(_paV); cp.g.position.copy(_paV); cp.g.position.y = (walk && (!CAP.pose || CAP.march) ? Math.abs(Math.sin(tt * 8)) * .2 : 0) + (CAP.rise || 0); cp.g.position.z += CAP.dz || 0; cp.g.rotation.y = CAP.spin || 0; /* (v202as24/26: CAP.pose / rise / dz / spin / march: the captains' entrances) */ cp.g.rotation.z = walk ? Math.sin(tt * 8) * .06 : 0;
       const f = 1 + (CAP.flash || 0) * .8; for (const k in cp.m) cp.m[k].material.color.setScalar(f);
       if (CAP.dead > .9) { paShred(cp, 'down'); PA.cpShred = true; } } }
   paShredTick(dt);
@@ -5257,6 +5259,7 @@ function paPaladin() { // Rowan the Paladin as a paper puppet: two gallop stride
   for (const k in PA.riders) PA.riders[k].g.visible = on && k === who; PA.pal = PA.riders[who]; if (!on) return; for (const c of paladin.children) if (c.visible) { c.visible = false; c.userData.paHid = true; }
   const pose = P.rear >= 0 ? 'rear' : P.ph !== undefined ? (Math.floor(P.ph / Math.PI) % 2 ? 'charge' : 'gallop') : 'stand'; for (const k in PA.pal.m) PA.pal.m[k].visible = k === pose;
   paladin.getWorldPosition(_paV); PA.pal.g.position.copy(_paV); PA.pal.g.position.y = pose === 'rear' ? 0 : Math.abs(Math.sin((P.ph || 0) * .5)) * .25;
+  { const ry = (pose === 'gallop' || pose === 'charge') && !DIR.s ? .55 : 0; PA.pal.g.rotation.y += (ry - PA.pal.g.rotation.y) * .2; } // (v202as26) riding up the road his card turns so the horse's head points into the page: side-on he looked as if he rode backwards
 }
 function paStand(n, h, parent, x = 0, z = 0, lean = .25) { const w = h * (PFX_DIM[n] || PA_DIM[n] || 1), m = new THREE.Mesh(new THREE.PlaneGeometry(w, h).translate(0, h / 2, 0), new THREE.MeshBasicMaterial({ map: paTex(n in PFX_DIM ? 'fx/' + n : n), alphaTest: .5, alphaToCoverage: true, side: THREE.DoubleSide, toneMapped: false, fog: false })); m.position.set(x, 0, z); m.rotation.x = -lean; parent.add(m); return m; } // (v202ar)
 function paKerbs() { // (v202ar) the lane walls as painted kerbs on the page: a row of cut-stone blocks inked flat, in place of the 3D ones
@@ -5395,7 +5398,7 @@ function psFont() { // the storybook's own typeface (Fraunces, soft: v202f), fet
   setTimeout(() => { if (document.fonts) Promise.all(['italic 40px Fraunces', '800 40px Fraunces', '40px Fraunces'].map(f => document.fonts.load(f))).catch(() => {}); }, 300);
 }
 const PS_SERIF = 'Fraunces, Georgia, "Times New Roman", serif';
-function psStart(key = 0, snap0) {
+function psStart(key = 0, snap0) { gameEl.classList.add('pson');
   const TL = PS.T = PS_TALES[key]; PS.key = key; PS.on = true; PS.ready = false; PS.t = 0; PS.once = {}; Object.assign(PS, { lay: null, nch: -1, dn: false, t0: null, full: false, shown: 0, torn: false, turnAt: 0, bits: null }); clearToasts(); endCap(''); ['turn', 'pop', TL.snd, TL.next && PS_TALES[TL.next].snd].filter(Boolean).forEach(psLoad); // (the next page's voice is fetched while this one is read) psFont();
   for (const f of floats) { f.t = 0; if (f.el) f.el.style.opacity = '0'; } // (v201: his last words were still fading and showed through the story page)
   const cv = renderer.domElement; let snap = snap0; if (!snap) { render(); snap = document.createElement('canvas'); snap.width = cv.width; snap.height = cv.height; snap.getContext('2d').drawImage(cv, 0, 0); } // the battlefield as it is now (or the last page, when the tale runs on)
@@ -5525,8 +5528,12 @@ function psTearTick(dt) {
   if (!alive) PS.bits = null;
 }
 function psRender() { renderer.setRenderTarget(null); renderer.setScissorTest(false); const s = renderer.getSize(new THREE.Vector2()); renderer.setViewport(0, 0, s.x, s.y); renderer.render(PS.scene, PS.cam); }
+function psSkip() { // (v202as26) the Skip button: past every remaining page of this tale at once (the ending still runs its own close)
+  if (!PS.on || PT.on) return; let T = PS_TALES[PS.key]; while (T && T.next) T = PS_TALES[T.next]; const end = T && T.end; psEnd(true); if (end) end();
+}
+$('psSkip').addEventListener('pointerdown', e => { e.stopPropagation(); }); $('psSkip').addEventListener('click', e => { e.stopPropagation(); audio(); smp('tap', .4, .03); psSkip(); });
 function psEnd(stop) { // (stop: leaving the tale altogether, to the menu or the next level: no next page)
-  if (!PS.on) return; window.removeEventListener('pointerdown', PS.tap); if (PS.src) try { PS.src.stop(); } catch (e) {}
+  if (!PS.on) return; window.removeEventListener('pointerdown', PS.tap); if (PS.src) try { PS.src.stop(); } catch (e) {} gameEl.classList.remove('pson');
   const TL = stop ? {} : PS.T; let snap = null; if (TL.next) { psRender(); const cv = renderer.domElement; snap = document.createElement('canvas'); snap.width = cv.width; snap.height = cv.height; snap.getContext('2d').drawImage(cv, 0, 0); } // the next page turns over this one
   PS.scene.traverse(o => { try { if (o.geometry) o.geometry.dispose(); for (const m of [].concat(o.material || [])) { if (m.map && m.map.isTexture && !Object.values(PA.tex).includes(m.map)) m.map.dispose(); if (m.dispose) m.dispose(); } } catch (e) {} }); /* (the hardcover's boxes carry several materials each) */ 
   Object.assign(PS, { on: false, ready: false, done: true, doneLv: TL.next ? PS.doneLv : G.level, /* (only the last page lets the results card in) */ motes: null, scene: null, cam: null, layers: null, up: null, src: null, t0: null, full: false, shown: 0, nch: -1, dn: false, lay: null, tc: null, tt: null });
@@ -5980,7 +5987,7 @@ function foeSpecials(dt, play) {
     else if (t === F_BOMB) { near = Math.min(near, fz - beetles.z[j]); if (!G.sim && rand() < dt * 7) burst(beetles.x[j] + .08, 1.28 * beetles.s[j], beetles.z[j], ['#ffe08a', '#ff8a2a'], 1, .9, { vy: 1.6, life: .3, g: 2, sz: 1.1, kind: PK.SPARK }); } // the fuse spits sparks
   }
   necTick(dt, play, fz);
-  if (play && !G.sim && near < 7 && !save.bombTip) { toastMsg('BOMB SKELETONS!', 'They explode when touched. Steer around the red glow', { live: true, on: () => { save.bombTip = 1; persist(); } }); }
+  if (play && !G.sim && near < 7 && !save.bombTip) { toastMsg('BOMB SKELETONS!', 'They explode when touched. Steer around the red glow', { tip: 1, live: true, on: () => { save.bombTip = 1; persist(); } }); }
   if (play && G.cfg.archers && ants.n && (G.volT -= dt) <= 0) { // a volley: every archer in range looses at once (a little ragged)
     G.volT = ARCH_GAP * (G.cfg.boss ? .8 : 1) * (.9 + rand() * .2);
     let shots = 0;
@@ -5992,7 +5999,7 @@ function foeSpecials(dt, play) {
       EA.x0[k] = x0; EA.y0[k] = .6; EA.z0[k] = z0; EA.tx[k] = ants.x[pick] + (rand() - .5) * .6; EA.tz[k] = ants.z[pick] - ants.sp[pick] * T * .85;
       EA.t[k] = -rand() * .3; EA.T[k] = T; EA.h[k] = 1.2 + d * .12; beetles.atk[j] = .35 - EA.t[k]; shots++;
     }
-    if (shots && !G.sim) { sfx('volley', 300, () => boneVolley(shots)); if (!save.archTip) toastMsg('BONE ARCHERS!', 'Break through to the back row to stop them', { live: true, on: () => { save.archTip = 1; persist(); } }); }
+    if (shots && !G.sim) { sfx('volley', 300, () => boneVolley(shots)); if (!save.archTip) toastMsg('BONE ARCHERS!', 'Break through to the back row to stop them', { tip: 1, live: true, on: () => { save.archTip = 1; persist(); } }); }
   }
   for (let k = 0; k < EA.n; k++) {
     EA.t[k] += dt;
@@ -6490,36 +6497,74 @@ function startCaptain() {
 function capAnnounce() { const w = CAP.w;
   if (!G.sim) { toastMsg(wlName(WARLORDS[w], 0) + "'S CAPTAIN", CAP.def.name, { live: true, name: true }); if (!save.wardTip) toastMsg((inHall() ? 'WALL' : 'CASTLE') + ' SHIELDED!', 'Beat ' + CAP.def.name + ' to break the shield', { ok: () => CAP.alive, on: () => { save.wardTip = 1; persist(); } }); holdHead(_kv); popText('CRUSH THEM!', _kv.x, _kv.y + 1.5, _kv.z + 1, wallSay().col); kingVoice('roar', .8); }
 }
-/* (v202as24) the captain's entrance: the battle holds still and the camera glides from the battle view down to the castle gate; he bursts
-   up from behind it, raises his cleaver and his name goes up; the camera glides back to exactly the battle view and the battle goes on.
-   Paper look only, the Carver (World 1) first; once a level per session, so a retry isn't held up */
-const CAP_INTRO = { 0: 1 }, CAP_SEEN = {};
+/* (v202as24/26) each captain's entrance: the battle holds still and the camera glides from the battle view to the castle gate, he makes
+   his own entrance, raises his weapon, his name goes up and his shield rises; the camera glides back to exactly the battle view and the
+   battle goes on. Paper look only; once a level per session, so a retry isn't held up. Carver: up from behind his gate. Embalmer: spins up
+   out of a sand whirl. Huscarl: drops out of the sky onto the road. Bellows: flung out of an ember geyser. Royal Guard: marches out. */
+const CAP_INTRO = { 0: 1, 1: 1, 2: 1, 3: 1, 4: 1 }, CAP_SEEN = {};
 function capEntrance(boom) {
   if (G.sim || !PA.on || PAPER !== 'a' || !PA.cp || !CAP.b || DIR.s || !CAP_INTRO[CAP.w] || CAP_SEEN[G.level] || G.mode !== 'play') return false;
   CAP_SEEN[G.level] = 1;
   const a = VIEW.w / VIEW.h, ofs = f => a < .5874 ? Math.atan(Math.tan(f * Math.PI / 360) * Math.pow(.5874 / a, .62)) * 360 / Math.PI : a > .72 ? f * .86 : f;
-  const P0 = [camera.position.x, camera.position.y, camera.position.z], A0 = [LOOK.x, LOOK.y, LOOK.z], F0 = camera.fov, Z = CAP.z;
-  const P1 = [2.3, 5.2, Z + 12.6], A1 = [0, 3.2, Z], M = [3.2, 13, Z + 24], AM = [0, 2, Z - 2], F1 = ofs(38), T = { in: 1.3, up: 1.05, roar: 1.65, out: 3.0, end: 4.35 };
+  const P0 = [camera.position.x, camera.position.y, camera.position.z], A0 = [LOOK.x, LOOK.y, LOOK.z], F0 = camera.fov, Z = CAP.z, w = CAP.w;
+  const ease = v => v * v * (3 - 2 * v), out3 = v => 1 - Math.pow(1 - v, 3), back = (u, k = 1.4) => u <= 0 ? 0 : 1 + (k + 1) * Math.pow(u - 1, 3) + k * Math.pow(u - 1, 2);
+  const puff = (cols, n, y, o = {}) => burst(o.x || 0, y, Z + (o.dz || .4), cols, n, o.sp || 6, { vy: o.vy || 5, life: o.life || 1, g: o.g == null ? 8 : o.g, sz: o.sz || 1.8, kind: o.kind || PK.PAPER });
+  // the shots: P1 where the camera holds, P2 where its slow drift ends, A1 / A2 what it looks at, AU where it first looks up, M / AM the arc in and out, F1 its lens
+  const V = [
+    { P1: [2.3, 5.2, Z + 12.6], P2: [1.6, 5.5, Z + 11.9], A1: [0, 3.2, Z], M: [3.2, 13, Z + 24], AM: [0, 2, Z - 2], F1: 38, T: { in: 1.3, act: 1.15, roar: 1.9, ward: 2.7, out: 3.6, end: 5.0 } }, // the Carver
+    { P1: [-4.8, 5.6, Z + 8.6], P2: [-2.8, 5.8, Z + 9.4], A1: [0, 3, Z], M: [-6, 12, Z + 22], AM: [0, 2, Z - 2], F1: 40, T: { in: 1.5, act: 1.4, roar: 3.3, ward: 4.1, out: 4.8, end: 6.3 } }, // the Embalmer
+    { P1: [1.4, 4.6, Z + 9.4], P2: [1.1, 4.8, Z + 8.9], A1: [0, 3.2, Z], AU: [0, 11, Z], M: [2.6, 12, Z + 24], AM: [0, 4, Z - 2], F1: 44, T: { in: 1.4, act: 1.75, land: 2.25, roar: 3.0, ward: 3.8, out: 4.5, end: 6.0 } }, // the Huscarl
+    { P1: [0, 4.8, Z + 9.6], P2: [0, 5.0, Z + 8.2], A1: [0, 3.4, Z], M: [-2.6, 12, Z + 22], AM: [0, 2, Z - 2], F1: 42, T: { in: 1.4, gey: 1.3, act: 2.05, land: 2.75, roar: 3.25, ward: 4.0, out: 4.7, end: 6.2 } }, // the Bellows
+    { P1: [-1.6, 5.0, Z + 9.8], P2: [-1.2, 5.4, Z + 12.4], A1: [0, 3, Z - 1.6], A2: [0, 3.1, Z + .6], M: [-3, 12, Z + 24], AM: [0, 2, Z - 2], F1: 40, T: { in: 1.4, act: 1.1, halt: 3.3, roar: 3.6, ward: 4.3, out: 5.0, end: 6.5 } }, // the Royal Guard
+  ][w] || null; if (!V) return false;
+  const T = V.T, F1 = ofs(V.F1), A2 = V.A2 || V.A1, col = WARLORDS[w].col;
   const bz = (P, e) => P.length < 3 ? P[0].map((v, i) => v + (P[1][i] - v) * e) : P[0].map((v, i) => (1 - e) * (1 - e) * v + 2 * (1 - e) * e * P[1][i] + e * e * P[2][i]);
-  const ss = v => v * v * (3 - 2 * v), sm = v => v * v * v * (10 - 15 * v + 6 * v * v);
-  const cam = t => { let p, q, f;
-    if (t < T.in) { const e = ss(clamp(t / T.in, 0, 1)); p = bz([P0, M, P1], e); q = bz([A0, AM, A1], e); f = F0 + (F1 - F0) * e; }
-    else if (t < T.out) { const u = (t - T.in) / (T.out - T.in); p = [P1[0] - .5 * u, P1[1] + .15 * u, P1[2] - .4 * u]; q = A1; f = F1; } // a slow drift in while he roars
-    else { const e = sm(clamp((t - T.out) / (T.end - T.out), 0, 1)), P1b = [P1[0] - .5, P1[1] + .15, P1[2] - .4]; p = bz([P1b, M, P0], e); q = bz([A1, AM, A0], e); f = F1 + (F0 - F1) * e; }
+  const sm = v => v * v * v * (10 - 15 * v + 6 * v * v);
+  const hold = t => { const u = ease(clamp((t - T.in) / (T.out - T.in), 0, 1)); let q = bz([V.A1, A2], u);
+    if (V.AU) { const k = ease(clamp((t - T.act) / (T.land - T.act + .2), 0, 1)); q = bz([V.AU, q], k); } // (the Huscarl: the camera looks up for him, then follows him down)
+    return [bz([V.P1, V.P2], u), q]; };
+  const cam = t => { let p, q, f; const LP = [camera.position.x, camera.position.y, camera.position.z], LA = [_look.x, _look.y, _look.z]; // (the battle camera as the game has just placed it this frame: the flight leaves from it and lands back on it exactly)
+    if (t < T.in) { const e = ease(clamp(t / T.in, 0, 1)), h = hold(T.in); p = bz([LP, V.M, V.P1], e); q = bz([LA, V.AM, h[1]], e); f = F0 + (F1 - F0) * e; }
+    else if (t < T.out) { [p, q] = hold(t); f = F1; }
+    else { const e = sm(clamp((t - T.out) / (T.end - T.out), 0, 1)), h = hold(T.out); p = bz([h[0], V.M, LP], e); q = bz([h[1], V.AM, LA], e); f = F1 + (F0 - F1) * e; }
     camera.position.set(p[0], p[1], p[2]); camera.lookAt(_look.set(q[0], q[1], q[2])); if (Math.abs(camera.fov - f) > .001) { camera.fov = f; camera.updateProjectionMatrix(); } };
-  CAP.rise = -6; CAP.pose = 'walk'; ward.visible = false; // (his shield goes up as he roars)
-  let boomed = false; const back = () => { CAP.rise = 0; CAP.pose = null; dirTitle(); ward.visible = !!(WL.ward && CAP.alive); if (!boomed) { boomed = true; boom(); } }; // (a tap skips it: he is simply out)
+  // where he starts: below the page, spun edge-on, up in the sky, or behind the gate
+  Object.assign(CAP, { pose: 'walk', rise: [-6, -5.5, 40, -7, 0][w], spin: 0, dz: w === 4 ? -4.4 : 0, march: w === 4, beat: -1 }); ward.visible = false;
+  let boomed = false; const reset = () => { Object.assign(CAP, { rise: 0, pose: null, spin: 0, dz: 0, march: false }); dirTitle(); ward.visible = !!(WL.ward && CAP.alive); if (!boomed) { boomed = true; boom(); } }; // (a tap skips it: he is simply out)
+  const act = (t, dt, once) => {
+    if (w === 0) { // up from behind his gate, a little past, and settling
+      if (t > T.act) CAP.rise = -6 * (1 - back(clamp((t - T.act) / .5, 0, 1), 1.4));
+      if (once('boom', T.act)) { boomed = true; boom(); psSnd('pop', .5); } }
+    else if (w === 1) { // a whirl of sand, and out of it he turns up off the page, spinning, his wrappings flying
+      if (t > T.act - .3 && t < T.act + 1.6) { const k = t * 9; burst(Math.cos(k) * 1.5, .4 + rand() * 2.6, Z + .5 + Math.sin(k) * .5, ['#e8c784', '#f3dca8', '#d9b06a'], 2, 2.4, { vy: 2.5, life: .9, g: -1, sz: 1.5, kind: PK.PAPER }); }
+      if (t > T.act) { const u = clamp((t - T.act) / 1.5, 0, 1), e = out3(u); CAP.rise = -5.5 * (1 - e); CAP.spin = (1 - e) * Math.PI * 4; }
+      if (once('boom', T.act)) { boomed = true; boom(); psSnd('pop', .45); swell(1.4, .05, 600, 1800); }
+      if (once('wrap', T.act + 1.5)) puff(['#f3ecd8', '#e3d6b6', '#ffffff'], 26, 3, { sp: 5, vy: 3, g: 1, life: 1.2 }); }
+    else if (w === 2) { // he drops out of the sky onto the road; ice and snow burst up as he lands
+      if (t > T.act) { const u = clamp((t - T.act) / (T.land - T.act), 0, 1); CAP.rise = u >= 1 ? 0 : 14 * (1 - u * u); }
+      if (once('whoosh', T.act)) noise(.5, .05, 'bandpass', 900, 300);
+      if (once('boom', T.land)) { boomed = true; boom(); puff(['#ffffff', '#dff1ff', '#bfe4ff'], 50, .6, { sp: 8, vy: 6, life: 1.2, g: 9 }); puff(['#a8ecff', '#ffffff'], 24, .4, { sp: 7, vy: 4, kind: PK.ROCK, g: 14 }); hitBoom(.9); buzz([60, 30, 90]); } }
+    else if (w === 3) { // an ember geyser bursts up before his gate; he is flung up out of it and lands in a shower of sparks
+      if (t > T.gey && t < T.act + .3) burst((rand() - .5) * .9, .4, Z + .4, ['#ff7a1a', '#ffcf4a', '#ff3a1a', '#fff0a0'], 3, 1.4, { vy: 11, life: .9, g: 6, sz: 1.6, kind: PK.SPARK });
+      if (once('rumble', T.gey)) noise(1.1, .08, 'lowpass', 220, 60);
+      if (t > T.act) { const u = clamp((t - T.act) / (T.land - T.act), 0, 1); CAP.rise = u < 1 ? -7 * (1 - u) * (1 - u) + 4.2 * Math.sin(Math.PI * u) : 0; } // (a leap: up out of the ground, over, and down)
+      if (once('boom', T.act)) { boomed = true; boom(); }
+      if (once('land', T.land)) { puff(['#ff7a1a', '#ffcf4a', '#ff3a1a'], 40, .6, { sp: 8, vy: 7, kind: PK.SPARK, g: 10 }); hitBoom(.7); } }
+    else if (w === 4) { // out through his gate he marches, to the drum, and halts before you
+      if (t > T.act && t < T.halt) { const u = clamp((t - T.act) / (T.halt - T.act), 0, 1); CAP.dz = -4.4 * (1 - u); const b = Math.floor((t - T.act) / .45); if (b !== CAP.beat) { CAP.beat = b; tone(62, .3, 'sine', .2, .6); noise(.1, .04, 'lowpass', 300, 90); } }
+      if (once('boom', T.act)) { boomed = true; boom(); }
+      if (once('halt', T.halt)) { CAP.dz = 0; CAP.march = false; tone(98, .5, 'sine', .22, .5); } }
+  };
   const s = { len: T.end, freeze: true, keepStage: true, shots: [{ t: [0, T.end], pos: [P0, P0], at: [A0, A0], fov: [F0, F0] }], cam,
     tick: (t, dt, once) => {
-      if (t > T.up) { const u = clamp((t - T.up) / .5, 0, 1), e = 1 + 2.4 * Math.pow(u - 1, 3) + 1.4 * Math.pow(u - 1, 2); CAP.rise = -6 * (1 - e); } // up from behind his gate, a little past, and settling
-      if (once('boom', T.up)) { boomed = true; boom(); psSnd('pop', .5); }
-      if (once('roar', T.roar)) { CAP.pose = 'swing'; hitBoom(.6); swell(.8, .06, 1800, 240); kingVoice('roar', .7); { const nm = wlName(WARLORDS[CAP.w], 0); dirTitle(CAP.def.name, nm.charAt(0) + nm.slice(1).toLowerCase() + '’s captain'); } }
-      if (once('ward', T.roar + .75)) { ward.visible = true; burst(0, 3, FORT_Z + 1.2, ['#d070ff', '#f3d0ff', '#ffffff'], 40, 6, { vy: 3, life: .8, g: 2, sz: 1.8, kind: PK.SPARK }); tone(520, .4, 'triangle', .05, .5); }
+      act(t, dt, once);
+      if (once('roar', T.roar)) { CAP.pose = 'swing'; CAP.march = false; hitBoom(.6); swell(.8, .06, 1800, 240); kingVoice('roar', .7); { const nm = wlName(WARLORDS[w], 0); dirTitle(CAP.def.name, nm.charAt(0) + nm.slice(1).toLowerCase() + '’s captain'); } }
+      if (once('ward', T.ward)) { ward.visible = true; burst(0, 3, FORT_Z + 1.2, [col, '#f3d0ff', '#ffffff'], 40, 6, { vy: 3, life: .8, g: 2, sz: 1.8, kind: PK.SPARK }); tone(520, .4, 'triangle', .05, .5); }
       if (once('calm', T.out - .1)) { CAP.pose = 'walk'; dirTitle(); }
       if (once('word', T.out + .4)) { holdHead(_kv); popText('CRUSH THEM!', _kv.x, _kv.y + 1.5, _kv.z + 1, wallSay().col); }
     },
-    done: () => { back(); if (!save.wardTip) toastMsg((inHall() ? 'WALL' : 'CASTLE') + ' SHIELDED!', 'Beat ' + CAP.def.name + ' to break the shield', { ok: () => CAP.alive, on: () => { save.wardTip = 1; persist(); } }); },
-    abort: back };
+    done: () => { reset(); if (!save.wardTip) toastMsg((inHall() ? 'WALL' : 'CASTLE') + ' SHIELDED!', 'Beat ' + CAP.def.name + ' to break the shield', { ok: () => CAP.alive, on: () => { save.wardTip = 1; persist(); } }); },
+    abort: reset };
   dirStart(s); return true;
 }
 let CAP_HPK = 10, CAP_WARD = .45, CAP_TURN = 1.7;
@@ -6597,7 +6642,7 @@ function resetHazards() {
     spots.sort(() => rand() - .5).slice(0, 2 + (G.level % 2)).forEach((f, k) => { const p = { ...f(), dir: rand() < .5 ? -1 : 1 }; HZ.patches.push(p); const m = icePatches[k]; m.position.set(p.x, .03, p.z); m.scale.set(p.rx, p.rz, 1); m.rotation.z = rand() * .4 - .2; m.visible = true; });
   }
 }
-function hzTell() { if (HZ.told || G.sim) return; HZ.told = true; save.hzTold = save.hzTold || {}; if (save.hzTold[HZ.w]) return; const w = HZ.w; toastMsg(HZ_INFO[w][0], HZ_INFO[w][1], { live: true, on: () => { save.hzTold[w] = 1; persist(); } }); }
+function hzTell() { if (HZ.told || G.sim) return; HZ.told = true; save.hzTold = save.hzTold || {}; if (save.hzTold[HZ.w]) return; const w = HZ.w; toastMsg(HZ_INFO[w][0], HZ_INFO[w][1], { tip: 1, live: true, on: () => { save.hzTold[w] = 1; persist(); } }); }
 // a geyser's eruption: everyone inside the ring falls, fire and rock go up, the ground is scorched
 function geyserBlow(g) {
   let lost = 0; for (let i = 0; i < ants.n; i++) { if (ants.hp[i] <= 0) continue; const dx = ants.x[i] - g.x, dz = ants.z[i] - g.z; if (dx * dx + dz * dz < g.R * g.R) { ants.hp[i] = 0; lost++; } }
@@ -6730,7 +6775,7 @@ function warnCharge(side) {
   const L = chLanes[side < 0 ? 0 : 1]; if (L.warn > 0) return;
   L.warn = CH_WARN; L.fade = 0; L.plane.visible = L.mark.visible = true;
   sfx('horn', 300, () => { for (let k = 0; k < 3; k++) smp('bruteWarn', .45, .02, k * .24); }); // three beats on a war drum
-  if (!G.sim && !save.bruteTip) toastMsg('BRUTE CHARGE!', 'Block it: steer your army into the red lane', { live: true, on: () => { save.bruteTip = 1; persist(); } });
+  if (!G.sim && !save.bruteTip) toastMsg('BRUTE CHARGE!', 'Block it: steer your army into the red lane', { tip: 1, live: true, on: () => { save.bruteTip = 1; persist(); } });
 }
 function spawnCharger(side) {
   const cfg = G.cfg, x = side * CH_X, z = FORT_Z + 1.4;
@@ -7199,7 +7244,7 @@ function render() {
   // HUD
 
   if (G.cfg && G.cfg.par) { const left = Math.max(0, G.cfg.par - (G.clk || 0)), pp = $('parPill'); setHud('parTxt', Math.floor(left / 60) + ':' + String(Math.floor(left % 60)).padStart(2, '0')); pp.classList.toggle('miss', left <= 0); pp.classList.toggle('hot', left > 0 && left < 8);
-    if (!save.parTip && !G.sim && G.mode === 'play' && save.level >= 2 && !(G.introT > 0) && !(G.grandT > 0) && left > 10 && !TQ.length && !(G.toastT > 0)) { toastMsg('3RD STAR!', 'Win before the clock runs out', { ok: () => G.mode === 'play' && G.cfg.par - (G.clk || 0) > 6, on: () => { save.parTip = 1; persist(); pp.classList.add('tipping'); setTimeout(() => pp.classList.remove('tipping'), 3000); } }); } /* once, on your second level: what the clock is for, with the clock itself pulsing */
+    if (!save.parTip && !G.sim && G.mode === 'play' && save.level >= 2 && !(G.introT > 0) && !(G.grandT > 0) && left > 10 && !TQ.length && !(G.toastT > 0)) { toastMsg('3RD STAR!', 'Win before the clock runs out', { tip: 1, ok: () => G.mode === 'play' && G.cfg.par - (G.clk || 0) > 6, on: () => { save.parTip = 1; persist(); pp.classList.add('tipping'); setTimeout(() => pp.classList.remove('tipping'), 3000); } }); } /* once, on your second level: what the clock is for, with the clock itself pulsing */
   } // the third-star clock
   setHud('coinN', save.coins); setHud('menuCoinN', G.walletShown != null ? G.walletShown : save.coins);
   // crowd counter rides above the front of your army, like a banner
@@ -7696,6 +7741,7 @@ function showMenu() {
 // big name (a world, a warlord) instead of a heading over a sentence; on = run when it really shows; ok = still true?
 const TQ = [];
 function toastMsg(a, b, o = {}) {
+  if (o.tip && !G.sim) { if (G.tipLv !== G.level) { G.tipLv = G.level; G.tipN = 0; } if (G.tipN >= 1 && o.tip < 2) return; G.tipN++; } // (v202as26) one new idea a level: a second tip waits for a later level where it applies (its 'told' flag is only set once it is shown)
   const q = { a, b, ...o }; if (o.now) return showToast(q);
   if (TQ.some(t => t.a === a && t.b === b)) return;
   if (o.live) { TQ.unshift(q); if (G.toastT > .4 && G.toastT < 1.9) { G.toastT = .4; $('toast').classList.remove('on'); } } else TQ.push(q);
@@ -7714,7 +7760,7 @@ function toastTick(dt) {
 }
 // a warlord's name: on later laps they return as "Dread"
 const wlName = (d = WL.def) => d.name;
-function startPlay() {
+function startPlay() { G.tipLv = -1; // (a retry gets its tip again)
   audio(); $('menu').classList.remove('on'); gameEl.classList.remove('overlay');
   setupLevel(save.level); G.mode = 'play'; G.hintT = save.level <= 2 ? 6 : 0; G.introT = G.sim ? 0 : INTRO_T; G.grandT = 0; { const w0 = [G.waveT, G.kingT, G.chT]; G.waveT += G.introT; G.kingT += G.introT; G.chT += G.introT; G.film = () => { [G.waveT, G.kingT, G.chT] = w0; G.introT = 0; }; } /* (the first brute charge came during the opening swoop) */
   G.sqLater = 0; maybeStory(); const film = G.oneTake ? false : arrival(); if (!film && G.sqLater) maybeStory(); if (film || G.chapterTitle || G.oneTake) G.film(); G.film = null; /* (v202k: after the opening the camera is already in place: no second swoop) */
@@ -7725,11 +7771,11 @@ function startPlay() {
   if (G.cfg.boss && !$('story').classList.contains('on')) { const wd = WARLORDS[worldOf(save.level) % WARLORDS.length]; toastMsg('BOSS LEVEL', wlName(wd, Math.floor((save.level - 1) / LAP_LEN)) + (worldOf(save.level) === HALLW ? ' is waiting' : ' has nowhere left to run'), { snd: 1 }); } // (his story card says it the first time)
   if (!film && !G.practice && G.worldOverride == null && save.level <= LAP_LEN) { const w = worldOf(save.level), k = (save.level - 1) % WORLD_LEN; if (save.level === 1) { if (!G.oneTake) toastMsg(WARLORDS[0].title.toUpperCase(), 'GRIMBALD', { name: true }); } else if (k === 0 && w) toastMsg('THE BONE KING', ROAR[w].toUpperCase(), { fly: true }); else if (save.level === 46) toastMsg('YOU ARE INSIDE', 'THE THRONE ROOM', { name: true }); }
   if (!film && !G.practice && G.worldOverride == null && save.level === LAP_LEN + 1) toastMsg('NOW ON THE WALL', 'ROWAN', { name: true });
-  if (G.cfg.feat && TWISTS[G.cfg.feat]) { const f = G.cfg.feat; save.featTold = save.featTold || {}; if (save.level > LAP_LEN || !save.featTold[f]) toastMsg(TWISTS[f][0], f === 'shield' ? shieldTip() : TWISTS[f][1], { snd: 1, on: () => { save.featTold[f] = 1; persist(); } }); } // the world's new thing the first time; on the Endless Road, this level's twist
+  const t = TIERS.find(q => q.unlock === save.level); if (t) toastMsg('NEW GATE: ' + t.gate, t.tip, { tip: 2, snd: 1 });
+  if (G.cfg.feat && TWISTS[G.cfg.feat]) { const f = G.cfg.feat; save.featTold = save.featTold || {}; if (save.level > LAP_LEN || !save.featTold[f]) toastMsg(TWISTS[f][0], f === 'shield' ? shieldTip() : TWISTS[f][1], { tip: 1, snd: 1, on: () => { save.featTold[f] = 1; persist(); } }); } // the world's new thing the first time; on the Endless Road, this level's twist
   if (isGold(save.level)) toastMsg('GOLD RUSH', 'Double coins on this level', { snd: 1 });
-  const t = TIERS.find(q => q.unlock === save.level); if (t) toastMsg('NEW GATE: ' + t.gate, t.tip, { snd: 1 });
-  if (G.cfg.gates.some(g => g.k < 1) && !save.redTip) toastMsg('RED GATES!', 'They cost soldiers. Steer around them', { snd: 1, on: () => { save.redTip = 1; persist(); } }); // new hazards get a heads-up the first time
-  if (G.cfg.saws.length && !save.sawTip) toastMsg('BONE SAW!', 'Steer your army around it', { snd: 1, on: () => { save.sawTip = 1; persist(); } });
+  if (G.cfg.gates.some(g => g.k < 1) && !save.redTip) toastMsg('RED GATES!', 'They cost soldiers. Steer around them', { tip: 1, snd: 1, on: () => { save.redTip = 1; persist(); } }); // new hazards get a heads-up the first time
+  if (G.cfg.saws.length && !save.sawTip) toastMsg('BONE SAW!', 'Steer your army around it', { tip: 1, snd: 1, on: () => { save.sawTip = 1; persist(); } });
 }
 // where the Bone King's speech goes: over his head on the walls, or over the King on the road once he has leapt down
 const kingSays = (txt, col) => { let f; if (WL.b && WL.def && (WL.on && WL.alive || WL.def.move === 'barrage' && G.kingFell)) f = popText(txt, WL.x, 5.2, WL.z, col); else if (HOLD.b || king.visible) { holdHead(_kv); f = popText(txt, _kv.x, _kv.y + 1.6, _kv.z + 1, col); } return f; };
@@ -7805,7 +7851,7 @@ function showResult(won) {
   $('result').classList.toggle('win', won);
   $('resSub').textContent = won ? (isFinale() ? `${lvName(G.level)} · Rowan wears the crown` : G.cfg.boss ? `${lvName(G.level)} · ${WL.done && WL.def ? wlName() + ' slain' : 'Boss defeated'} · double coins!` : isGold(G.level) ? `${lvName(G.level)} · gold rush · double coins!` : isCaptain(G.level) && CAP.done ? `${lvName(G.level)} · ${CAP.def.name} beaten` : `${lvName(G.level)} · ${(inHall() ? HALL_WIN : WIN_LINES)[G.level % 4]}`)
     : G.smashed ? `${lvName(G.level)} · ${wlName()} smashed your ${inHall() ? 'line' : 'camp'}` : close ? `${lvName(G.level)} · so close, the ${TGT()} nearly fell!` : `${lvName(G.level)} · ${(inHall() ? LOSE_HALL : LOSE_LINES)[(G.level + (save.fails || 0)) % 3]}`;
-  $('resHintIco').setAttribute('href', '#i-star'); { const p = G.cfg.par, par = `${Math.floor(p / 60)}:${String(p % 60).padStart(2, '0')}`; let tip = won && isFinale() ? 'The Endless Road is open' : won && G.stars < 3 ? (late => late && G.stars < 2 ? `Missed: win in ${par}, keep half your ${inHall() ? 'line' : 'camp'}` : late ? `Missed star: win within ${par}` : 'Missed star: keep half your ' + (inHall() ? 'line' : 'camp'))((G.clk || 0) > p) : '';
+  $('resHintIco').setAttribute('href', '#i-star'); { const p = G.cfg.par, par = `${Math.floor(p / 60)}:${String(p % 60).padStart(2, '0')}`; let tip = won && isFinale() ? 'The Endless Road is open' : won && G.stars < 3 ? (late => late && G.stars < 2 ? `More stars: win within ${par} and keep half your ${inHall() ? "line" : "camp"}` : late ? `3rd star: win within ${par} (you took ${Math.floor((G.clk || 0) / 60)}:${String(Math.floor(G.clk || 0) % 60).padStart(2, "0")})` : 'Missed star: keep half your ' + (inHall() ? 'line' : 'camp'))((G.clk || 0) > p) : '';
     if (!won) { // the cheapest upgrade they can buy with what they have plus this round's coins, or a tactic if nothing is affordable
       const have = save.coins + (G.reward || 0), lv = u => save.up[u.id] || 0;
       const can = UPG.filter(u => !(u.unlock && save.level < u.unlock) && !(u.max && lv(u) >= u.max) && have >= upCost(u, lv(u))).sort((a, b) => upCost(a, lv(a)) - upCost(b, lv(b)));
@@ -7860,7 +7906,7 @@ function collect(mult) {
   const paNext = paperUI() && G.mode === 'resultWin' && !unlock && save.level <= WORLD_LEN * PA_WORLDS && (save.level - 1) % WORLD_LEN !== 0; // v201: World 1 turns the page straight onto the next level
   const after = paNext ? () => pageTurn(paNextLevel) : () => pageTurn(() => { showMenu(); coinFly(before, gained); if (retry) setTimeout(() => { if (G.mode === 'menu' && $('upSheet').hidden && $('menu').classList.contains('on')) openUp(true); }, 1300); // Upgrade & retry: the sheet opens as the last coin lands
     if (unlock) setTimeout(() => { if (G.mode === 'menu') showPalUnlock(); else G.palCardDue = true; }, 700); }); // (never over a battle the player already started)
-  const interstitial = G.mode === 'resultWin' && save.level > 3 && save.wins % 2 === 0 && mult === 1, due = G.mode === 'resultWin' && !G.rbDone && !(G.rbNeed && !save.boonDue) && boonDue(save.level - 1), go =() => { if (interstitial) showAd('Interstitial · plays between levels', 2, after); else after(); };
+  const interstitial = G.mode === 'resultWin' && save.level > 3 && mult === 1 && !G.practice && (save.playT || 0) > 600 && performance.now() - (G.adAt || -1e9) > 100000, /* (v202as26) not in a player's first 10 minutes of battle, at least 100 s after any ad (an ad they chose counts), never after a loss */ due = G.mode === 'resultWin' && !G.rbDone && !(G.rbNeed && !save.boonDue) && boonDue(save.level - 1), go =() => { if (interstitial) showAd('Interstitial · plays between levels', 2, after); else after(); };
   if (due) { persist(); showBoons(go); } else go();
 }
 function paNextLevel() { // (the page underneath the turn: the next level, set up and running, with no stop at the title page)
@@ -7887,7 +7933,7 @@ function coinFly(from, gained) {
     }, 40 + i * 55 + 560);
   }
 }
-function showAd(label, secs, done) {
+function showAd(label, secs, done) { G.adAt = performance.now();
   if (window.nativeAds && window.nativeAds.ready()) return window.nativeAds.show(/Interstitial/.test(label) ? 'interstitial' : 'rewarded', done); // the app-store build plays real AdMob ads (native/www/ads.js)
   const el = $('ad'); $('adLabel').textContent = label; el.classList.add('on'); let n = secs; $('adN').textContent = n;
   const iv = setInterval(() => { n--; $('adN').textContent = n; if (n <= 0) { clearInterval(iv); el.classList.remove('on'); done(); } }, 1000);
@@ -8157,7 +8203,7 @@ function frame(now) {
   requestAnimationFrame(frame); if (LEAN && now - last < 14.5) return; /* (v202as) at most 60 a second */ if (PA.on) paHide();
   const raw = (now - last) / 1000; let dt = Math.min(0.05, raw); last = now; adaptResolution(raw); if (PA.on) paTick(dt); if (PS.on) psTick(Math.min(.1, raw));
   if (LEAN) { const q = raw * 60, n = Math.round(q); if (n >= 1 && n <= 3 && Math.abs(q - n) < .3) dt = n / 60; } // the phone's clock is only good to a millisecond: move by whole sixtieths, so nothing shivers
-  if (G.mode === 'play' && !G.paused) G.heatT = (G.heatT || 0) + Math.min(raw, .1); // (v202as23) battle time this session: long sessions step the phone's sharpness down between battles (see adaptResolution)
+  if (G.mode === 'play' && !G.paused) { G.heatT = (G.heatT || 0) + Math.min(raw, .1); if (!G.practice) save.playT = (save.playT || 0) + Math.min(raw, .1); } // (v202as23) battle time this session: long sessions step the phone's sharpness down between battles (see adaptResolution)
   if (LEAN && (G.mode === 'menu' || G.mode === 'resultWin' || G.mode === 'resultLose' || (PS.on && PS.t > 3.2 && !PS.bits && !PS.turnAt && !PT.on)) && !G.cine && !G.end && !DIR.s && DIR.fade < .01) { /* (v202as23: a tale, once its book is open, at 30 a second too) */ if ((G.halfN = !G.halfN)) { G.halfDt = dt; return; } dt += G.halfDt || 0; } G.halfDt = 0;
   if (keys.ArrowLeft) G.lx = clamp(G.lx - dt * 9, -LANE + .6, LANE - .6);
   if (keys.ArrowRight) G.lx = clamp(G.lx + dt * 9, -LANE + .6, LANE - .6);
@@ -8215,7 +8261,7 @@ const WGRADE = ['red', 'sand', 'ice', 'fire', 'storm'];
 const DIR = { s: null, t: 0, ev: {}, speed: 1, bars: 0, amt: 0, fade: 0, fadeTo: 0, fov0: 0, held: false, q: null };
 const dP = p => typeof p === 'function' ? p() : p;
 function stageClear(on) { for (const g of G.gates) g.mesh.visible = !on; if (laneWalls) laneWalls.visible = !on; sawGroup.visible = aim.visible = !on; } // the boards, the dividers and the saws leave the picture
-function dirTitle(a, b) { const e = $('dirT'); if (!a) { e.classList.remove('on'); return; } e.querySelector('i').textContent = b || ''; const q = e.querySelector('b'); q.textContent = a; q.style.fontSize = '9vw'; q.style.fontSize = 'min(' + Math.min(17, 112 / Math.max(6, a.length > 11 ? Math.max(...a.split(' ').map(w => w.length), Math.ceil(a.length / 2)) : a.length)).toFixed(1) + 'cqw,96px)'; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); }
+function dirTitle(a, b) { const e = $('dirT'); if (!a) { e.classList.remove('on'); return; } e.querySelector('i').textContent = b || ''; const q = e.querySelector('b'); q.textContent = a; q.style.fontSize = '9vw'; q.style.fontSize = 'min(' + Math.min(17, (paperUI() ? 100 : 112) / Math.max(6, paperUI() ? a.length : a.length > 11 ? Math.max(...a.split(' ').map(w => w.length), Math.ceil(a.length / 2)) : a.length)).toFixed(1) + 'cqw,96px)'; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); }
 function dirStart(s) {
   if (DIR.s) dirStop(true); Object.assign(DIR, { s, t: 0, ev: {}, speed: 1, fov0: camera.fov, held: G.firing, q: null }); G.firing = false; G.toastKeep = 0;
   gameEl.classList.add('cinema'); const c = $('cine'); c.classList.add('on', 'dir'); c.classList.toggle('short', s.len < 2.6); endCap(''); dirTitle(); if (!s.keepStage) stageClear(true);
@@ -8796,19 +8842,19 @@ function boot() {
 // boss practice: Boss fights on the menu (or ?boss=1..4 in the address) drops straight into that world's warlord fight. Nothing is
 // saved: the real save comes back when you return to the menu
 /* (v202as) ?scene=<name>: one cutscene on its own, to watch. A practice round, so nothing is saved; it waits for a tap so the sound plays */
-const SCENES = { intro: 'The opening: Grimbald', arrival11: 'Sek-Ra wakes', arrival21: 'Hrimgar on his gate', arrival31: 'Magmaw on his gate', arrival41: 'The Bone King on the bridge', arrival46: 'The throne hall', arrival51: 'Rowan on the wall', tale0: 'Grimbald falls', tale1: 'Sek-Ra falls', tale2: 'Hrimgar falls', tale3: 'Magmaw falls', carver: 'The Carver steps out', ending: 'The ending', finale: 'The last battle' };
+const SCENES = { intro: 'The opening: Grimbald', arrival11: 'Sek-Ra wakes', arrival21: 'Hrimgar on his gate', arrival31: 'Magmaw on his gate', arrival41: 'The Bone King on the bridge', arrival46: 'The throne hall', arrival51: 'Rowan on the wall', tale0: 'Grimbald falls', tale1: 'Sek-Ra falls', tale2: 'Hrimgar falls', tale3: 'Magmaw falls', carver: 'The Carver steps out', embalmer: 'The Embalmer rises', huscarl: 'The Huscarl drops in', bellows: 'The Bellows erupts', guard: 'The Royal Guard marches out', ending: 'The ending', finale: 'The last battle' };
 function sceneLink() {
   const k = (location.search.match(/[?&]scene=([a-z0-9]+)/) || [])[1]; if (!k || !SCENES[k]) return;
   const c = document.createElement('div'); c.id = 'loading'; c.className = 'tapgo book'; c.innerHTML = '<div class="bk-emb"></div><b>' + SCENES[k] + '</b><span>Tap to watch</span>'; gameEl.appendChild(c);
   c.addEventListener('click', async () => { audio(); c.remove(); await paPre();
     if (k === 'intro') { G.practiceKeep = G.practiceKeep || JSON.stringify(save); G.practice = true; save.level = 1; save.openSeen = 0; setupLevel(1); ptSizes(); const d = dkBuild(); d.addEventListener('click', () => { if (DK.s && (DK.s.ph === 'type' || DK.s.ph === 'hold')) DK.next(); else if (DK.s && DK.s.ph === 'dive') dkSkip(); }); dkOpen(true); return; } // the whole opening: the book on the desk, its pages, the dive onto the board
     if (k === 'finale') { watchFinale(); return; }
-    const n = k === 'carver' ? CAP_AT : /^arrival(\d+)$/.test(k) ? +k.slice(7) : /^tale\d$/.test(k) ? (+k.slice(4) + 1) * WORLD_LEN : LAP_LEN;
+    const CAPK = { carver: 5, embalmer: 15, huscarl: 25, bellows: 35, guard: 45 }, n = CAPK[k] || (/^arrival(\d+)$/.test(k) ? +k.slice(7) : /^tale\d$/.test(k) ? (+k.slice(4) + 1) * WORLD_LEN : LAP_LEN);
     G.practiceKeep = G.practiceKeep || JSON.stringify(save); G.practice = true; G.demo = true; save.level = n; save.fails = 0; save.palOK = true; save.scenes = {}; save.storySeen = { ...(save.storySeen || {}), [n]: 1 };
     startPlay();
     const card = () => { if ($('story').classList.contains('on')) $('storyGo').click(); }; // (no boss card first)
     if (/^tale/.test(k)) setTimeout(() => { card(); if (G.mode === 'play' && !DIR.s) win(); }, 1600); // his castle falls at once, and his tale is read
-    if (k === 'carver') { delete CAP_SEEN[CAP_AT]; loadCaptainArt().then(() => setTimeout(() => { if (G.mode === 'play' && !DIR.s && !CAP.on) G.fortHp = Math.min(G.fortHp, G.fortMax * CAP_WARD * .98); }, 1800)); } // (v202as25) his castle drops at once, and out he comes
+    if (CAPK[k]) { delete CAP_SEEN[n]; loadCaptainArt().then(() => setTimeout(() => { if (G.mode === 'play' && !DIR.s && !CAP.on) G.fortHp = Math.min(G.fortHp, G.fortMax * CAP_WARD * .98); }, 1800)); } // (v202as25) his castle drops at once, and out he comes
     if (k === 'ending') setTimeout(() => { card(); if (G.mode === 'play' && !DIR.s) startEnding(); }, 1600);
   }, { once: true });
 }
