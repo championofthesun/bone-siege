@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#141c33">
-<title>Bone Siege</title>
+<title>Skullstorm</title>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -475,7 +475,7 @@ svg.ico.sm{width:18px;height:18px}
 #pt .pt-sh{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(60,35,12,.6),rgba(60,35,12,.12) 60%,rgba(255,250,235,.1));opacity:0}
 #loading.book{background:#8f1d1c;border-style:solid;border-width:var(--bkt,90px) var(--bks,80px);border-image:url(models/paper/a/cover_frame.webp) 14% 22% 14% 22% fill;border-image-width:var(--bkt,90px) var(--bks,80px);box-sizing:border-box;justify-content:flex-start;gap:0}
 #loading.book>svg{display:none}
-#loading.book .bk-emb{position:absolute;left:50%;top:54%;width:min(calc((100% + 2 * var(--bks,80px)) * .8),420px);aspect-ratio:760/972;transform:translate(-50%,-50%);background:url(models/paper/a/cover_emblem.webp) center/contain no-repeat;pointer-events:none}
+#loading.book .bk-emb{position:absolute;left:50%;top:55.5%;width:min(calc((100% + 2 * var(--bks,80px)) * .8),420px,37vh);aspect-ratio:760/972;transform:translate(-50%,-50%);background:url(models/paper/a/cover_emblem.webp) center/contain no-repeat;pointer-events:none}
 #loading.book b{position:absolute;left:0;right:0;top:4%;text-align:center;font-size:min(15vw,64px);line-height:1;letter-spacing:2px;color:#f6cf6a;background:linear-gradient(180deg,#fff8d8,#ffd970 50%,#e2a23a);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 3px 0 #4a0e0c) drop-shadow(0 0 10px rgba(0,0,0,.35))}
 #loading.book b i{display:block;font-style:normal;font-size:.36em;letter-spacing:6px;margin-top:6px}
 #loading.book span{position:absolute;left:0;right:0;bottom:3%;text-align:center;color:#f6d98a;font-size:17px;letter-spacing:1px;text-shadow:0 2px 0 #4a0e0c}
@@ -739,6 +739,7 @@ svg.ico.sm{width:18px;height:18px}
 #dk .dk-book{left:50%;top:29%;height:28%;width:auto;aspect-ratio:3/4}
 #loading,#dk{container-type:size}#dk .dk-world{transform-origin:50% 43%;transform:translateX(-10.5cqh) rotateX(26deg)} /* (the closed book rests centred before it opens, matching the loading screen) */#loading .dk-book{left:calc(50% - 10.5cqh);top:29%;height:28%;width:auto;aspect-ratio:3/4}
 #loading .dk-world{transform-origin:50% 43%;transform:rotateX(26deg)}
+#dk .dk-sub,#loading .dk-sub{font-size:clamp(9px,1.7cqh,22px);white-space:nowrap;letter-spacing:1px} /* (v202as33: sized with the book, which is sized by the screen height; by width it wrapped onto the wax seal) */
 #dk .dk-tale.dk-r{background-size:200% 100%;background-position:right center;box-shadow:inset 18px 0 22px -12px rgba(60,30,10,.5)}
 #dk .dk-l{background-size:200% 100%;background-position:left center;box-shadow:inset -18px 0 22px -12px rgba(60,30,10,.5)}
 #dk .dk-book>.dk-stage{inset:0 0 0 -100%}
@@ -1031,7 +1032,7 @@ svg.ico.sm{width:18px;height:18px}
   <div class="screen" id="menu">
     <div id="menuArt" aria-hidden="true"><img id="maImg" alt="" draggable="false"><div class="ma-glow"></div><canvas id="maFx"></canvas></div>
     <span class="pill wallet"><svg class="ico sm"><use href="#i-coin"/></svg><span id="menuCoinN">0</span></span>
-    <svg class="logo" viewBox="0 -50 340 296" role="img" aria-label="Bone Siege">
+    <svg class="logo" viewBox="0 -50 340 296" role="img" aria-label="Skullstorm">
       <defs>
         <linearGradient id="lgFill" gradientUnits="userSpaceOnUse" x1="0" y1="84" x2="0" y2="196"><stop offset="0" stop-color="#fff6c9"/><stop offset=".32" stop-color="#ffe093"/><stop offset=".72" stop-color="#f2b945"/><stop offset="1" stop-color="#bd722e"/></linearGradient>
         <linearGradient id="lgShine" gradientUnits="userSpaceOnUse" x1="0" y1="86" x2="0" y2="126"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
@@ -1066,7 +1067,7 @@ svg.ico.sm{width:18px;height:18px}
         <text x="173" y="230" text-anchor="middle" font-family="'Lilita One',Fredoka,sans-serif" font-size="34" letter-spacing="7" fill="#fff" stroke="#0b2a5c" stroke-width="7" paint-order="stroke">SIEGE</text>
       </g>
     </svg>
-    <img class="logo-pa" src="models/paper/a/ui/logo.webp" alt="Bone Siege" draggable="false">
+    <img class="logo-pa" src="models/paper/a/ui/logo.webp" alt="Skullstorm" draggable="false">
     <div class="tag">Grow your army. Storm the castle.</div>
     <div class="lvl" id="menuLvl">Level 1</div>
     <div class="worldname" id="menuWorld"></div>
@@ -8297,7 +8298,7 @@ let frSum = 0, frSq = 0, frN = 0, frT = 0, frCool = 0, frSlow = 0, frGood = 0, p
 // low quality (weak phones, picked automatically): no shadow maps, half the particles, a lower resolution ceiling
 function setLowQuality(on) {
   G.lowQ = on; renderer.shadowMap.enabled = !on; sun.castShadow = !on; scene.traverse(o => { if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { m.needsUpdate = true; }); });
-  if (on) { prCap = Math.min(prCap, 1.25); if (!G.sim) console.info("Bone Siege: low quality mode"); }
+  if (on) { prCap = Math.min(prCap, 1.25); if (!G.sim) console.info("Skullstorm: low quality mode"); }
 }
 // hidden readout for checking a real phone: tap the Level pill three times quickly
 const statsEl = document.createElement('div'); statsEl.style.cssText = 'position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 92px);transform:translateX(-50%);z-index:9;display:none;padding:4px 10px;border-radius:10px;background:rgba(8,14,40,.75);color:#fff;font:600 12px/1.3 system-ui,sans-serif;white-space:nowrap;pointer-events:none;white-space:pre;font-family:ui-monospace,Menlo,monospace;font-size:11px';
@@ -8743,7 +8744,7 @@ function dkBuild() {
   const caps = DK_TALE.map((p, i) => `<p class="dk-txt dk-cap" data-i="${i}">${p.txt.split(' ').map(w => '<span>' + w + '</span>').join(' ')}</p>`).join(''); // (the words sit in a caption under the book, square to the eye)
   d.innerHTML = '<div class="dk-world"><div class="dk-desk"></div><div class="dk-book"><div class="dk-block"></div>'
     + '<div class="dk-page dk-p2"><i class="dk-gilt"></i></div>' + leaves
-    + '<div class="dk-leaf dk-cover"><div class="dk-face dk-front"><div class="dk-emb"></div><img class="dk-logo" src="models/paper/a/ui/logo.webp" alt="Bone Siege" draggable="false"><div class="dk-sub">A Pop-Up Tale</div></div><div class="dk-face dk-back dk-endp dk-l" style="' + gr(0) + '"></div></div>' + stages
+    + '<div class="dk-leaf dk-cover"><div class="dk-face dk-front"><div class="dk-emb"></div><img class="dk-logo" src="models/paper/a/ui/logo.webp" alt="Skullstorm" draggable="false"><div class="dk-sub">A Pop-Up Tale</div></div><div class="dk-face dk-back dk-endp dk-l" style="' + gr(0) + '"></div></div>' + stages
     + '</div><div class="dk-glow"></div></div><div class="dk-caps">' + caps + '</div><span class="dk-hint">Tap the book to open it</span><button class="dk-skip" type="button">Skip ›</button><button class="dk-snd" type="button" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>';
   d.querySelector('.dk-skip').addEventListener('click', e => { e.stopPropagation(); audio(); dkSkip(); });
   d.querySelector('.dk-snd').addEventListener('click', e => { e.stopPropagation(); audio(); if (actx && actx.resume) actx.resume(); e.currentTarget.classList.remove('on'); }); // (v202u: sound for the storyteller, without turning a page)
@@ -8967,7 +8968,7 @@ function boot() {
     const w1 = book && save.level <= WORLD_LEN; // (v201) World 1: the desk and the book
     Promise.all([w1 ? paWait() : null, book ? imgWait((w1 ? ['models/paper/a/ui/seal.webp'] : ['models/paper/a/cover_frame.webp', 'models/paper/a/cover_emblem.webp']).concat(['models/paper/a/title_frame.webp', 'models/paper/a/title_vignette.webp']).concat(w1 ? ['models/paper/a/ui/logo.webp', 'models/paper/a/open/p1_back.webp', 'models/paper/a/open/p1_c0.webp'] : [])) : null]).then(() => { // (the paper pieces and the cover are in hand before the tap)
       if (w1) { ptSizes(); const d = dkBuild(); d.classList.add('in'); { const pg = puSnapshot(); if (pg) { const e = d.querySelector('.dk-p2'); e.style.backgroundImage = `url(${pg})`; e.style.backgroundSize = '100% 100%'; } } setTimeout(() => l.remove(), 600); d.addEventListener('click', () => { audio(); if (!DK.on) { d.classList.remove('in'); dkOpen(!save.openSeen); } else if (DK.s && (DK.s.ph === 'type' || DK.s.ph === 'hold')) DK.next(); else if (DK.s && DK.s.ph === 'dive') dkSkip(); }); setTimeout(() => { if (DK.el === d && !DK.on) { d.classList.remove('in'); dkOpen(!save.openSeen); } }, 1300); /* v202h: the book opens by itself (a tap still turns the pages) */ return; }
-      ptSizes(); l.classList.add('tapgo'); if (book) { l.classList.add('book'); l.innerHTML = '<div class="bk-emb"></div><b>BONE<i>SIEGE</i></b><span>Tap to open</span>'; }
+      ptSizes(); l.classList.add('tapgo'); if (book) { l.classList.add('book'); l.innerHTML = '<div class="bk-emb"></div><b>SKULL<i>STORM</i></b><span>Tap to open</span>'; }
       l.addEventListener('click', () => { audio(); pageTurn(() => { l.remove(); startCine(); }); }, { once: true }); /* the cover turns onto the opening */ // (click, not pointerdown: an iPhone only lets sound start on the finger's way up)
     }); return;
   }
