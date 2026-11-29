@@ -6513,7 +6513,7 @@ function capEntrance(boom) {
   const V = [
     { P1: [2.3, 5.2, Z + 12.6], P2: [1.6, 5.5, Z + 11.9], A1: [0, 3.2, Z], M: [3.2, 13, Z + 24], AM: [0, 2, Z - 2], F1: 38, T: { in: 1.3, act: 1.15, roar: 1.9, ward: 2.7, out: 3.6, end: 5.0 } }, // the Carver
     { P1: [-4.8, 5.6, Z + 8.6], P2: [-2.8, 5.8, Z + 9.4], A1: [0, 3, Z], M: [-6, 12, Z + 22], AM: [0, 2, Z - 2], F1: 40, T: { in: 1.5, act: 1.4, roar: 3.3, ward: 4.1, out: 4.8, end: 6.3 } }, // the Embalmer
-    { P1: [1.4, 4.6, Z + 9.4], P2: [1.1, 4.8, Z + 8.9], A1: [0, 3.2, Z], AU: [0, 11, Z], M: [2.6, 12, Z + 24], AM: [0, 4, Z - 2], F1: 44, T: { in: 1.4, act: 1.75, land: 2.25, roar: 3.0, ward: 3.8, out: 4.5, end: 6.0 } }, // the Huscarl
+    { P1: [1.4, 4.6, Z + 9.4], P2: [1.1, 4.8, Z + 8.9], A1: [0, 3.2, Z], AU: [0, 6.2, Z], /* (looking any higher took the frame past the top of the painted sky) */ M: [2.6, 12, Z + 24], AM: [0, 4, Z - 2], F1: 44, T: { in: 1.4, act: 1.75, land: 2.25, roar: 3.0, ward: 3.8, out: 4.5, end: 6.0 } }, // the Huscarl
     { P1: [0, 4.8, Z + 9.6], P2: [0, 5.0, Z + 8.2], A1: [0, 3.4, Z], M: [-2.6, 12, Z + 22], AM: [0, 2, Z - 2], F1: 42, T: { in: 1.4, gey: 1.3, act: 2.05, land: 2.75, roar: 3.25, ward: 4.0, out: 4.7, end: 6.2 } }, // the Bellows
     { P1: [-1.6, 5.0, Z + 9.8], P2: [-1.2, 5.4, Z + 12.4], A1: [0, 3, Z - 1.6], A2: [0, 3.1, Z + .6], M: [-3, 12, Z + 24], AM: [0, 2, Z - 2], F1: 40, T: { in: 1.4, act: 1.1, halt: 3.3, roar: 3.6, ward: 4.3, out: 5.0, end: 6.5 } }, // the Royal Guard
   ][w] || null; if (!V) return false;
