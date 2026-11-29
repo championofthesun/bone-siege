@@ -612,8 +612,8 @@ svg.ico.sm{width:18px;height:18px}
 /* Pause: a slip of parchment over the board */
 .paper #pause{background:radial-gradient(ellipse at 50% 45%,rgba(36,20,8,.25),rgba(36,20,8,.66))}
 #game.paper #pause{container-type:inline-size}
-.paper .pause-card{--cw:min(86vw,360px);position:relative;width:var(--cw);border-style:solid;border-width:calc(var(--cw) * .2312) calc(var(--cw) * .1105) calc(var(--cw) * .131);border-image:url(models/paper/a/ui/scroll_ribbon.webp) 23.04% 11.05% 13.05% 11.05% fill/calc(var(--cw) * .2312) calc(var(--cw) * .1105) calc(var(--cw) * .131) stretch;padding:4px 16px 8px;filter:drop-shadow(3px 0 0 #fffaee) drop-shadow(-3px 0 0 #fffaee) drop-shadow(0 3px 0 #fffaee) drop-shadow(0 -3px 0 #fffaee) drop-shadow(0 0 1px rgba(90,60,30,.7)) drop-shadow(0 14px 16px rgba(30,15,4,.5))} /* (a cream cut-out edge, like the pieces on the board) */ /* (v202as) the results scroll, ribbon and all */
-@supports (width:1cqw){.paper .pause-card{--cw:min(86cqw,360px)}}
+.paper .pause-card{--cw:min(94vw,400px);position:relative;width:var(--cw);border-style:solid;border-width:calc(var(--cw) * .2312) calc(var(--cw) * .1105) calc(var(--cw) * .131);border-image:url(models/paper/a/ui/scroll_ribbon.webp) 23.04% 11.05% 13.05% 11.05% fill/calc(var(--cw) * .2312) calc(var(--cw) * .1105) calc(var(--cw) * .131) stretch;padding:4px 16px 8px;filter:drop-shadow(3px 0 0 #fffaee) drop-shadow(-3px 0 0 #fffaee) drop-shadow(0 3px 0 #fffaee) drop-shadow(0 -3px 0 #fffaee) drop-shadow(0 0 1px rgba(90,60,30,.7)) drop-shadow(0 14px 16px rgba(30,15,4,.5))} /* (a cream cut-out edge, like the pieces on the board) */ /* (v202as) the results scroll, ribbon and all */
+@supports (width:1cqw){.paper .pause-card{--cw:min(94cqw,400px)}}
 .paper .pause-card .stack .btn{white-space:nowrap;font-size:calc(var(--cw) * .068)} /* (one line each, on a narrow phone too) */
 .paper .pause-card .res-title{position:absolute;top:calc(var(--cw) * -.2312);left:calc(var(--cw) * -.1105);width:var(--cw);height:calc(var(--cw) * .2312);margin:0;display:flex;align-items:center;justify-content:center;font-family:var(--pk-fell)!important;color:#fff4d8!important;-webkit-text-stroke:0!important;text-shadow:0 2px 0 #5a1010!important;font-size:calc(var(--cw) * .12)}
 .paper .pause-card .res-sub{color:var(--pk-ink)!important;text-shadow:none!important;font-family:var(--pk-fell);font-style:italic;font-size:21px}
@@ -628,6 +628,11 @@ svg.ico.sm{width:18px;height:18px}
 #game.papermenu .boon em,.paper .boon em{background:none}#game.papermenu .boon em img,.paper .boon em img{mix-blend-mode:multiply}
 #game.papermenu .boon b,.paper .boon b{color:var(--pk-red)}#game.papermenu .boon span,.paper .boon span{color:var(--pk-ink2)}
 #game.papermenu #boonHave,.paper #boonHave{color:var(--pk-ink)}
+/* (v202as23) the power-up picker: the same red ribbon as Map and Rewards, solid category tags, a readable "yours" row */
+#game.papermenu .boon-h,.paper .boon-h{font-size:22px!important;color:#fff4d8!important;text-shadow:0 2px 0 #5a1010!important;background:url(models/paper/a/ui/ribbon2.webp) center/100% 100% no-repeat;width:min(92vw,420px);aspect-ratio:3/1;display:flex;align-items:center;justify-content:center;position:relative;filter:drop-shadow(0 4px 3px rgba(40,10,5,.3));margin-bottom:-6px}
+#game.papermenu .boon i,.paper .boon i{display:inline-block;align-self:flex-start;padding:2px 9px 1px;border-radius:10px;background:var(--rd,var(--r));color:#fffaf0!important;font-size:11.5px;letter-spacing:.12em;text-shadow:0 1px 0 rgba(0,0,0,.25)}
+#game.papermenu #boonHave,.paper #boonHave{font-size:16px;gap:8px;margin-top:12px}
+#game.papermenu #boonHave em,.paper #boonHave em{width:40px!important;height:40px!important}
 #game.papermenu #boonHave em,#game.papermenu #boonMenu em,.paper #boonHave em{background:none!important;box-shadow:none!important;border-radius:50%}
 /* the loading screen: the desk with the book, until the pieces are in */
 #loading{background:#1a0e07;align-content:end;padding-bottom:calc(env(safe-area-inset-bottom) + 9vh);font-family:var(--pk-fell);font-style:italic;font-size:20px;letter-spacing:.3px;color:#f6d98a;text-shadow:0 2px 3px #2a1206}
@@ -767,6 +772,15 @@ svg.ico.sm{width:18px;height:18px}
 .paper #pauseBoons em img{transform:scale(1.32);object-fit:cover}
 .paper #pauseBoons div{gap:13px!important;font-size:14px!important}
 .paper #pauseBoons b{font-size:17px!important;margin-bottom:1px}
+/* (v202as23) the pause card's power-ups: a grid of icons, tap one to read it; nothing scrolls */
+.paper #pauseBoons{display:block!important;max-height:none!important;overflow:visible!important;padding:0!important;margin:2px 0 12px!important;width:100%}
+.paper #pauseBoons .pb-grid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:8px 2px!important;padding:0!important}
+.paper #pauseBoons .pb-i{display:flex!important;flex-direction:column;align-items:center;gap:4px!important;background:none;border:0;padding:2px 0;font:inherit;cursor:pointer;color:inherit;-webkit-tap-highlight-color:transparent}
+.paper #pauseBoons .pb-i em{width:46px!important;height:46px!important}
+.paper #pauseBoons .pb-i.on em{box-shadow:0 0 0 3px #b8321e,0 2px 4px rgba(60,30,8,.3)!important}
+.paper #pauseBoons .pb-i b{font-size:12px!important;line-height:1.1;text-align:center;margin:0!important}
+.paper #pauseBoons .pb-info{margin:10px 4px 0;font-size:14px;line-height:1.3;text-align:center;min-height:2.6em;color:var(--pk-ink2)}
+.paper #pauseBoons .pb-info b{display:inline!important;font-size:15px!important}
 .paper #giant .in{overflow:visible!important}
 .paper #giant .hero{position:absolute!important;inset:0!important;width:auto!important;height:auto!important;margin:0!important;border-radius:50%;overflow:hidden;background:#3e2c1e}
 .paper #giant .hero svg{background-size:145%!important;background-position:center!important;border-radius:0!important} /* v202k: the portrait fills the button */
@@ -1041,7 +1055,7 @@ svg.ico.sm{width:18px;height:18px}
     <div class="res-prog" id="resProg"><div class="res-bar"><i id="resProgFill"></i></div><span id="resProgTxt"></span></div>
     <div class="res-hint" id="resHint"><svg viewBox="0 0 24 24"><use id="resHintIco" href="#i-star"/></svg><span id="resHintTxt"></span></div>
     <div class="res-coins" id="resCoins"><span id="resN">+0</span><svg><use href="#i-coin"/></svg></div>
-    <div id="resBoons" hidden><div class="rb-h">Choose a boon</div><div class="rb-row" id="rbRow"></div></div>
+    <div id="resBoons" hidden><div class="rb-h">Pick a power-up</div><div class="rb-row" id="rbRow"></div></div>
     </div>
     <div class="spacer"></div>
     <div class="stack">
@@ -1052,7 +1066,7 @@ svg.ico.sm{width:18px;height:18px}
   </div>
 
 <div class="screen" id="pause"><div class="pause-card"><div class="res-title" id="pauseTitle" data-band=".2 .78 .4709 .2148 .434 .74">Paused</div><div class="res-sub" id="pauseSub"></div><div id="pauseBoons"></div><div class="stack"><button class="btn green big sm" id="resumeBtn">Resume</button><button class="btn violet big sm" id="restartBtn">Restart level</button><button class="link" id="quitBtn">Quit to menu</button></div></div></div>
-  <div class="screen" id="boon"><div class="boon-h">Choose a boon</div><div class="boon-s" id="boonSub"></div><div id="boonRow"></div><div id="boonHave"></div></div>
+  <div class="screen" id="boon"><div class="boon-h" data-band=".235 .765 .45 .306 .297 .8">Pick a power-up</div><div class="boon-s" id="boonSub"></div><div id="boonRow"></div><div id="boonHave"></div></div>
   <div class="screen" id="map"><div class="map-head"><div class="map-title" data-band=".235 .765 .45 .306 .297 .8">The Realm</div><span class="map-ng" id="mapNg"></span></div><div class="map-path" id="mapPath"></div><button class="btn green big sm" id="mapClose">Back</button></div>
   <div class="screen" id="story"><div class="story-card"><img class="story-art" id="storyArt" alt="" draggable="false"><svg class="story-emb" viewBox="0 0 48 48"><use id="storyEmb" href="#t-0"/></svg><div class="story-name" id="storyName"></div><div class="story-title" id="storyTitle"></div><p class="story-txt" id="storyTxt"></p><button class="btn green big sm" id="storyGo">Fight!</button></div></div>
   <div class="screen" id="rewards"><span class="pill wallet" id="rwWallet"><svg class="ico sm"><use href="#i-coin"/></svg><span id="rwCoinN">0</span></span><div class="map-title" data-band=".235 .765 .45 .306 .297 .8">Rewards</div>
@@ -1249,7 +1263,7 @@ let BOMB_K = 1, ARCH_K = 1;       // how many bomb skeletons and bone archers ov
 let CHARGE_HITK = 1, CHARGE_HPK = 1.5, LATE_K = .065; // LATE_K: how fast the horde keeps growing past level 20 (levels out at 2.1×) // gatehouse damage and toughness of charging brutes overall
 const chargeHit = () => Math.round(CHARGE_HITK * (10 + eff(G.level))); // about a quarter of a typical gatehouse at that level: miss three and you're done
 // fails = attempts lost on this level since the last win; each one quietly softens it (castle up to 50% weaker, faster on bosses), so there are no walls
-const LV_ADJ = { 8: 1.1, 9: 1.15, 11: 1.18, 12: 1.27, 13: 1.18, 14: 1.08, 15: 1.05, 16: 1.25, 17: 1.25, 18: 1.27, 19: 1.44, 21: 1.12, 22: 1.3, 23: 1.23, 24: 1.38, 25: 1.24, 26: 1.2, 27: 1.25, 28: 1.3, 30: .7, 31: 1.05, 33: 1.16, 34: 1.18, 35: 1.05, 36: 1.05, 37: .93, 38: 1.3, 39: .85, 40: 1.22, 41: .79, 42: .85, 43: 1.12, 44: 1.12, 45: .65, 47: 1.12, 48: 1.1, 49: 1.04, 50: .7 }, BOON_GROW = .028; // (by campaigns; v202as21: worlds 2-3 given some bite, the late spikes eased, from 6-8 bot campaigns per pass)
+const LV_ADJ = { 8: 1.1, 9: 1.15, 11: 1.32, 12: 1.42, 13: 1.32, 14: 1.21, 15: 1.18, 16: 1.4, 17: 1.4, 18: 1.42, 19: 1.6, 21: 1.21, 22: 1.4, 23: 1.33, 24: 1.49, 25: 1.34, 26: 1.3, 27: 1.35, 28: 1.4, 30: .7, 31: 1.05, 33: 1.16, 34: 1.18, 35: 1.05, 36: 1.05, 37: .93, 38: 1.3, 39: .85, 40: 1.22, 41: .79, 42: .85, 43: 1.12, 44: 1.12, 45: .65, 47: 1.12, 48: 1.1, 49: 1.04, 50: .7 }, BOON_GROW = .028; // (by campaigns; v202as21: worlds 2-3 given some bite, the late spikes eased; v202as23: worlds 2-3 up again after Sterling lost once in 19 levels)
 function levelCfg(n, fails = 0) {
   const e = eff(n);
   const ease = Math.max(isBoss(n) || e > 20 ? .4 : .5, 1 - (isBoss(n) || e > 20 ? .16 : .12) * fails);
@@ -1259,7 +1273,7 @@ function levelCfg(n, fails = 0) {
   // how many slimes the best route through the gates can make decides how many you'll have, so the castle and the
   // enemy waves scale with it: a weak layout gets a weaker castle instead of becoming a wall
   const par = n < 3 ? best : n < 5 ? 12 : 24, lay = clamp(steer / par, .7, isBoss(n) ? 1.2 : 1.8); // bosses get their bite from the world curve, not the layout
-  const bg = n < 3 ? 1 : 1 + BOON_GROW * ((n - 1) % WORLD_LEN), adj = onRoadLv(n) ? 1 : LV_ADJ[n] || 1, d = WORLD_CURVE[(n - 1) % WORLD_LEN] * (n <= WORLD_LEN ? .85 : 1) * bg * adj; // world 1 is gentler while players learn
+  const bg = n < 3 ? 1 : 1 + BOON_GROW * ((n - 1) % WORLD_LEN), adj = onRoadLv(n) ? 1 : LV_ADJ[n] || 1, d = WORLD_CURVE[(n - 1) % WORLD_LEN] * (n <= 3 ? .85 : n <= WORLD_LEN ? .95 : 1) * bg * adj; // world 1 is gentler while players learn
   return {
     fortHp: Math.round(FORT_K * (300 + 140 * (e - 1) + 3.8 * (e - 1) * (e - 1)) * lay * d * ease),
     waveSize: Math.round(late * HORDE_K * (4 + 1.05 * (e - 1)) * Math.sqrt(lay) * d * Math.sqrt(ease)), // smaller waves now: most of the enemy waits as one big horde
@@ -3867,7 +3881,18 @@ function holdRetreat() { // beaten on an ordinary level he doesn't wait to be bl
   const b = HOLD.b; if (!b || G.sim || HOLD.fly || b === WL.b || isFinale()) return; rxReset(); b.g.getWorldPosition(_v); wlGroup.add(b.g); b.g.position.copy(_v); b.mixer.stopAllAction();
   const a = b.acts.walk || b.acts.run || b.acts.idle; if (a) a.reset().play(); smoke(_v.x, _v.y + .5, _v.z, '#8a7a6a', 1.4, .5);
   HOLD.fly = { b, t: 0, ran: true, ry: b.g.rotation.y, v: new THREE.Vector3((rand() - .5) * 2.4, 8.5, -11) };
-  toastMsg(wlName(WARLORDS[HOLD.i]) + ' FALLS BACK', HOLD.i === ROWAN ? 'To his next wall' : 'To his next gate', { now: true });
+  toastMsg(...retreatLine(), { now: true });
+}
+function retreatLine() { // (v202as23) it was "X FALLS BACK / To his next gate" on every ordinary level: now it varies, and counts down to his castle
+  const n = G.level, nm = wlName(WARLORDS[HOLD.i]), k = (n - 1) % WORLD_LEN, left = WORLD_LEN - 1 - (k + 1), v = n * 7 % 5;
+  const head = [nm + ' FALLS BACK', nm + ' RETREATS', nm + ' FLEES', nm + ' RUNS FOR IT', 'ONE GATE DOWN'][v];
+  if (HOLD.i === ROWAN) return [head, ['To his next wall', 'He will be waiting further on', 'The road goes on'][n % 3]];
+  if (n > LAP_LEN || HOLD.i >= 4) return [head, ['Up the road to his next gate', 'He will be waiting further on', 'Onward, after him!'][n % 3]];
+  return [head, left > 1 ? left + ' gates left before his castle' : left === 1 ? 'One gate left before his castle' : 'Nowhere left to run but his castle'];
+}
+function shieldTip() { // (v202as23) the Shield Wall tip names only the weapon gates this level actually has
+  const a = new Set(((G.cfg && G.cfg.gates) || []).filter(g => g.arm != null).map(g => TIERS[g.arm].id)), good = ['mage', 'cannon'].filter(i => a.has(i)).map(i => i === 'mage' ? 'mages' : 'cannons');
+  return good.length ? 'Arrows bounce off. ' + good.join(' and ').replace(/^./, c => c.toUpperCase()) + ' break through' : a.has('knight') ? 'Arrows bounce off. Knights break through' : 'Arrows bounce off. Hit it with your soldiers';
 }
 function holdBlown() { // his castle goes up and takes him with it
   const b = HOLD.b; if (!b || G.sim || HOLD.fly) return; rxReset(); b.g.getWorldPosition(_v); wlGroup.add(b.g); b.g.position.copy(_v); b.g.position.y += 1.5; b.mixer.stopAllAction(); const a = b.acts.flinch || b.acts.hit; if (a) a.reset().play();
@@ -5032,7 +5057,7 @@ const paWOf = n => { if (n > LAP_LEN) return roadWorld(n); /* (v202as) the Endle
 function paSetWorld(w) { PA.w = w; Object.assign(PA_DIM, PA_BASE.dim, PA_DIM_W[w] || {}); Object.assign(PA_GB, PA_BASE.gb, PA_GB_W[w] || {}); Object.assign(PA_CP, PA_BASE.cp, PA_CP_W[w] || {}); }
 function paTeardown() { // one world's book is put away before another's is built (only while it is off)
   scene.remove(PA.g); PA.g.traverse(o => { if (o.geometry) o.geometry.dispose(); }); if (PA.can && PA.can.parent) PA.can.parent.remove(PA.can);
-  for (const k of Object.keys(PA.tex)) if (PA_WD.some(d => d && k.startsWith(d))) { PA.tex[k].dispose(); delete PA.tex[k]; } // that world's own pictures
+  for (const k of Object.keys(PA.tex)) if (PA_WD.some(d => d && k.startsWith(d)) || (!k.includes('/') && PA_WKEYS.some(S => S && S.has(k)))) { PA.tex[k].dispose(); delete PA.tex[k]; } // that world's own pictures (v202as23: World 1's too, which live in the shared folder: they had stayed on the phone all game)
   PA.g = PA.castle = PA.castleF = PA.castle2 = PA.camp = PA.hoard = PA.bossB = PA.gb = PA.cp = PA.can = PA.heroes = PA.shreds = PA.throne = PA.pal = PA.riders = PA.rw = null; PA.torn = false; /* (v202as: the riders are built again on the new book: they had stayed on the old one, unseen) */
 }
 function paPre() { // the sign pictures are drawn into each gate's lettering, so they must be in hand before the first gate is built
@@ -5291,24 +5316,24 @@ const PSND = {};
 /* (v202as) every tale of the book: after each warlord falls, his farewell and the next one's land stand up off the page; at the end the
    three pages of the ending. Layers: [picture, height of the page, depth from the spine, when it stands, lean, sways]. Narrated by Myrddin */
 const PS_TALES = { // (v202as) each warlord's tale is three pages: his fall before his own gate, the march on with Rowan at the head, the next land and who waits there
-  0: { txt: ['And so the Bone Butcher knelt in the road. “At last,” he whispered… and the wind carried him away, like scraps of paper.'], snd: 'st1a', next: '0b',
+  0: { shred: 2, txt: ['And so the Bone Butcher knelt in the road. “At last,” he whispered… and the wind carried him away, like scraps of paper.'], snd: 'st1a', next: '0b',
     layers: [['back', .3, .14, 1.35, .06], ['castle', .36, .62, 1.6, .1], ['gb_daze', .3, 1.45, 1.85, .16, 1]] },
   '0b': { txt: ['Sir Rowan rode at the head of the column, and the little army followed him out of the green meadows.'], snd: 'st1b', next: '0c',
     layers: [['back', .3, .14, 1.35, .06], ['fx/pal_gallop', .32, .85, 1.6, .12, 1], ['open/p3_c1', .2, 1.5, 1.85, .18, 0, -.3], ['open/p3_c3', .19, 1.5, 1.95, .18, 0, .3]] },
   '0c': { txt: ['But the King’s road ran on, into the golden dunes, where Sek-Ra, the Sand Pharaoh, was waiting.'], snd: 'st1c', layers: [['st1_back', .4, .14, 1.35, .06], ['st1_sekra', .32, .7, 1.6, .12, 1], ['st1_front', .24, 1.55, 1.85, .18]] },
-  1: { txt: ['The Sand Pharaoh’s golden mask cracked in two. “Let it sleep,” he sighed… and the desert wind carried him away.'], snd: 'st2a', next: '1b',
+  1: { shred: 2, txt: ['The Sand Pharaoh’s golden mask cracked in two. “Let it sleep,” he sighed… and the desert wind carried him away.'], snd: 'st2a', next: '1b',
     layers: [['w2/back', .3, .14, 1.35, .06], ['w2/castle', .36, .62, 1.6, .1], ['w2/gb_daze', .3, 1.45, 1.85, .16, 1]] },
   '1b': { txt: ['Across the burning sand they marched, day after day, with the mountains growing tall ahead of them.'], snd: 'st2b', next: '1c',
     layers: [['w2/back', .3, .14, 1.35, .06], ['fx/pal_gallop', .32, .85, 1.6, .12, 1], ['open/p3_c0', .2, 1.5, 1.85, .18, 0, -.3], ['open/p3_c3', .19, 1.5, 1.95, .18, 0, .3]] },
   '1c': { txt: ['But the King’s road climbed on, into the frozen peaks, where Hrimgar, the Frost Jarl, stood guard.'], snd: 'st2c',
     layers: [['tale/t2_back', .4, .14, 1.35, .06], ['w3/gb_idle', .34, .7, 1.6, .12, 1], ['tale/t2_front', .24, 1.55, 1.85, .18]] },
-  2: { txt: ['The Frost Jarl’s crown of ice shattered in the snow. “Leave it,” he rumbled… and the blizzard carried him away.'], snd: 'st3a', next: '2b',
+  2: { shred: 2, txt: ['The Frost Jarl’s crown of ice shattered in the snow. “Leave it,” he rumbled… and the blizzard carried him away.'], snd: 'st3a', next: '2b',
     layers: [['w3/back', .3, .14, 1.35, .06], ['w3/castle', .36, .62, 1.6, .1], ['w3/gb_daze', .3, 1.45, 1.85, .16, 1]] },
   '2b': { txt: ['The snow grew thin, the air grew warm, and a red glow lit the clouds ahead.'], snd: 'st3b', next: '2c',
     layers: [['w3/back', .3, .14, 1.35, .06], ['fx/pal_gallop', .32, .85, 1.6, .12, 1], ['open/p3_c1', .2, 1.5, 1.85, .18, 0, -.3], ['open/p3_c0', .2, 1.5, 1.95, .18, 0, .3]] },
   '2c': { txt: ['Beyond the peaks, the road sank into Ember Hollow, where Magmaw, the smith who made the crown, was waiting at his forge.'], snd: 'st3c',
     layers: [['tale/t3_back', .4, .14, 1.35, .06], ['w4/gb_roar', .32, .7, 1.6, .12, 1], ['tale/t3_front', .24, 1.55, 1.85, .18]] },
-  3: { txt: ['The great forge went cold, and Magmaw crumbled into grey ash. “Not again…” he groaned.'], snd: 'st4a', next: '3b',
+  3: { shred: 2, ash: true, txt: ['The great forge went cold, and Magmaw crumbled into grey ash. “Not again…” he groaned.'], snd: 'st4a', next: '3b',
     layers: [['w4/back', .3, .14, 1.35, .06], ['w4/castle', .36, .62, 1.6, .1], ['w4/gb_daze', .3, 1.45, 1.85, .16, 1]] },
   '3b': { txt: ['Through smoke and cinders the army marched on, and Rowan said nothing, his eyes on the far black towers.'], snd: 'st4b', next: '3c',
     layers: [['w4/back', .3, .14, 1.35, .06], ['fx/pal_gallop', .32, .85, 1.6, .12, 1], ['open/p3_c3', .19, 1.5, 1.85, .18, 0, -.3], ['open/p3_c1', .2, 1.5, 1.95, .18, 0, .3]] },
@@ -5361,7 +5386,7 @@ function psFont() { // the storybook's own typeface (Fraunces, soft: v202f), fet
 }
 const PS_SERIF = 'Fraunces, Georgia, "Times New Roman", serif';
 function psStart(key = 0, snap0) {
-  const TL = PS.T = PS_TALES[key]; PS.key = key; PS.on = true; PS.ready = false; PS.t = 0; PS.once = {}; Object.assign(PS, { lay: null, nch: -1, dn: false, t0: null, full: false, shown: 0 }); clearToasts(); endCap(''); ['turn', 'pop', TL.snd, TL.next && PS_TALES[TL.next].snd].filter(Boolean).forEach(psLoad); // (the next page's voice is fetched while this one is read) psFont();
+  const TL = PS.T = PS_TALES[key]; PS.key = key; PS.on = true; PS.ready = false; PS.t = 0; PS.once = {}; Object.assign(PS, { lay: null, nch: -1, dn: false, t0: null, full: false, shown: 0, torn: false, turnAt: 0, bits: null }); clearToasts(); endCap(''); ['turn', 'pop', TL.snd, TL.next && PS_TALES[TL.next].snd].filter(Boolean).forEach(psLoad); // (the next page's voice is fetched while this one is read) psFont();
   for (const f of floats) { f.t = 0; if (f.el) f.el.style.opacity = '0'; } // (v201: his last words were still fading and showed through the story page)
   const cv = renderer.domElement; let snap = snap0; if (!snap) { render(); snap = document.createElement('canvas'); snap.width = cv.width; snap.height = cv.height; snap.getContext('2d').drawImage(cv, 0, 0); } // the battlefield as it is now (or the last page, when the tale runs on)
   const sc = PS.scene = new THREE.Scene(), asp = cv.width / cv.height, fov = 40, H = 10, W = H * asp, D = H / 2 / Math.tan(fov * Math.PI / 360), SP = -.5, HU = 5 + SP, HL = 5 - SP;
@@ -5418,7 +5443,7 @@ function psStart(key = 0, snap0) {
     const sh = new THREE.Mesh(new THREE.PlaneGeometry(w * 1.05, h * .4), basic({ map: blobTex, color: C('#5a3818'), transparent: true, opacity: 0, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.position.set((xk || 0) * W, .003, SP + zk - h * .14); sh.renderOrder = 1; sc.add(sh); // its shadow on the page as it stands
     PS.layers.push({ o, sh, at, lean, sway: !!sway });
   }
-  PS.tap = () => { if (!PS.on || PS.t < 2.8 || PT.on) return; if (PS.shown < 1) PS.full = true; else pageTurn(() => psEnd()); };
+  PS.tap = () => { if (!PS.on || PS.t < 2.8 || PT.on) return; if (PS.shown < 1) PS.full = true; else if (PS.T.shred != null && !PS.torn) psTear(true); else if (!PS.turnAt) pageTurn(() => psEnd()); };
   window.addEventListener('pointerdown', PS.tap);
   PS.ready = true;
 }
@@ -5464,7 +5489,30 @@ function psTick(dt) {
   const sk = P.T.snd; if (P.t0 == null && t >= 2.6 && (PSND[sk] && PSND[sk].buf || t > 6 || muted || !actx) && once('read', 2.6)) { P.src = psSnd(sk, 1); P.dur = P.src && PSND[sk].buf ? PSND[sk].buf.duration : 11; P.t0 = t; }
   if (P.t0 != null) { const all = P.T.txt.join(' '), sh = P.full ? 1 : clamp((t - P.t0) / (P.dur * .92), 0, 1), nch = Math.round(all.length * sh), done = sh >= 1;
     if (nch !== P.nch || done !== P.dn) { P.nch = nch; P.dn = done; psText(nch, done); } P.shown = sh;
-    if (t > P.t0 + P.dur + 6 && !PT.on) pageTurn(() => psEnd()); } // (it moves on by itself in the end)
+    if (done && P.T.shred != null && !P.torn && t > P.t0 + P.dur + .6) psTear(false); // (v202as23) as the narrator's last word fades, the warlord tears away on the wind
+    if (P.turnAt && t > P.turnAt && !PT.on) { P.turnAt = 0; pageTurn(() => psEnd()); } // (a tap during the tearing turns the page once the pieces have blown away)
+    if (t > P.t0 + P.dur + 6 && !PT.on && !P.turnAt) pageTurn(() => psEnd()); } // (it moves on by itself in the end)
+  if (P.bits) psTearTick(dt);
+}
+function psTear(thenTurn) { // (v202as23) the warlord's cut-out tears into strips of paper (Magmaw: grey ash) that the wind lifts off the page
+  const P = PS, L = P.layers && P.layers[P.T.shred]; P.torn = true; if (thenTurn) P.turnAt = P.t + 2.1; if (!L) return;
+  const o = L.o, g = o.geometry.parameters, w = g.width, h = g.height, N = 8, R = 5, ash = !!P.T.ash; P.bits = [];
+  for (let i = 0; i < N; i++) for (let j = 0; j < R; j++) {
+    const sw = w / N, sh = h / R, g2 = new THREE.PlaneGeometry(sw * 1.04, sh * 1.04), uv = g2.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, (i + uv.getX(k)) / N, (j + uv.getY(k)) / R);
+    const m = new THREE.Mesh(g2, o.material.clone()); m.material.depthWrite = false; m.position.set(-w / 2 + sw * (i + .5), sh * (j + .5), .01); m.renderOrder = o.renderOrder + 1; o.add(m);
+    const cx = (i + .5) / N - .5, cy = (j + .5) / R;
+    P.bits.push({ m, t: 0, d: (1 - cy) * .35 + Math.abs(cx) * .2 + Math.random() * .25, v: new THREE.Vector3(cx * 1.6 + .9 + Math.random() * .8, .5 + cy * .9 + Math.random() * .7, .6 + Math.random() * 1.1), r: new THREE.Vector3((Math.random() - .5) * 6, (Math.random() - .5) * 8, (Math.random() - .5) * 5) });
+  }
+  o.material.visible = false; L.sh.visible = false; L.sway = false; psLoad('shred').then(() => psSnd('shred', .7)); if (ash) tone(140, .5, 'sine', .05, .4);
+}
+function psTearTick(dt) {
+  const ash = !!PS.T.ash; let alive = 0;
+  for (const q of PS.bits) { q.t += dt; const t = q.t - q.d; if (t < 0) { alive++; continue; }
+    q.v.y += dt * .5; q.v.x += Math.sin((q.t + q.d * 7) * 3.4) * dt * 2.2; // the wind lifts them off to the right, fluttering
+    q.m.position.addScaledVector(q.v, dt); q.m.rotation.x += q.r.x * dt; q.m.rotation.y += q.r.y * dt; q.m.rotation.z += q.r.z * dt;
+    const f = 1 - Math.min(1, t / 1.9), mat = q.m.material; mat.transparent = true; mat.opacity = Math.min(1, f * 1.5); if (ash) mat.color.setScalar(Math.max(.35, 1 - t * 1.4)); q.m.scale.setScalar(ash ? Math.max(.2, 1 - t * .5) : 1 + t * .15);
+    if (f > 0) alive++; else q.m.visible = false; }
+  if (!alive) PS.bits = null;
 }
 function psRender() { renderer.setRenderTarget(null); renderer.setScissorTest(false); const s = renderer.getSize(new THREE.Vector2()); renderer.setViewport(0, 0, s.x, s.y); renderer.render(PS.scene, PS.cam); }
 function psEnd(stop) { // (stop: leaving the tale altogether, to the menu or the next level: no next page)
@@ -5493,7 +5541,7 @@ function bendTitle(el) {
   el.innerHTML = `<span class="bt-t">${esc}</span><svg class="bt" viewBox="0 0 ${w} ${h}" aria-hidden="true"><path id="${id}" d="M${(w * bd[0]).toFixed(1)} ${y0} Q${(w * (bd[0] + bd[1]) / 2).toFixed(1)} ${yc} ${(w * bd[1]).toFixed(1)} ${y0}" fill="none"/><text style="font-size:${fs.toFixed(1)}px;stroke-width:${(fs * .09).toFixed(1)}px"><textPath href="#${id}" startOffset="50%" text-anchor="middle">${esc}</textPath></text></svg>`;
 }
 function bendWatch(el) { if (!el) return; if (!BEND.ro) BEND.ro = new ResizeObserver(es => es.forEach(e => bendTitle(e.target))); BEND.ro.observe(el); bendTitle(el); }
-for (const el of document.querySelectorAll('#map .map-title, #rewards > .map-title, #resTitle, #pauseTitle')) bendWatch(el); if (document.fonts) document.fonts.ready.then(() => document.querySelectorAll('.map-title, #resTitle, #pauseTitle').forEach(el => { el.dataset.bw = ''; bendTitle(el); }));
+for (const el of document.querySelectorAll('#map .map-title, #rewards > .map-title, #resTitle, #pauseTitle, #boon .boon-h')) bendWatch(el); if (document.fonts) document.fonts.ready.then(() => document.querySelectorAll('.map-title, #resTitle, #pauseTitle, #boon .boon-h').forEach(el => { el.dataset.bw = ''; bendTitle(el); }));
 function fadeSwap(change, ms = 650) { // v202k: the picture as it is holds a moment over the change, then melts away (the camera is the same on both sides)
   let c = null; try { c = ptSnap(); } catch (e) {} if (c) { c.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;z-index:79;pointer-events:none;opacity:1;transition:opacity ' + ms + 'ms ease'; gameEl.appendChild(c); }
   try { change(); } catch (e) { console.error(e); } if (!c) return; requestAnimationFrame(() => requestAnimationFrame(() => { c.style.opacity = '0'; })); setTimeout(() => c.remove(), ms + 150);
@@ -5851,7 +5899,7 @@ function kingAttack(dt) {
   if (G.level < 4 || !kingRig) return;
   if (G.mode === 'play' && !G.rage && G.fortHp > 0 && G.fortHp < G.fortMax * .5) {
     G.rage = true; G.kingT = Math.min(G.kingT, 1.2); rageGlow.visible = true; G.shake = Math.max(G.shake, .4); buzz([40, 30, 60]);
-    if (!G.cfg.boss && !isCaptain(G.level)) toastMsg('ENRAGED!', HOLD.i < 0 ? 'The Bone King casts his spells faster' : wlName(WARLORDS[HOLD.i], Math.floor((G.level - 1) / LAP_LEN)) + ' strikes faster', { live: true, ok: () => G.mode === 'play' }); // (on a boss level his warlord is about to walk out, and the King holds his fire)
+    if (!G.cfg.boss && !isCaptain(G.level) && !(save.enrTold || {})[worldOf(G.level)]) toastMsg('ENRAGED!', HOLD.i < 0 ? 'The Bone King casts his spells faster' : wlName(WARLORDS[HOLD.i], Math.floor((G.level - 1) / LAP_LEN)) + ' strikes faster', { live: true, ok: () => G.mode === 'play', on: () => { (save.enrTold = save.enrTold || {})[worldOf(G.level)] = 1; persist(); } }); // (v202as23: once a world; it said so on every level) // (on a boss level his warlord is about to walk out, and the King holds his fire)
     rageGlow.material.color.copy(C(HOLD.i < 0 ? '#b030ff' : WARLORDS[HOLD.i].col));
     smp('rage', .23, .02); // recorded: a bonfire flaring up
     holdAct('flinch');
@@ -6796,6 +6844,9 @@ function update(dt) {
       if (rand() < .4) burst(x, 1.1, g.z, [gateCol(g), "#ffffff"], 2, 2.6, { vy: 3.5, life: .6, g: 6, sz: 1.2 });
     }
     if (ants.hp[i] <= 0) continue; // folded into a cannon crew
+    if (WL.ward && play && z <= FORT_Z + 1.4) { // (v202as23) the shield is up: nobody gets past it to the castle; they break against it
+      if (!G.sim) { burst(x, 1 + rand() * 1.4, FORT_Z + 1.3, ["#d070ff", "#f3d0ff", "#ffffff"], 2, 3.2, { vy: 2.5, life: .45, g: 5, sz: 1.2, kind: PK.SPARK }); if (G.t - (WL.wardPop || -9) > 4.5) { WL.wardPop = G.t; popText("SHIELDED", (rand() - .5) * 4, 3.6, FORT_Z + 1.6, "#d070ff"); } }
+      ants.hp[i] = 0; continue; }
     if (z <= GZ) {
       if (ants.kind[i]) { explode(x, GZ + .6); if (play) G.fortHp -= bombDmg(save.up.bomb) * 2; }
       if (play || G.mode === 'won') { G.fortHp -= ants.hp[i]; G.fortFlash = 1; G.shake = Math.min(0.5, G.shake + (ants.big[i] ? 0.4 : 0.03)); }
@@ -7630,7 +7681,7 @@ function startPlay() {
   if (G.cfg.boss && !$('story').classList.contains('on')) { const wd = WARLORDS[worldOf(save.level) % WARLORDS.length]; toastMsg('BOSS LEVEL', wlName(wd, Math.floor((save.level - 1) / LAP_LEN)) + (worldOf(save.level) === HALLW ? ' is waiting' : ' has nowhere left to run'), { snd: 1 }); } // (his story card says it the first time)
   if (!film && !G.practice && G.worldOverride == null && save.level <= LAP_LEN) { const w = worldOf(save.level), k = (save.level - 1) % WORLD_LEN; if (save.level === 1) { if (!G.oneTake) toastMsg(WARLORDS[0].title.toUpperCase(), 'GRIMBALD', { name: true }); } else if (k === 0 && w) toastMsg('THE BONE KING', ROAR[w].toUpperCase(), { fly: true }); else if (save.level === 46) toastMsg('YOU ARE INSIDE', 'THE THRONE ROOM', { name: true }); }
   if (!film && !G.practice && G.worldOverride == null && save.level === LAP_LEN + 1) toastMsg('NOW ON THE WALL', 'ROWAN', { name: true });
-  if (G.cfg.feat && TWISTS[G.cfg.feat]) { const f = G.cfg.feat; save.featTold = save.featTold || {}; if (save.level > LAP_LEN || !save.featTold[f]) toastMsg(TWISTS[f][0], TWISTS[f][1], { snd: 1, on: () => { save.featTold[f] = 1; persist(); } }); } // the world's new thing the first time; on the Endless Road, this level's twist
+  if (G.cfg.feat && TWISTS[G.cfg.feat]) { const f = G.cfg.feat; save.featTold = save.featTold || {}; if (save.level > LAP_LEN || !save.featTold[f]) toastMsg(TWISTS[f][0], f === 'shield' ? shieldTip() : TWISTS[f][1], { snd: 1, on: () => { save.featTold[f] = 1; persist(); } }); } // the world's new thing the first time; on the Endless Road, this level's twist
   if (isGold(save.level)) toastMsg('GOLD RUSH', 'Double coins on this level', { snd: 1 });
   const t = TIERS.find(q => q.unlock === save.level); if (t) toastMsg('NEW GATE: ' + t.gate, t.tip, { snd: 1 });
   if (G.cfg.gates.some(g => g.k < 1) && !save.redTip) toastMsg('RED GATES!', 'They cost soldiers. Steer around them', { snd: 1, on: () => { save.redTip = 1; persist(); } }); // new hazards get a heads-up the first time
@@ -7738,7 +7789,7 @@ function paResult(won) {
   if (won && !G.practice && boonDue(G.level)) { // a boon is on offer: three painted cards on the scroll; nothing moves on until one is taken
     const q = save.boonDue; G.rbNeed = true; $('result').classList.add('rbwait'); $('resBoons').hidden = false; const row = $('rbRow'); row.innerHTML = '';
     q.ids.map(id => BOON_BY[id]).forEach((b, k) => { const el = document.createElement('button'); el.className = 'rb'; el.style.animationDelay = (.9 + k * .12) + 's';
-      el.innerHTML = `<em>${boonPic(b)}</em><b>${b.name}</b><span>${b.c === 'send' && !palReady() ? b.d.replace('Rowan', 'the Champion') : b.c === 'send' && squireRides() ? b.d.replace('Rowan', 'Your squire') : b.d}</span>`;
+      el.innerHTML = `<em>${boonPic(b)}</em><b>${b.name}</b><span>${b.c === 'send' && !palReady() ? b.d.replace(/^Rowan/, 'The Champion').replace('Rowan', 'the Champion') : b.c === 'send' && squireRides() ? b.d.replace('Rowan', 'Your squire') : b.d}</span>`;
       el.onclick = () => { if (G.rbDone) return; G.rbDone = true; boonTake(save, q.n, b.id); save.boonDue = null; persist(); audio(); smp('boon', .22, 0); buzz(30); el.classList.add('took'); for (const o of row.children) if (o !== el) o.classList.add('gone'); $('result').classList.remove('rbwait'); };
       row.appendChild(el); });
   }
@@ -7822,10 +7873,16 @@ function applyStyle(name) {
 // demo only: try the knight hats
 $('hatBtn').onclick = () => { const cur = KNIGHT_HATS[save.hat] ? save.hat : 'crusader'; save.hat = HAT_ORDER[(HAT_ORDER.indexOf(cur) + 1) % HAT_ORDER.length]; persist(); applyStyle(G.style); };
 // pause: the button by the sound toggles (only during a battle), P or Esc, and automatically when the app goes to the background
+function pauseBoonsFill() { // (v202as23) the power-ups you hold: a grid of icons with their names; tap one to read what it does (it was a scrolling list)
+  const L = boonList().map(id => BOON_BY[id]).filter(Boolean), el = $('pauseBoons');
+  el.innerHTML = L.length ? '<div class="pb-grid">' + L.map((b, i) => `<button type="button" class="pb-i" data-i="${i}" style="--r:${BOON_CAT[b.c][1]}"><em>${boonPic(b)}</em><b>${b.name}</b></button>`).join('') + '</div><p class="pb-info"></p>' : '';
+  const info = el.querySelector('.pb-info'), show = i => { const b = L[i]; if (!b || !info) return; info.innerHTML = `<b>${b.name}</b> ${b.d}`; el.querySelectorAll('.pb-i').forEach(q => q.classList.toggle('on', +q.dataset.i === i)); };
+  el.querySelectorAll('.pb-i').forEach(q => q.addEventListener('click', e => { e.stopPropagation(); smp('tap', .35, .03); show(+q.dataset.i); })); show(L.length - 1);
+}
 function pauseGame() {
   cannonEngine(false); if (MELEE.gain && actx) MELEE.gain.gain.setTargetAtTime(0, actx.currentTime, .05); // the battle layer hushes with the game
   if (G.mode !== 'play' || G.paused || G.cine || G.fin || DIR.s) return; // (the intro and the finale replay can't be paused: they're short and skippable, and pausing them left them stuck)
-  G.paused = true; G.firing = false; $('pauseSub').textContent = (G.cfg.boss ? 'Boss · ' : 'Level ') + G.level; $('pauseBoons').innerHTML = boonList().map(id => BOON_BY[id]).filter(Boolean).map(b => `<div style="--r:${BOON_CAT[b.c][1]}"><em>${boonPic(b)}</em><span><b>${b.name}</b>${b.d}</span></div>`).join('');
+  G.paused = true; G.firing = false; $('pauseSub').textContent = (G.cfg.boss ? 'Boss · ' : 'Level ') + G.level; pauseBoonsFill();
   $('pause').classList.add('on'); gameEl.classList.add('overlay'); if (actx && actx.state === 'running') actx.suspend();
 }
 function resumeGame() {
@@ -8030,6 +8087,7 @@ function adaptResolution(raw) {
   if (LEAN) { // a phone starts sharp; when a battle can't hold 60 for two stretches running it takes one step down (and remembers it for an hour)
     if (G.mode !== 'play') { // two smooth battles in a row at 2.5x: the rest go at the screen's own sharpness, if it is sharper (changed behind a card, never in a fight)
       if (G.phOk >= 10) G.phRuns = (G.phRuns || 0) + 1; else if (G.phOk) G.phRuns = 0; G.phOk = 0; frSlow = 0;
+      { const hs = G.heatT || 0, hp = hs > 1200 ? 2 : hs > 600 ? 2.25 : 9; if (pixelRatio > hp + .01) { pixelRatio = prCap = hp; renderer.setPixelRatio(hp); resize(); frCool = 5; if (GHUD) GHUD.prep(); } } // (v202as23) a long session: after 10 minutes of battle 2.25x, after 20 minutes 2x (the phone was getting hot around level 20), between battles only
       if (false) { /* (v202as: no climb past 2.5x on a phone: the heat) */ G.phRuns = 0; pixelRatio = prCap = MAX_PR; renderer.setPixelRatio(pixelRatio); resize(); frCool = 5; if (GHUD) GHUD.prep(); try { localStorage.setItem('bs.phone', JSON.stringify({ pr: pixelRatio, at: Date.now() })); } catch (e) {} }
       return; }
     if (avg < 1 / 54) { frSlow = 0; G.phOk = (G.phOk || 0) + (avg < 1 / 57 ? 1 : 0); return; } G.phOk = -9; if (++frSlow < 2) return; frSlow = 0;
@@ -8055,13 +8113,14 @@ function frame(now) {
   requestAnimationFrame(frame); if (LEAN && now - last < 14.5) return; /* (v202as) at most 60 a second */ if (PA.on) paHide();
   const raw = (now - last) / 1000; let dt = Math.min(0.05, raw); last = now; adaptResolution(raw); if (PA.on) paTick(dt); if (PS.on) psTick(Math.min(.1, raw));
   if (LEAN) { const q = raw * 60, n = Math.round(q); if (n >= 1 && n <= 3 && Math.abs(q - n) < .3) dt = n / 60; } // the phone's clock is only good to a millisecond: move by whole sixtieths, so nothing shivers
-  if (LEAN && (G.mode === 'menu' || G.mode === 'resultWin' || G.mode === 'resultLose') && !G.cine && !G.end && !DIR.s && DIR.fade < .01) { if ((G.halfN = !G.halfN)) { G.halfDt = dt; return; } dt += G.halfDt || 0; } G.halfDt = 0;
+  if (G.mode === 'play' && !G.paused) G.heatT = (G.heatT || 0) + Math.min(raw, .1); // (v202as23) battle time this session: long sessions step the phone's sharpness down between battles (see adaptResolution)
+  if (LEAN && (G.mode === 'menu' || G.mode === 'resultWin' || G.mode === 'resultLose' || (PS.on && PS.t > 3.2 && !PS.bits && !PS.turnAt && !PT.on)) && !G.cine && !G.end && !DIR.s && DIR.fade < .01) { /* (v202as23: a tale, once its book is open, at 30 a second too) */ if ((G.halfN = !G.halfN)) { G.halfDt = dt; return; } dt += G.halfDt || 0; } G.halfDt = 0;
   if (keys.ArrowLeft) G.lx = clamp(G.lx - dt * 9, -LANE + .6, LANE - .6);
   if (keys.ArrowRight) G.lx = clamp(G.lx + dt * 9, -LANE + .6, LANE - .6);
   if (P2.frz > 0 && (keys.ArrowLeft || keys.ArrowRight)) P2.shk += dt * .7;
   const wt = G.winT; // slow motion on the winning hit and again as the king pops
-  const art = maShowing(); if (art) maTick(dt); // (the menu's painting covers the scene: no need to draw it)
-  if (!G.paused) { update(dt * (G.mode === "won" ? winSpeed(wt) : 1) * (DIR.s ? DIR.speed : 1)); if (!art) render(); G.pauseDrawn = false; }
+  const art = maShowing(); if (art) maTick(dt); const hid = art || $('boon').classList.contains('on'); // (the menu's painting covers the scene, or the power-up cards do: no need to draw it)
+  if (!G.paused) { update(dt * (G.mode === "won" ? winSpeed(wt) : 1) * (DIR.s ? DIR.speed : 1)); if (!hid) render(); G.pauseDrawn = false; }
   else if (!G.pauseDrawn) { render(); G.pauseDrawn = true; } // paused: the scene holds still, so it is drawn once, not every frame
 }
 
@@ -8302,7 +8361,7 @@ function boonDue(n) { // won level n: what is on offer is kept, so closing the g
 function showBoons(then) {
   const q = save.boonDue; if (!q) { then && then(); return; } const w = worldOf(q.n + 1), road = onRoadLv(q.n + 1), boss = road ? null : wlName(WARLORDS[w]);
   $('boonSub').textContent = boss ? 'It lasts until ' + (w === HALLW ? 'the Bone King' : boss.charAt(0) + boss.slice(1).toLowerCase().replace(/-([a-z])/, (m, c) => '-' + c.toUpperCase())) + ' falls' : 'It lasts ten levels'; $('boonRow').innerHTML = ''; let done = false;
-  q.ids.map(id => BOON_BY[id]).forEach((b, k) => { const c = BOON_CAT[b.c], el = document.createElement('button'); el.className = 'boon'; el.style.setProperty('--r', c[1]); el.style.setProperty('--rd', c[2]); el.style.animationDelay = (.08 + k * .09) + 's'; el.innerHTML = `<em>${boonPic(b)}</em><div><i>${b.c === 'send' && !palReady() ? 'Champion' : c[0]}</i><b>${b.name}</b><span>${b.c === 'send' && !palReady() ? b.d.replace('Rowan', 'the Champion') : b.c === 'send' && squireRides() ? b.d.replace('Rowan', 'Your squire') : b.d}</span></div>`;
+  q.ids.map(id => BOON_BY[id]).forEach((b, k) => { const c = BOON_CAT[b.c], el = document.createElement('button'); el.className = 'boon'; el.style.setProperty('--r', c[1]); el.style.setProperty('--rd', c[2]); el.style.animationDelay = (.08 + k * .09) + 's'; el.innerHTML = `<em>${boonPic(b)}</em><div><i>${b.c === 'send' && !palReady() ? 'Champion' : c[0]}</i><b>${b.name}</b><span>${b.c === 'send' && !palReady() ? b.d.replace(/^Rowan/, 'The Champion').replace('Rowan', 'the Champion') : b.c === 'send' && squireRides() ? b.d.replace('Rowan', 'Your squire') : b.d}</span></div>`;
     el.onclick = () => { if (done) return; done = true; boonTake(save, q.n, b.id); save.boonDue = null; persist(); audio(); el.classList.add('took'); for (const o of $('boonRow').children) if (o !== el) o.classList.add('gone'); smp('boon', .22, 0); buzz(30); setTimeout(() => { $('boon').classList.remove('on'); then && then(); }, 620); }; $('boonRow').appendChild(el); });
   const have = boonHeld(q.n); $('boonHave').innerHTML = have.length ? 'Yours ' + have.map(b => `<em style="--r:${BOON_CAT[b.c][1]}">${boonPic(b)}</em>`).join('') : ''; $('result').classList.remove('on'); $('boon').classList.add('on'); gameEl.classList.add('overlay'); shine(.8, 784);
 }
