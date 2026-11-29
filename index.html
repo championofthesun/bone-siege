@@ -8649,7 +8649,7 @@ function oneTake() {
   const GB = [0, 7.1, -43.6], C = [CAM.x, CAM.y, CAM.z], L = [LOOK.x, LOOK.y, LOOK.z], F = camera.fov;
   /* v202as22: the tale goes on inside the book. Over the far page the realm's fallen heroes pop up one by one on their castles (Sek-Ra, Hrimgar,
      Magmaw), the camera pulls back over the land to your little camp, climbs the road to Grimbald on his gate, and settles on your cannon */
-  const T0 = 1.0, T = { hold: 1.2 + T0, v1: 4.4 + T0, v3: 9.2 + T0, camp: 12.8 + T0, drift: 16.0 + T0, gb: 18.4 + T0, near: 20.4 + T0, back: 23.8 + T0 }, VO = [.7 + T0, 10.2 + T0, 19.6 + T0]; /* (v202as34: T0 holds the first picture until the book has faded: the camera used to start moving under the fading page, two pictures at once) */
+  const T0 = .55, T = { hold: 1.2 + T0, v1: 4.4 + T0, v3: 9.2 + T0, camp: 12.8 + T0, drift: 16.0 + T0, gb: 18.4 + T0, near: 20.4 + T0, back: 23.8 + T0 }, VO = [.7 + T0, 10.2 + T0, 19.6 + T0]; /* (v202as34/38: T0 holds the first picture exactly until the book's dive has come to rest and its page has gone (a .12 s swap), then the camera carries straight on: a longer hold read as zoom, stop, start again; a shorter one moved the camera under the fading page) */
   const shots = [{ t: [0, T.back], pos: [[0, Hc, PZ + .05], C], at: [[0, 0, PZ], L], fov: [50, F] }]; // (the flight itself is cam() below)
   /* v202p: flown as moves of ONE take. Each move eases in and out of rest along its own curve, timed by distance travelled, so the speed only
      ever rises and falls once a move and nothing jolts where two meet; the last settles on your cannon at exactly the lens play uses */
@@ -8686,14 +8686,16 @@ function oneTake() {
       land = HER.map(([w, x], i) => { const [gd, bh, bx, bz] = LAND[i], g = card('open/gr_' + w, gd, x, HZ + 6, 0), b = card('open/hb_' + w, bh, bx, bz, .1); g.m.position.y = .03 + i * .012; b.m.rotation.x = -.1; b.m.position.y = 0; return [g, b]; });
       meadowBack = PA.g.children.find(o => o.isMesh && o.material && o.material.map === paTex('back')) || null; if (meadowBack) meadowBack.visible = false;
       meadowBits = PA.g.children.filter(o => o.isMesh && o.visible && o.material && o.material.map && o.position.z < -46 && o.position.z > -76 && Math.abs(o.position.x) > 9.5 && !cards.some(c => c.m === o)); for (const o of meadowBits) o.visible = false; // (the Meadow's own trees beside the far page)
-      camp = [[-3.2, -1.2, 2.1], [-1.8, -.4, 2.3], [1.8, -.4, 2.2], [3.2, -1.2, 2.1], [-4.4, -2.2, 2.0]].map(([x, z, h], j) => card('open/p3_c' + j, h, x, CANNON_Z + 2 + z, .3)); },
+      camp = [[-3.2, -1.2, 2.1], [-1.8, -.4, 2.3], [1.8, -.4, 2.2], [3.2, -1.2, 2.1], [-4.4, -2.2, 2.0]].map(([x, z, h], j) => card('open/p3_c' + j, h, x, CANNON_Z + 2 + z, .3)); for (const c of camp) c.m.visible = false; }, /* (v202as38: not lying on the page at the swap: the book's picture has no camp soldiers, so they appeared out of nowhere; they show just before they spring up) */
     tick: (t, dt, once) => {
+      if (DK.on) { if (DIR.t > T.hold) DIR.t = T.hold; } else if (!s.bookGone) { s.bookGone = true; if (DIR.t < T.hold) DIR.t = T.hold; } /* (v202as38) the camera leaves the page the moment the book has gone, never before (two pictures) and never after (a stop): the level's setup at the swap puts this clock a varying fraction of a second behind the book's */
       toastTick(dt); puTick(t, 1.6); if (s.noFoes && t > 1.9) { s.noFoes = false; G.foeRise = DIR.t; } if (G.foeRise !== undefined && DIR.t - G.foeRise > 2) G.foeRise = undefined;
       for (const c of cards) fit(c);
       VO.forEach((v, i) => { if (once('vo' + i, v)) say(i); }); if (once('cap0', VO[0] + 7.2) || once('cap1', VO[1] + 6.6)) endCap('');
       her.forEach((q, i) => { const t0 = POPS[i]; pop(q.c, t, t0); rise(q.p, t, t0 + .35, q.c.h * .5);
         if (once('pp' + i, t0)) psSnd('pop', .45);
         if (once('hr' + i, t0 + 1.05)) { if (q.roar.image && q.roar.image.width) { q.p.m.material.map = q.roar; q.p.tex = q.roar; q.p.ok = false; } burst(HER[i][1], q.c.h * .9, HZ + .4, HER[i][3], 26, 6, { sph: true, life: 1.1, g: 3, sz: 1.5, kind: PK.PAPER }); swell(.5, .04, 900, 220); } });
+      if (once('campIn', T.v3 + 2.2)) for (const c of camp) c.m.visible = true;
       camp.forEach((c, j) => { pop(c, t, T.v3 + 2.4 + j * .16); if (once('cp' + j, T.v3 + 2.4 + j * .16)) psSnd('pop', .25); });
       if (once('campGone', T.drift + .8)) for (const c of camp) c.m.visible = false; // (behind the camera by now)
       if (once('herGone', T.camp)) { for (const q of her) q.c.m.visible = q.p.m.visible = false; for (const [g, b] of land) g.m.visible = b.m.visible = false; if (meadowBack) meadowBack.visible = true; for (const o of meadowBits) o.visible = true; } // (far behind the castle: the battle never sees them)
@@ -8815,8 +8817,8 @@ function dkOpen(long) {
     world.style.transform = `translateY(${(dyC * du).toFixed(1)}px) translateX(${(hb * cu * (1 - du)).toFixed(1)}px) translateY(${(-1.5 * w + 3 * zu * (1 - du)).toFixed(2)}%) rotateX(${tilt.toFixed(2)}deg) scale(${sc.toFixed(4)})`; // (the closed book sits centred, slides so the open spread is centred, and in the dive the right page comes to fill the screen)
     glow.style.opacity = (Math.sin(clamp((t - COV[0]) / (COV[1] - COV[0] + .5), 0, 1) * Math.PI) * .8).toFixed(3); gilt.style.opacity = (1 - du).toFixed(3);
     if (!DK.cine && S.ph === 'dive' && t > S.dive - .1) { DK.cine = true; d.classList.remove('tale'); G.fromDesk = true; try { startCine(long); } catch (e) { console.error(e); } }
-    const fade = S.ph === 'dive' ? S.dive + DIVE : 1e9; d.style.opacity = t < fade ? 1 : Math.max(0, 1 - (t - fade) / .3).toFixed(3);
-    if (t >= fade + .3) { dkClose(); return; } DK.raf = requestAnimationFrame(step);
+    const fade = S.ph === 'dive' ? S.dive + DIVE : 1e9; d.style.opacity = t < fade ? 1 : Math.max(0, 1 - (t - fade) / .12).toFixed(3);
+    if (t >= fade + .12) { dkClose(); return; } DK.raf = requestAnimationFrame(step);
   };
   DK.raf = requestAnimationFrame(step);
 }
@@ -8837,7 +8839,7 @@ function puSnapshot() { // the 3D page from straight above with every cut-out ly
   try { const a = VIEW.w / VIEW.h, tn = Math.tan(50 * Math.PI / 360), PH = 33 * PAGE_H / PAGE_W, PZ = -50 + PH / 2, pa = 33 / PH, Hc = a < pa ? (33 / 2) / (tn * a) : (PH / 2) / tn; /* (v202as37: the camera takes in the WHOLE page, then the picture is cut to just the page) */
     const p0 = camera.position.clone(), q0 = camera.quaternion.clone(), f0 = camera.fov, m0 = G.mode; puTick(0, 99); G.mode = 'play';
     G.camOverride = () => { camera.position.set(0, Hc, PZ + .05); camera.lookAt(0, 0, PZ); if (camera.fov !== 50) { camera.fov = 50; camera.updateProjectionMatrix(); } };
-    const bn = beetles.n, an = ants.n; beetles.n = ants.n = 0; render(); beetles.n = bn; ants.n = an; const cv = renderer.domElement, s = document.createElement('canvas'); /* (no horde on the printed page: it springs up with the rest) */ { const W = cv.width, H = cv.height, pw = Math.min(W, H * pa), ph = pw / pa; s.width = Math.round(pw); s.height = Math.round(ph); s.getContext('2d').drawImage(cv, (W - pw) / 2, (H - ph) / 2, pw, ph, 0, 0, s.width, s.height); }
+    const bn = beetles.n; beetles.n = 0; render(); beetles.n = bn; /* (v202as38: your soldiers are on the printed page too: they stand there when the battlefield takes over, and popped in at the swap) */ const cv = renderer.domElement, s = document.createElement('canvas'); /* (no horde on the printed page: it springs up with the rest) */ { const W = cv.width, H = cv.height, pw = Math.min(W, H * pa), ph = pw / pa; s.width = Math.round(pw); s.height = Math.round(ph); s.getContext('2d').drawImage(cv, (W - pw) / 2, (H - ph) / 2, pw, ph, 0, 0, s.width, s.height); }
     G.camOverride = null; G.mode = m0; camera.position.copy(p0); camera.quaternion.copy(q0); camera.fov = f0; camera.updateProjectionMatrix(); puReset(); return s.toDataURL('image/jpeg', .9);
   } catch (e) { console.error(e); G.camOverride = null; puReset(); return null; }
 }
