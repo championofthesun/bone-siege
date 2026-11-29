@@ -4662,7 +4662,8 @@ async function voiceProbe(kind) {
    decoder adds at the front never makes a gap. A track is fetched when its place comes up and unpacked once; three stay in memory, mono on
    phones (about 6 MB each there). Playing one is a single buffer, far lighter than the live band, which now only steps in if the files
    can't be loaded. */
-const TRK = { menu: [.86, 50.86], w0: [9.78, 60.69], w1: [15.16, 47.16], w2: [18.54, 51.6467], w3: [12.36, 53.5033], w4: [14.72, 60.4367], boss: [19.3, 51.3], win: 5.0, lose: 4.6 };
+const TRK = { menu: [6.5, 53.6467], intro: [17, 45.33], w0: [9.78, 60.69], w1: [15.16, 47.16], w2: [18.54, 51.6467], w3: [12.36, 53.5033], w4: [14.72, 60.4367], boss: [19.3, 51.3], win: 5.0, lose: 4.6 };
+const OPEN = { mus: false, vo: [] }; // (v202as22) the opening: its score is playing; the storyteller's lines on the 3D page
 const TB = {}, TF = {}; // TB: unpacked tracks, newest last; TF: the files on their way
 const BAND = { k: null, src: null, g: null, vol: -1, at: 0, pos: {}, bad: 0 };
 function trkFetch(k) { // the file itself (this needs no sound yet, so it can start while the game loads)
@@ -4681,6 +4682,7 @@ function trk(k) { // the unpacked track, or null while it is on its way
 const worldTrk = () => 'w' + clamp(worldIdx, 0, 4);
 function bandWant() { // which track belongs here
   if (G.mode === 'won' || G.mode === 'lost') return null; // (the stinger has the stage)
+  if (OPEN.mus) return 'intro'; // (v202as22) the opening has its own fairy-tale score, under the storyteller
   if (G.mode !== 'play' || G.cine) return 'menu';
   return WL.on && WL.alive ? 'boss' : worldTrk();
 }
@@ -4694,11 +4696,11 @@ function bandTick() {
   const now = actx.currentTime, off = !MUS.on;
   if (MUS.sting && (off || (G.mode === 'play' && !G.cine))) { const q = MUS.sting; MUS.sting = null; q[1].gain.setTargetAtTime(0, now, .12); q[0].stop(now + .7); if (MUS.holdUntil === q[2]) MUS.holdUntil = 0; } // (into the next battle: the tune makes way)
   const hold = now < MUS.holdUntil; if (off) { if (BAND.src) bandStop(.25); return; }
-  trk('menu'); if (G.cfg && G.mode !== 'won') { const w = worldTrk(); if (Array.isArray(TRK[w]) && (G.mode === 'play' || G.mode === 'menu') && TB.menu && TB.menu.duration) trk(w); if (G.mode === 'play' && G.cfg.boss) trk('boss'); if (G.mode === 'play') { trk('win'); trk('lose'); } } // the next ones are fetched early
+  trk('menu'); if (OPEN.mus) trk('intro'); if (G.cfg && G.mode !== 'won') { const w = worldTrk(); if (Array.isArray(TRK[w]) && (G.mode === 'play' || G.mode === 'menu') && TB.menu && TB.menu.duration) trk(w); if (G.mode === 'play' && G.cfg.boss) trk('boss'); if (G.mode === 'play') { trk('win'); trk('lose'); } } // the next ones are fetched early
   const k = bandWant(); if (!k) { if (BAND.src) bandStop(.35); return; }
   if (k !== BAND.k) { if (hold) { if (BAND.src) bandStop(.5); return; } const b = trk(k); if (!b) { if (BAND.src) bandStop(.8); return; } bandStart(k, b, k === 'boss' ? .12 : G.mode === 'menu' ? 1.2 : .5); }
   if (G.mode === 'play' && G.cfg) { const done = 1 - clamp(G.fortHp / G.fortMax, 0, 1), army = Math.min(1, ants.n / 260); MUS.int += (clamp(.62 * done + .38 * army, 0, 1) - MUS.int) * .04; } else MUS.int = Math.max(0, MUS.int - .03); // it grows with the battle
-  const v = hold ? 0 : BAND.k === 'menu' ? (G.mode === 'resultLose' ? MIXV.sad : MIXV.menu) : (MIXV.play + MIXV.grow * MUS.int) * (BAND.k === 'boss' ? 1.25 : 1) * (MUSV[BAND.k] || 1);
+  const v = hold ? 0 : BAND.k === 'intro' ? MIXV.menu * .85 : BAND.k === 'menu' ? (G.mode === 'resultLose' ? MIXV.sad : MIXV.menu) : (MIXV.play + MIXV.grow * MUS.int) * (BAND.k === 'boss' ? 1.25 : 1) * (MUSV[BAND.k] || 1);
   if (Math.abs(v - BAND.vol) > .004) { const f = BAND.vol < 0 ? BAND.fade : .5; BAND.vol = v; BAND.g.gain.setTargetAtTime(v, now, f / 2.5); }
 }
 const MUSV = { w0: 1.25, w1: .83, w2: 1.43, w3: .95, w4: .89, boss: 1 }; // each track to the same strength
@@ -8331,39 +8333,67 @@ function oneTake() {
   G.fromDesk = false; save.introDay = today(); save.openSeen = 1; persist();
   G.oneTake = true; startPlay(); gameEl.classList.add('ot'); // (startPlay holds its banners back while G.oneTake: they come in the shot)
   const a = VIEW.w / VIEW.h, tn = Math.tan(50 * Math.PI / 360), PH = 33 * PAGE_H / PAGE_W, PZ = -50 + PH / 2, Hc = a < 33 / PH ? (PH / 2) / tn : (33 / 2) / (tn * a);
-  const GB = [0, 7.1, -43.6], C = [CAM.x, CAM.y, CAM.z], L = [LOOK.x, LOOK.y, LOOK.z], F = camera.fov, T = { hold: 1.4, down: 4.3, roar: 4.6, near: 6.5, back: 9.8 };
-  const shots = [
-    { t: [0, T.hold], pos: [[0, Hc, PZ + .05], [0, Hc, PZ + .05]], at: [[0, 0, PZ], [0, 0, PZ]], fov: [50, 50] }, // exactly the picture on the book's page
-    { t: [T.hold, T.down], pos: [[0, Hc, PZ + .05], [0, Hc * .55, PZ + 15], [.9, 6.3, -24.5]], at: [[0, 0, PZ], [0, 1.2, PZ - 3], [0, GB[1] - .3, GB[2]]], fov: [50, 45, 40] }, // down the road
-    { t: [T.down, T.near], pos: [[.9, 6.3, -24.5], [.4, 6.8, -27.6]], at: [[0, GB[1] - .3, GB[2]], [0, GB[1] + .1, GB[2]]], fov: [40, 37] }, // Grimbald over his wall
-    { t: [T.near, T.back], pos: [[.4, 6.8, -27.6], [1.3, 8.8, -15], C], at: [[0, GB[1] + .1, GB[2]], [0, 3.2, -30], L], fov: [37, 46, F], ease: 'out' }, // back over the road to your cannon, coming to rest on it (no jolt as play begins)
-  ];
-  /* v202p: the shots above are flown as three moves of ONE take (down the road, in on Grimbald, back to your cannon). Each move eases in and
-     out of rest along its own curve, timed by distance travelled, so the speed only ever rises and falls once a move and nothing jolts where
-     two meet; the last settles on your cannon at exactly the lens play uses, with its pull easing too (so no thud as play begins). */
+  const GB = [0, 7.1, -43.6], C = [CAM.x, CAM.y, CAM.z], L = [LOOK.x, LOOK.y, LOOK.z], F = camera.fov;
+  /* v202as22: the tale goes on inside the book. Over the far page the realm's fallen heroes pop up one by one on their castles (Sek-Ra, Hrimgar,
+     Magmaw), the camera pulls back over the land to your little camp, climbs the road to Grimbald on his gate, and settles on your cannon */
+  const T = { hold: 1.2, v1: 4.4, v3: 9.2, camp: 12.8, drift: 16.0, gb: 18.4, near: 20.4, back: 23.8 }, VO = [.7, 10.2, 19.6];
+  const shots = [{ t: [0, T.back], pos: [[0, Hc, PZ + .05], C], at: [[0, 0, PZ], L], fov: [50, F] }]; // (the flight itself is cam() below)
+  /* v202p: flown as moves of ONE take. Each move eases in and out of rest along its own curve, timed by distance travelled, so the speed only
+     ever rises and falls once a move and nothing jolts where two meet; the last settles on your cannon at exactly the lens play uses */
   const ofs = f => a < .5874 ? Math.atan(Math.tan(f * Math.PI / 360) * Math.pow(.5874 / a, .62)) * 360 / Math.PI : a > .72 ? f * .86 : f;
   const P0 = [0, Hc, PZ + .05], A0 = [0, 0, PZ], P3 = [.9, 6.3, -24.5], A3 = [0, GB[1] - .3, GB[2]], P4 = [.4, 6.8, -27.6], A4 = [0, GB[1] + .1, GB[2]];
+  const HZ = -60, V1 = [-8.5, 6.4, -44.5], V3 = [8.5, 6.4, -44.5], W1 = [-8.5, 4.2, HZ], W3 = [8.5, 4.2, HZ], PC = [2.6, 5.2, 5.8], AC = [0, 1.4, -5], PD = [-2.2, 5.8, 5.0], AD = [0, 1.8, -7];
   const bz = (P, e) => P.length < 3 ? P[0].map((v, i) => v + (P[1][i] - v) * e) : P[0].map((v, i) => (1 - e) * (1 - e) * v + 2 * (1 - e) * e * P[1][i] + e * e * P[2][i]);
   const mv = (t0, t1, p, at, f, e) => { const L = [0]; let q = p[0]; for (let i = 1; i <= 64; i++) { const r = bz(p, i / 64); L.push(L[i - 1] + Math.hypot(r[0] - q[0], r[1] - q[1], r[2] - q[2])); q = r; } return { t0, t1, p, at, f, e, L }; };
-  const MV = [mv(T.hold, T.down, [P0, [0, Hc * .55, PZ + 15], P3], [A0, [0, 1.2, PZ - 3], A3], [50, ofs(40)], 3), mv(T.down, T.near, [P3, P4], [A3, A4], [ofs(40), ofs(37)], 3), mv(T.near, T.back, [P4, [1.3, 8.8, -15], C], [A4, [0, 3.2, -30], L], [ofs(37), F], 5)];
+  const MV = [mv(T.hold, T.v1, [P0, [-6, 14, -50], V1], [A0, [-4, 1, -50], W1], [50, ofs(44)], 3), // down behind the castle to the far page
+    mv(T.v1, T.v3, [V1, V3], [W1, W3], [ofs(44), ofs(44)], 3), // along the fallen heroes
+    mv(T.v3, T.camp, [V3, [8.5, 26, -46], PC], [W3, [0, 4, -62], AC], [ofs(44), ofs(46)], 3), // back over the whole land to your camp
+    mv(T.camp, T.drift, [PC, PD], [AC, AD], [ofs(46), ofs(44)], 3), // a slow drift past it
+    mv(T.drift, T.gb, [PD, [1.5, 6, -12], P3], [AD, [0, 3, -25], A3], [ofs(44), ofs(40)], 3), // up the road to Grimbald
+    mv(T.gb, T.near, [P3, P4], [A3, A4], [ofs(40), ofs(37)], 3), // in on him as he roars
+    mv(T.near, T.back, [P4, [1.3, 8.8, -15], C], [A4, [0, 3.2, -30], L], [ofs(37), F], 5)]; // back over the road to your cannon, coming to rest on it (no jolt as play begins)
   const cam = t => { let o = [...P0, ...A0, 50]; for (const m of MV) if (t >= m.t0) { const v = clamp((t - m.t0) / (m.t1 - m.t0), 0, 1), w = m.e === 5 ? v * v * v * (10 - 15 * v + 6 * v * v) : v * v * (3 - 2 * v), d = w * m.L[64]; let i = 0; while (i < 63 && m.L[i + 1] < d) i++; const u = (i + clamp((d - m.L[i]) / (m.L[i + 1] - m.L[i] || 1), 0, 1)) / 64; o = [...bz(m.p, u), ...bz(m.at, u), m.f[0] + (m.f[1] - m.f[0]) * w]; }
     camera.position.set(o[0], o[1], o[2]); camera.lookAt(_look.set(o[3], o[4], o[5])); if (Math.abs(camera.fov - o[6]) > .001) { camera.fov = o[6]; camera.updateProjectionMatrix(); } };
-  const fin = () => { puReset(); G.foeRise = undefined; PA.poseHold = null; G.oneTake = false; gameEl.classList.remove('ot'); stageClear(false); }; // (v202r: the whole stage comes back, the aim line too: it had been left hidden)
+  // the cut-outs only the opening uses: a card that lies printed flat on the page until it folds up, or a figure that rises from behind its castle
+  const cards = [], card = (n, h, x, z, lean, o = {}) => { const tex = paTex(n), m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).translate(0, .5, 0), new THREE.MeshBasicMaterial({ map: tex, alphaTest: .5, alphaToCoverage: true, side: THREE.DoubleSide, toneMapped: false, fog: false }));
+    m.position.set(x, o.rise ? -h : .02, z); m.rotation.x = o.rise ? -lean : -Math.PI / 2; m.scale.set(h, h, 1); PA.g.add(m); const c = { m, h, lean, tex, ok: false, ...o }; cards.push(c); return c; };
+  const fit = c => { const im = c.tex.image; if (!c.ok && im && im.width) { c.ok = true; c.m.scale.x = c.h * im.width / im.height; } };
+  const pop = (c, t, t0) => { const u = clamp((t - t0) / .6, 0, 1), e = u <= 0 ? 0 : 1 + 2.2 * Math.pow(u - 1, 3) + 1.2 * Math.pow(u - 1, 2); c.m.rotation.x = -Math.PI / 2 + (Math.PI / 2 - c.lean) * e; };
+  const rise = (c, t, t0, y1) => { const u = clamp((t - t0) / .55, 0, 1), e = 1 - Math.pow(1 - u, 3); c.m.position.y = -c.h + (y1 + c.h) * e; };
+  const HER = [['w2', -8.5, 5.9, ['#e8c784', '#f3dca8', '#d9b06a']], ['w3', 0, 5.6, ['#ffffff', '#dff1ff', '#bfe4ff']], ['w4', 8.5, 5.6, ['#ff7a1a', '#ffcf4a', '#ff3a1a']]], POPS = [3.0, 5.9, 8.0];
+  let her = [], camp = [];
+  const say = i => { endCap(OT_LINES[i]); const v = PSND.vo, Lv = DK_VO[i + 1]; if (!v || !v.buf || !Lv || !actx || actx.state !== 'running' || muted) return; const src = actx.createBufferSource(), g = actx.createGain(); src.buffer = v.buf; src.playbackRate.value = VO_RATE; g.gain.value = 1.15; src.connect(g); g.connect(actx.destination); src.start(0, Lv[0], Lv[1]); OPEN.vo.push(src); };
+  const clear = () => { for (const c of cards) { PA.g && PA.g.remove(c.m); c.m.geometry.dispose(); c.m.material.dispose(); } cards.length = 0; her = []; camp = []; };
+  const fin = () => { clear(); endCap(''); OPEN.mus = false; puReset(); G.foeRise = undefined; PA.poseHold = null; G.oneTake = false; gameEl.classList.remove('ot'); stageClear(false); }; // (v202r: the whole stage comes back, the aim line too: it had been left hidden)
   const s = { len: T.back + .05, freeze: true, keepStage: true, cine: true, ot: true, noFilm: true, noFoes: true, fadeIn: false, shots, cam,
-    start: () => { stageClear(true); puTick(0, 1.6); },
+    start: () => { stageClear(true); puTick(0, 1.6);
+      her = HER.map(([w, x, h]) => ({ c: card(w + '/castle', h, x, HZ, .12), p: card(w + '/gb_idle', h * .8, x, HZ - .7, .12, { rise: true }), roar: paTex(w + '/gb_roar') }));
+      camp = [[-3.2, -1.2, 2.1], [-1.8, -.4, 2.3], [1.8, -.4, 2.2], [3.2, -1.2, 2.1], [-4.4, -2.2, 2.0]].map(([x, z, h], j) => card('open/p3_c' + j, h, x, CANNON_Z + 2 + z, .3)); },
     tick: (t, dt, once) => {
       toastTick(dt); puTick(t, 1.6); if (s.noFoes && t > 1.9) { s.noFoes = false; G.foeRise = DIR.t; } if (G.foeRise !== undefined && DIR.t - G.foeRise > 2) G.foeRise = undefined;
-      if (once('ch', .55)) toastMsg('CHAPTER I', WORLDS[0].name, { name: true, fly: true });
-      if (once('roar', T.roar)) { PA.poseHold = 'roar'; bossSay('roar', 0, .9); hitBoom(.7); buzz([20, 30, 60]); swell(.9, .08, 2400, 260); toastMsg(WARLORDS[0].title.toUpperCase(), 'GRIMBALD', { name: true }); }
+      for (const c of cards) fit(c);
+      VO.forEach((v, i) => { if (once('vo' + i, v)) say(i); }); if (once('cap0', VO[0] + 7.2) || once('cap1', VO[1] + 6.6)) endCap('');
+      her.forEach((q, i) => { const t0 = POPS[i]; pop(q.c, t, t0); rise(q.p, t, t0 + .35, q.c.h * .5);
+        if (once('pp' + i, t0)) psSnd('pop', .45);
+        if (once('hr' + i, t0 + 1.05)) { if (q.roar.image && q.roar.image.width) { q.p.m.material.map = q.roar; q.p.tex = q.roar; q.p.ok = false; } burst(HER[i][1], q.c.h * .9, HZ + .4, HER[i][3], 26, 6, { sph: true, life: 1.1, g: 3, sz: 1.5, kind: PK.PAPER }); swell(.5, .04, 900, 220); } });
+      camp.forEach((c, j) => { pop(c, t, T.v3 + 2.4 + j * .16); if (once('cp' + j, T.v3 + 2.4 + j * .16)) psSnd('pop', .25); });
+      if (once('campGone', T.drift + .8)) for (const c of camp) c.m.visible = false; // (behind the camera by now)
+      if (once('herGone', T.camp)) for (const q of her) q.c.m.visible = q.p.m.visible = false; // (far behind the castle: the battle never sees them)
+      if (once('ch', T.drift + .5)) toastMsg('CHAPTER I', WORLDS[0].name, { name: true, fly: true });
+      if (once('roar', T.gb + .2)) { PA.poseHold = 'roar'; bossSay('roar', 0, .9); hitBoom(.7); buzz([20, 30, 60]); swell(.9, .08, 2400, 260); toastMsg(WARLORDS[0].title.toUpperCase(), 'GRIMBALD', { name: true }); }
       if (once('calm', T.back - .9)) PA.poseHold = null; // (he lets the roar go once he is small in the distance: no pop)
       if (once('go', T.near + .4)) s.freeze = false; // the horde stirs as the camera pulls back
       if (once('board', T.back - 1.5)) { for (const g of G.gates) { g.mesh.visible = true; g.pulse = 1; } if (laneWalls) laneWalls.visible = true; sawGroup.visible = true; tone(660, .08, 'triangle', .04, 1); } // the gates set themselves out on the road
     },
-    done: fin, abort: fin };
+    done: fin, abort: () => { OPEN.vo.forEach(q => { try { q.stop(); } catch (e) {} }); OPEN.vo = []; fin(); } };
   dirStart(s);
+}
+function otWarm() { // (v202as22) the opening's own cut-outs, fetched while the book is read
+  if (PAPER !== 'a') return; for (const w of ['w2', 'w3', 'w4']) for (const n of ['castle', 'gb_idle', 'gb_roar']) paTex(w + '/' + n); for (let j = 0; j < 5; j++) paTex('open/p3_c' + j); psLoad('pop');
 }
 function startCine(full) {
   if (PAPER === "a" && G.fromDesk && (full || !save.openSeen) && save.level <= WORLD_LEN) return oneTake(); // v202o: the long opening from the desk is one unbroken shot
+  OPEN.mus = false;
   const long = full || !save.openSeen; if (long && !palArt) loadPaladinArt();
   G.practiceKeep = JSON.stringify(save); G.practice = true; $('menu').classList.remove('on'); gameEl.classList.remove('overlay');
   if (save.level <= LAP_LEN && worldOf(save.level) === HALLW && (save.level - 1) % WORLD_LEN > 4) save.level -= 5; // (the throne room has no castle to charge: his bridge does)
@@ -8413,16 +8443,12 @@ function startCine(full) {
    (startCine with G.fromDesk) shows no seam. There the cut-outs spring up off the page as the camera tilts down to the road. */
 const DK = { el: null, on: false, t0: 0, long: true, cine: false, raf: 0 }; window.__DK = DK; // (the test hook reads its clock)
 const DK_TALE = [ // v202g: a few pages of the tale before the dive, each drawn straight onto the page
-  { pic: 'tale1', txt: 'Once upon a time, the Bone King found a crown that commands the dead.',
+  { pic: 'tale1', txt: 'Far below the hills, the Bone King found a crown that wakes the dead.',
     pop: [{ s: 'p1_c0', h: 82, x: 50, y: 44, idle: 'plSway', dur: 2.2 }, { s: 'p1_back', w: 50, x: 50, y: 30 }] },
-  { pic: 'tale2', txt: 'One by one, the realm’s old heroes fell under its spell, and their castles became his.',
-    pop: [{ s: 'p2_back', h: 72, x: 40, y: 56 }, { s: 'p2_c0', h: 44, x: 19, y: 16, idle: 'plStomp', dur: .8 }, { s: 'p2_c1', h: 44, x: 38, y: 12, idle: 'plStomp', dur: .74 }, { s: 'p2_c2', h: 52, x: 61, y: 16, idle: 'plStomp', dur: .9 }, { s: 'p2_c3', h: 41, x: 81, y: 12, idle: 'plStomp', dur: .7 }] },
-  { pic: 'tale3', txt: 'Only one little camp still stood: a cannon, a handful of brave soldiers… and you.',
-    pop: [{ s: 'p3_back', w: 46, x: 50, y: 56 }, { s: 'p3_c0', h: 34, x: 17, y: 18, idle: 'plHop', dur: .62 }, { s: 'p3_c1', h: 40, x: 33, y: 14, idle: 'plHop', dur: .7 }, { s: 'p3_c2', h: 36, x: 50, y: 18, idle: 'plHop', dur: .58 }, { s: 'p3_c3', h: 36, x: 67, y: 14, idle: 'plSway', dur: 1.4 }, { s: 'p3_c4', h: 38, x: 83, y: 18, idle: 'plHop', dur: .66 }] },
-  { pic: 'tale4', txt: 'First comes Grimbald, the Meadow’s fallen hero. Grow your army. Storm the castle!',
-    pop: [{ s: 'p4_c0', h: 118, x: 51, y: 66, idle: 'plRoar', dur: .9 }, { s: 'p4_back', w: 44, x: 50, y: 54 }, { s: 'p4_c1', h: 32, x: 31, y: 16, idle: 'plStomp', dur: .72 }, { s: 'p4_c2', h: 34, x: 50, y: 11, idle: 'plStomp', dur: .8 }, { s: 'p4_c3', h: 32, x: 69, y: 16, idle: 'plStomp', dur: .76 }] },
 ]; // v202u: each page is a pop-up: its scenery folds up off the paper, then each figure springs up (or rises from behind it) and keeps moving
-const DK_VO = [[0, 6.24], [6.28, 7.6], [13.92, 7.2], [21.15, 6.64]]; // v202v: the storyteller's four lines live in one file (snd/vo.mp3): start and length of each
+   // (v202as22: ONE page now; the rest of the tale is told on the 3D page after the dive, see oneTake and OT_LINES)
+const DK_VO = [[0, 5.4], [6.0, 7.3], [13.95, 6.7], [21.05, 5.5]], VO_RATE = 1.05; // the storyteller's four lines in one file (snd/vo.mp3): start and length of each (v202as22: new script)
+const OT_LINES = ['One by one, the realm’s great heroes fell to its spell… and their castles became his.', 'One camp still stands. One cannon. A handful of brave soldiers… and you.', 'Grimbald holds the Meadow road. Raise your army. Tear his castle down!'];
 const dkPop = p => { const cast = p.pop.filter(L => !/_back$/.test(L.s)); return p.pop.map(L => { const d = /_back$/.test(L.s) ? 0 : .38 + cast.indexOf(L) * .14, sw = L.w || L.h * .42; return `<span class="psh" style="left:${L.x}%;bottom:${L.y - 1.5}%;width:${(sw * .95).toFixed(1)}%;--d:${d.toFixed(2)}s"></span><span class="pw ${L.w ? 'wd' : 'ht'}" style="left:${L.x}%;bottom:${L.y}%;${L.w ? 'width:' + L.w : 'height:' + L.h}%;--a:-90deg;--d:${d.toFixed(2)}s"><img src="models/paper/a/open/${L.s}.webp" alt="" draggable="false" style="${L.idle ? '--idle:' + L.idle + ';--dur:' + L.dur + 's' : ''}"></span>`; }).join(''); }; // v202z: the scenery unfolds first, then each figure pops up in turn; every piece casts a soft shadow on the page
 function dkBuild() {
   const d = document.createElement('div'); d.id = 'dk';
@@ -8444,7 +8470,7 @@ function dkOpen(long) {
   const leaves = [...d.querySelectorAll('.dk-tl')].sort((a, b) => a.dataset.i - b.dataset.i);
   const caps = [...d.querySelectorAll('.dk-cap')], stages = [...d.querySelectorAll('.dk-stage')].sort((a, b) => a.dataset.i - b.dataset.i); leaves.forEach((l, i) => { l._st = stages[i]; l._sp = caps[i] ? [...caps[i].querySelectorAll('span')] : []; l._sp.forEach(s => { s.style.opacity = 0; }); if (!long) l.style.display = 'none'; }); // (v202h: every word is set from the start and fades in, so nothing reflows)
   const world = d.querySelector('.dk-world'), cover = d.querySelector('.dk-cover'), glow = d.querySelector('.dk-glow'), gilt = d.querySelector('.dk-gilt'), book = d.querySelector('.dk-book');
-  psLoad('turn'); if (long) psLoad('vo'); DK.t0 = performance.now();
+  psLoad('turn'); if (long) { psLoad('vo'); otWarm(); } OPEN.mus = !!long; DK.t0 = performance.now(); // (v202as22: the opening's own score starts as the book opens)
   const k = world.offsetHeight / book.offsetHeight, dx = book.offsetLeft + book.offsetWidth / 2 - world.offsetWidth / 2; world.style.transformOrigin = '50% ' + (book.offsetTop + book.offsetHeight / 2) + 'px'; // v202y: the scale at which the right page fills the screen's height, and how far its middle sits from the screen's (the spine is at the centre, so the open spread is centred; the closed book and the dive are slid over by dx)
   const COV = long ? [.35, 1.95] : [.25, 1.3], TURN = 1.9, HOLD = 2.4, WGAP = .17, WFADE = .55, DIVE = long ? 1.6 : 1.2, N = long ? leaves.length : 0;
   const S = DK.s = { i: 0, ph: 'cover', at: 0, hold: 0, full: false, turns: [], dive: 0, vo: [], voEnd: 0, wgI: -1, wg: WGAP }; let sndC = false;
@@ -8454,8 +8480,8 @@ function dkOpen(long) {
     if (!DK.on) return; const t = (now - DK.t0) / 1000;
     for (let i = 0; i < N; i++) { const l = leaves[i]; if (l._pop) continue; const r = i ? (S.turns[i - 1] === undefined ? 1e9 : S.turns[i - 1] + TURN * .42) : COV[0] + (COV[1] - COV[0]) * .5; if (t >= r) { l._pop = true; if (l._st) l._st.classList.add('pop'); } } // v202t: each page's cut-out lies printed flat until its page opens, then folds up like a pop-up book and sways
     if (S.ph === 'cover' && t >= COV[1]) { if (N) { S.ph = 'type'; S.at = t; } else { S.ph = 'dive'; S.dive = t + .05; } }
-    if (N && S.i < N && (S.ph === 'type' || S.ph === 'hold') && !S.vo[S.i] && actx && actx.state === 'running' && !muted) { const v = PSND.vo, L = DK_VO[S.i]; if (v && v.buf && L) { const src = S.vo[S.i] = actx.createBufferSource(), g = actx.createGain(); src.buffer = v.buf; src.playbackRate.value = 1.1; g.gain.value = 1.15; src.connect(g); g.connect(actx.destination); src.start(0, L[0], L[1]); S.voEnd = t + L[1] / 1.1; if (snd) snd.classList.remove('on'); } } // v202u: the storyteller reads each page (once sound is allowed)
-    if (S.ph === 'type' && S.wgI !== S.i) { S.wgI = S.i; const v = PSND.vo; S.wg = v && v.buf && DK_VO[S.i] && !muted && actx && actx.state === 'running' ? clamp(DK_VO[S.i][1] / 1.1 * .8 / leaves[S.i]._sp.length, .12, .4) : WGAP; } // (the words keep pace with his reading)
+    if (N && S.i < N && (S.ph === 'type' || S.ph === 'hold') && !S.vo[S.i] && actx && actx.state === 'running' && !muted) { const v = PSND.vo, L = DK_VO[S.i]; if (v && v.buf && L) { const src = S.vo[S.i] = actx.createBufferSource(), g = actx.createGain(); src.buffer = v.buf; src.playbackRate.value = VO_RATE; g.gain.value = 1.15; src.connect(g); g.connect(actx.destination); src.start(0, L[0], L[1]); S.voEnd = t + L[1] / VO_RATE; if (snd) snd.classList.remove('on'); } } // v202u: the storyteller reads each page (once sound is allowed)
+    if (S.ph === 'type' && S.wgI !== S.i) { S.wgI = S.i; const v = PSND.vo; S.wg = v && v.buf && DK_VO[S.i] && !muted && actx && actx.state === 'running' ? clamp(DK_VO[S.i][1] / VO_RATE * .8 / leaves[S.i]._sp.length, .12, .4) : WGAP; } // (the words keep pace with his reading)
     if (S.ph === 'type') { let done = true; leaves[S.i]._sp.forEach((s, j) => { const o = S.full ? 1 : clamp((t - S.at - j * S.wg) / WFADE, 0, 1); if (o < 1) done = false; s.style.opacity = o.toFixed(3); }); if (done) { S.ph = 'hold'; S.full = false; S.hold = t + (S.vo[S.i] ? Math.max(.9, S.voEnd - t + .8) : HOLD); } } // one word after another, each fading up out of the paper; the page waits for the end of his line
     if (S.ph === 'hold' && t >= S.hold) { S.ph = 'turn'; S.at = t; S.turns[S.i] = t; { const st = leaves[S.i]._st; if (st) { st.classList.add('fold'); setTimeout(() => st.classList.add('gone'), 520); } } /* (v202v: the pop-up folds flat as its page turns) */ psSnd('turn', .4); }
     if (S.ph === 'turn' && t >= S.at + TURN * .8) { S.i++; if (S.i < N) { S.ph = 'type'; S.at = t; } else { S.ph = 'dive'; S.dive = S.at + TURN; } } // the next page's words begin as this one settles
@@ -8475,7 +8501,7 @@ function dkOpen(long) {
 }
 function dkClose() { DK.on = false; cancelAnimationFrame(DK.raf); if (DK.s && DK.s.vo) DK.s.vo.forEach(s => { try { if (s) s.stop(); } catch (e) {} }); /* (v202u: the storyteller stops if the book is skipped) */ if (DK.el) { DK.el.remove(); DK.el = null; } }
 function dkSkip() { // a tap during the desk part: straight into the level (the opening is marked as seen)
-  if (!DK.on) return; const started = DK.cine; dkClose(); if (started) { if (DIR.s) dirStop(true); return; }
+  if (!DK.on) return; const started = DK.cine; dkClose(); if (started) { if (DIR.s) dirStop(true); return; } OPEN.mus = false;
   save.introDay = today(); save.openSeen = 1; persist(); paNextLevel();
 }
 // the pop-up: every cut-out on the page starts with no height and springs up, nearest first, while the camera tilts down
