@@ -556,7 +556,8 @@ svg.ico.sm{width:18px;height:18px}
 .paper #result.tight .res-sub{line-height:1.2}.paper #result.tight .res-coins{font-size:34px;margin-top:0}.paper #result.tight .res-coins::after{width:32px;height:32px}
 #game.paper #result.tight #resBoons{margin:0 0 2px;gap:3px}
 #game.paper #result.tight .spacer{flex:0 0 clamp(10px,3vh,26px);min-height:0}#game.paper #result.tight .stack{gap:9px}
-#game.paper #result.tight .stack .btn.big{border-width:12px 28px!important;font-size:24px}#game.paper #result.tight .stack .btn.big.sm{font-size:20px}
+#game.paper #result.tight .stack .btn.big{border-width:12px 28px!important;font-size:24px;white-space:nowrap}#game.paper #result.tight .stack .btn.big.sm{font-size:clamp(15px,5.6cqw,20px)}
+#game:has(#result.on.tight) #audBtns{visibility:hidden} /* (v202as31: on a compact results card they would sit on its ribbon; the pause card has them) */
 /* the HUD bars (desktop and page HUD): the painted wooden bar, its parchment trough, a watercolour fill */
 .paper #hud .bar{overflow:visible!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;height:28px;z-index:1}
 .paper #hud .bar::before{content:'';position:absolute;top:-15px;bottom:-18px;left:-17px;right:-17px;border-style:solid;border-width:15px 17px 18px;border-image:url(models/paper/a/ui/bar.webp) 27.6% 5.6% 33.7% 5.6% fill/15px 17px 18px stretch;z-index:-1;filter:drop-shadow(0 3px 2px rgba(60,30,8,.3))}
@@ -791,6 +792,18 @@ svg.ico.sm{width:18px;height:18px}
 .paper #pauseBoons .pb-i b{font-size:12px!important;line-height:1.1;text-align:center;margin:0!important}
 .paper #pauseBoons .pb-info{margin:10px 4px 0;font-size:14px;line-height:1.3;text-align:center;min-height:2.6em;color:var(--pk-ink2)}
 .paper #pauseBoons .pb-info b{display:inline!important;font-size:15px!important}
+/* (v202as31) the pause card on a phone: the sound and music buttons sit in it either side of the level line (floating at the top they covered the ribbon);
+   the power-ups spread to 4 or 5 a row when there are many (pauseBoonsFill sets --pc); pauseFit() adds .tight and, on the shortest screens, zooms the card down, as resFit does */
+.pause-top{display:flex;align-items:center;justify-content:space-between;width:100%;gap:8px}.pause-top .res-sub{margin:0!important}
+.pause-top>button{position:relative;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;cursor:pointer;padding:0;flex:none;background:linear-gradient(170deg,#fffaea,#f1e0b8);border:2px solid #6b4426;box-shadow:0 3px 0 rgba(90,55,20,.35)}
+.pause-top>button::after{content:"";position:absolute;inset:-5px;border-radius:50%}.pause-top>button.off{opacity:.55}
+.pause-top svg{width:20px;height:20px;pointer-events:none;filter:brightness(.2) sepia(1) saturate(2.4)}
+.paper #pauseBoons .pb-grid{display:flex!important;flex-wrap:wrap;justify-content:center}.paper #pauseBoons .pb-grid>.pb-i{width:calc((100% - (var(--pc,3) - 1) * 2px) / var(--pc,3));min-width:0} /* (rows of --pc, the last one centred) */
+#pause.tight .pause-card{gap:3px}#pause.tight .pause-card .stack{margin-top:8px;gap:9px}
+#pause.tight .pause-card .stack .btn.big{border-width:12px 28px!important}
+.paper #pause.tight #pauseBoons{margin:0 0 4px!important}.paper #pause.tight #pauseBoons .pb-grid{gap:5px 2px!important}
+.paper #pause.tight #pauseBoons .pb-i em{width:40px!important;height:40px!important}.paper #pause.tight #pauseBoons .pb-i b{font-size:11px!important}
+.paper #pause.tight #pauseBoons .pb-info{margin-top:6px;min-height:0}
 .paper #giant .in{overflow:visible!important}
 .paper #giant .hero{position:absolute!important;inset:0!important;width:auto!important;height:auto!important;margin:0!important;border-radius:50%;overflow:hidden;background:#3e2c1e}
 .paper #giant .hero svg{background-size:145%!important;background-position:center!important;border-radius:0!important} /* v202k: the portrait fills the button */
@@ -1076,7 +1089,7 @@ svg.ico.sm{width:18px;height:18px}
     </div>
   </div>
 
-<div class="screen" id="pause"><div class="pause-card"><div class="res-title" id="pauseTitle" data-band=".2 .78 .4709 .2148 .434 .74">Paused</div><div class="res-sub" id="pauseSub"></div><div id="pauseBoons"></div><div class="stack"><button class="btn green big sm" id="resumeBtn">Resume</button><button class="btn violet big sm" id="restartBtn">Restart level</button><button class="link" id="quitBtn">Quit to menu</button></div></div></div>
+<div class="screen" id="pause"><div class="pause-card"><div class="res-title" id="pauseTitle" data-band=".2 .78 .4709 .2148 .434 .74">Paused</div><div class="pause-top"><div class="res-sub" id="pauseSub"></div></div><div id="pauseBoons"></div><div class="stack"><button class="btn green big sm" id="resumeBtn">Resume</button><button class="btn violet big sm" id="restartBtn">Restart level</button><button class="link" id="quitBtn">Quit to menu</button></div></div></div>
   <div class="screen" id="boon"><div class="boon-h" data-band=".235 .765 .45 .306 .297 .8">Pick a power-up</div><div class="boon-s" id="boonSub"></div><div id="boonRow"></div><div id="boonHave"></div></div>
   <div class="screen" id="map"><div class="map-head"><div class="map-title" data-band=".235 .765 .45 .306 .297 .8">The Realm</div><span class="map-ng" id="mapNg"></span></div><div class="map-path" id="mapPath"></div><button class="btn green big sm" id="mapClose">Back</button></div>
   <div class="screen" id="story"><div class="story-card"><img class="story-art" id="storyArt" alt="" draggable="false"><svg class="story-emb" viewBox="0 0 48 48"><use id="storyEmb" href="#t-0"/></svg><div class="story-name" id="storyName"></div><div class="story-title" id="storyTitle"></div><p class="story-txt" id="storyTxt"></p><button class="btn green big sm" id="storyGo">Fight!</button></div></div>
@@ -7981,7 +7994,7 @@ function paResult(won) {
 }
 function resFit() { // (v202as30) fit the whole results screen on a short phone: no scrolling to find the button
   const R = $('result'); if (!R.classList.contains('on') || !paperUI()) return; const S = R.querySelector('.res-slip'); R.classList.remove('tight'); S.style.zoom = ''; S.style.removeProperty('--cw');
-  const over = () => R.scrollHeight > R.clientHeight + 1; if (!over()) return; R.classList.add('tight'); const w = S.offsetWidth;
+  const over = () => R.scrollHeight > R.clientHeight; if (!over()) return; R.classList.add('tight'); const w = S.offsetWidth;
   for (let z = .96; over() && z >= .76; z -= .04) { S.style.zoom = z.toFixed(2); S.style.setProperty('--cw', (w / z).toFixed(1) + 'px'); } // (drawn smaller but just as wide: narrower, the lines would wrap and grow taller)
 }
 addEventListener('resize', () => resFit());
@@ -8066,7 +8079,7 @@ $('hatBtn').onclick = () => { const cur = KNIGHT_HATS[save.hat] ? save.hat : 'cr
 // pause: the button by the sound toggles (only during a battle), P or Esc, and automatically when the app goes to the background
 function pauseBoonsFill() { // (v202as23) the power-ups you hold: a grid of icons with their names; tap one to read what it does (it was a scrolling list)
   const L = boonList().map(id => BOON_BY[id]).filter(Boolean), el = $('pauseBoons');
-  el.innerHTML = L.length ? '<div class="pb-grid">' + L.map((b, i) => `<button type="button" class="pb-i" data-i="${i}" style="--r:${BOON_CAT[b.c][1]}"><em>${boonPic(b)}</em><b>${b.name}</b></button>`).join('') + '</div><p class="pb-info"></p>' : '';
+  el.innerHTML = L.length ? '<div class="pb-grid" style="--pc:' + (L.length <= 4 ? L.length : L.length <= 6 ? 3 : L.length <= 8 ? 4 : 5) + '">' + L.map((b, i) => `<button type="button" class="pb-i" data-i="${i}" style="--r:${BOON_CAT[b.c][1]}"><em>${boonPic(b)}</em><b>${b.name}</b></button>`).join('') + '</div><p class="pb-info"></p>' : '';
   const info = el.querySelector('.pb-info'), show = i => { const b = L[i]; if (!b || !info) return; info.innerHTML = `<b>${b.name}</b> ${b.d}`; el.querySelectorAll('.pb-i').forEach(q => q.classList.toggle('on', +q.dataset.i === i)); };
   el.querySelectorAll('.pb-i').forEach(q => q.addEventListener('click', e => { e.stopPropagation(); smp('tap', .35, .03); show(+q.dataset.i); })); show(L.length - 1);
 }
@@ -8074,8 +8087,19 @@ function pauseGame() {
   cannonEngine(false); if (MELEE.gain && actx) MELEE.gain.gain.setTargetAtTime(0, actx.currentTime, .05); // the battle layer hushes with the game
   if (G.mode !== 'play' || G.paused || G.cine || G.fin || DIR.s) return; // (the intro and the finale replay can't be paused: they're short and skippable, and pausing them left them stuck)
   G.paused = true; G.firing = false; $('pauseSub').textContent = (G.cfg.boss ? 'Boss · ' : 'Level ') + G.level; pauseBoonsFill();
-  $('pause').classList.add('on'); gameEl.classList.add('overlay'); if (actx && actx.state === 'running') actx.suspend();
+  $('pause').classList.add('on'); gameEl.classList.add('overlay'); if (actx && actx.state === 'running') actx.suspend(); pauseFit();
 }
+function pauseFit() { // (v202as31) the whole pause card on screen, no scrolling (see resFit)
+  const P = $('pause'); if (!P.classList.contains('on')) return; const C = P.querySelector('.pause-card'); P.classList.remove('tight'); C.style.zoom = ''; C.style.removeProperty('--cw');
+  const over = () => P.scrollHeight > P.clientHeight; if (!over()) return; P.classList.add('tight'); const w = C.offsetWidth;
+  for (let z = .96; over() && z >= .72; z -= .04) { C.style.zoom = z.toFixed(2); C.style.setProperty('--cw', (w / z).toFixed(1) + 'px'); }
+}
+addEventListener('resize', () => pauseFit());
+new MutationObserver(() => { // the sound and music buttons go into the pause card while it is up, and back to the corner after
+  const on = $('pause').classList.contains('on'), foot = $('pause').querySelector('.pause-top'), mu = $('mute'), ms = $('musBtn');
+  if (on && mu.parentElement !== foot) { foot.prepend(mu); foot.append(ms); pauseFit(); }
+  else if (!on && mu.parentElement === foot) { $('audBtns').append(mu, ms); }
+}).observe($('pause'), { attributes: true, attributeFilter: ['class'] });
 function resumeGame() {
   if (!G.paused) return;
   G.paused = false; $('pause').classList.remove('on'); gameEl.classList.remove('overlay'); if (actx && actx.state !== 'running' && actx.state !== 'closed') actx.resume();
