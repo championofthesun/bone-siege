@@ -8796,18 +8796,19 @@ function boot() {
 // boss practice: Boss fights on the menu (or ?boss=1..4 in the address) drops straight into that world's warlord fight. Nothing is
 // saved: the real save comes back when you return to the menu
 /* (v202as) ?scene=<name>: one cutscene on its own, to watch. A practice round, so nothing is saved; it waits for a tap so the sound plays */
-const SCENES = { intro: 'The opening: Grimbald', arrival11: 'Sek-Ra wakes', arrival21: 'Hrimgar on his gate', arrival31: 'Magmaw on his gate', arrival41: 'The Bone King on the bridge', arrival46: 'The throne hall', arrival51: 'Rowan on the wall', tale0: 'Grimbald falls', tale1: 'Sek-Ra falls', tale2: 'Hrimgar falls', tale3: 'Magmaw falls', ending: 'The ending', finale: 'The last battle' };
+const SCENES = { intro: 'The opening: Grimbald', arrival11: 'Sek-Ra wakes', arrival21: 'Hrimgar on his gate', arrival31: 'Magmaw on his gate', arrival41: 'The Bone King on the bridge', arrival46: 'The throne hall', arrival51: 'Rowan on the wall', tale0: 'Grimbald falls', tale1: 'Sek-Ra falls', tale2: 'Hrimgar falls', tale3: 'Magmaw falls', carver: 'The Carver steps out', ending: 'The ending', finale: 'The last battle' };
 function sceneLink() {
   const k = (location.search.match(/[?&]scene=([a-z0-9]+)/) || [])[1]; if (!k || !SCENES[k]) return;
   const c = document.createElement('div'); c.id = 'loading'; c.className = 'tapgo book'; c.innerHTML = '<div class="bk-emb"></div><b>' + SCENES[k] + '</b><span>Tap to watch</span>'; gameEl.appendChild(c);
   c.addEventListener('click', async () => { audio(); c.remove(); await paPre();
     if (k === 'intro') { G.practiceKeep = G.practiceKeep || JSON.stringify(save); G.practice = true; save.level = 1; save.openSeen = 0; setupLevel(1); ptSizes(); const d = dkBuild(); d.addEventListener('click', () => { if (DK.s && (DK.s.ph === 'type' || DK.s.ph === 'hold')) DK.next(); else if (DK.s && DK.s.ph === 'dive') dkSkip(); }); dkOpen(true); return; } // the whole opening: the book on the desk, its pages, the dive onto the board
     if (k === 'finale') { watchFinale(); return; }
-    const n = /^arrival(\d+)$/.test(k) ? +k.slice(7) : /^tale\d$/.test(k) ? (+k.slice(4) + 1) * WORLD_LEN : LAP_LEN;
+    const n = k === 'carver' ? CAP_AT : /^arrival(\d+)$/.test(k) ? +k.slice(7) : /^tale\d$/.test(k) ? (+k.slice(4) + 1) * WORLD_LEN : LAP_LEN;
     G.practiceKeep = G.practiceKeep || JSON.stringify(save); G.practice = true; G.demo = true; save.level = n; save.fails = 0; save.palOK = true; save.scenes = {}; save.storySeen = { ...(save.storySeen || {}), [n]: 1 };
     startPlay();
     const card = () => { if ($('story').classList.contains('on')) $('storyGo').click(); }; // (no boss card first)
     if (/^tale/.test(k)) setTimeout(() => { card(); if (G.mode === 'play' && !DIR.s) win(); }, 1600); // his castle falls at once, and his tale is read
+    if (k === 'carver') { delete CAP_SEEN[CAP_AT]; loadCaptainArt().then(() => setTimeout(() => { if (G.mode === 'play' && !DIR.s && !CAP.on) G.fortHp = Math.min(G.fortHp, G.fortMax * CAP_WARD * .98); }, 1800)); } // (v202as25) his castle drops at once, and out he comes
     if (k === 'ending') setTimeout(() => { card(); if (G.mode === 'play' && !DIR.s) startEnding(); }, 1600);
   }, { once: true });
 }
