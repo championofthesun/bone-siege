@@ -4256,14 +4256,14 @@ function smoke(x, y, z, col, size, life = 1.2) {
 }
 
 /* ---------------- pools ---------------- */
-const FIELDS = ['x', 'z', 'pz', 'hp', 's', 'sp', 'pass', 'ph', 'flash', 'big', 'age', 'kind', 'tier', 'cd', 'atk', 'fly'];
+const FIELDS = ['x', 'z', 'pz', 'hp', 's', 'sp', 'pass', 'ph', 'flash', 'big', 'age', 'kind', 'tier', 'cd', 'atk', 'fly', 'wf'];
 function makePool(cap) {
   return { n: 0, cap, x: new Float32Array(cap), z: new Float32Array(cap), pz: new Float32Array(cap), hp: new Float32Array(cap), s: new Float32Array(cap),
-    sp: new Float32Array(cap), pass: new Int32Array(cap), ph: new Float32Array(cap), flash: new Float32Array(cap), big: new Uint8Array(cap), age: new Float32Array(cap), kind: new Uint8Array(cap), tier: new Uint8Array(cap), cd: new Float32Array(cap), atk: new Float32Array(cap), fly: new Uint8Array(cap) };
+    sp: new Float32Array(cap), pass: new Int32Array(cap), ph: new Float32Array(cap), flash: new Float32Array(cap), big: new Uint8Array(cap), age: new Float32Array(cap), kind: new Uint8Array(cap), tier: new Uint8Array(cap), cd: new Float32Array(cap), atk: new Float32Array(cap), fly: new Uint8Array(cap), wf: new Uint8Array(cap) }; // (wf, v202as28: which world's own skeleton it is, see WF)
 }
 function addUnit(p, x, z, hp, s, sp, pass, big, tier = 0) {
   if (p.n >= p.cap) return -1; const i = p.n++;
-  p.x[i] = x; p.z[i] = z; p.pz[i] = z; p.hp[i] = hp; p.s[i] = s; p.sp[i] = sp; p.pass[i] = pass; p.ph[i] = rand() * 6.28; p.flash[i] = 0; p.big[i] = big ? 1 : 0; p.age[i] = 0; p.kind[i] = 0; p.tier[i] = tier; p.cd[i] = rand() * .6; p.atk[i] = 0; p.fly[i] = 0;
+  p.x[i] = x; p.z[i] = z; p.pz[i] = z; p.hp[i] = hp; p.s[i] = s; p.sp[i] = sp; p.pass[i] = pass; p.ph[i] = rand() * 6.28; p.flash[i] = 0; p.big[i] = big ? 1 : 0; p.age[i] = 0; p.kind[i] = 0; p.tier[i] = tier; p.cd[i] = rand() * .6; p.atk[i] = 0; p.fly[i] = 0; p.wf[i] = 0;
   return i;
 }
 function compact(p) {
@@ -5620,7 +5620,7 @@ function setupLevel(n) {
   G.lx = 0; G.charge = G.bn.eager ? Math.ceil(sendCharge() * .5) : 0; G.waveT = n === 1 ? 3.2 : 2.2; G.waveQ = 0; G.waves = 0; G.fired = 0; G.firedSent = 0; G.killsSent = 0; G.firing = false; G.fireT = 0;
   G.shake = 0; G.fortFlash = 0; G.endT = 0; G.t = 0; G.clk = 0; G.squash = 0; G.continued = false; G.kingS = G.cfg.boss ? 9.2 : 8; G.crowdShown = 0;
   for (const f of floats) { f.t = 0; f.el.style.opacity = 0; }
-  G.shadowDirty = true; if (SHC) SHC.reset(); resetCastle(); towerShow(); G.turT = 1; G.turT2 = 1.4; G.turN = G.turN2 = 0; blasts.forEach(b => { b.visible = false; });
+  G.shadowDirty = true; if (SHC) SHC.reset(); resetCastle(); towerShow(); G.turT = 1; G.turT2 = 1.4; G.turN = G.turN2 = 0; wfReset(); blasts.forEach(b => { b.visible = false; });
   clearBones(); spawnHorde(G.cfg.horde); G.kingT = 4; G.casts = 0; resetKingShots(); resetCharges(); resetHoard(); resetSaws(); resetPaladin(); resetWarlord(); resetCaptain(); setHolder(holderOf(n)); resetHazards(); G.kills = 0; G.dps = 0; G.fortPrev = null; G.surged = false; G.rage = false; rageGlow.visible = false;
   if (FUSE && !G.sim) FUSE.level();
   $('lvlPill').textContent = lvName(n);
@@ -5734,7 +5734,7 @@ function spawnHorde(n0) {
   }
   const frontZ = HORDE_Z0 + Math.min(HORDE_DEPTH, 2 + rows * .3);
   for (let k = 0; k < (cfg.shields || 0); k++) { const i = addUnit(beetles, -LANE + .75 + k * (2 * LANE - 1.5) / (cfg.shields - 1), frontZ + .9 + (k % 2) * .16, cfg.beetleHp * 6, 2.15, cfg.beetleSpeed * .4, 0, 0, F_SHLD); if (i >= 0) { beetles.kind[i] = 1; beetles.pass[i] = 1; } }
-  NEC.at.length = 0; NEC.t = 5; for (let k = 0; k < (cfg.necros || 0); k++) { const i = addUnit(beetles, cfg.necros > 1 ? (k ? 2.6 : -2.6) : 0, HORDE_Z0 + 2.4, cfg.stagHp * 2.6, 3.7, cfg.beetleSpeed * .3, 0, 0, F_NEC); if (i >= 0) { beetles.kind[i] = 1; beetles.pass[i] = 1; } }
+  wfHorde(s0); NEC.at.length = 0; NEC.t = 5; for (let k = 0; k < (cfg.necros || 0); k++) { const i = addUnit(beetles, cfg.necros > 1 ? (k ? 2.6 : -2.6) : 0, HORDE_Z0 + 2.4, cfg.stagHp * 2.6, 3.7, cfg.beetleSpeed * .3, 0, 0, F_NEC); if (i >= 0) { beetles.kind[i] = 1; beetles.pass[i] = 1; } }
 }
 // the necromancer: where skeletons fell lately, and when he next calls them back up
 const NEC = { at: [], t: 5 }, necHalo = [0, 1].map(() => { const g = new THREE.Group(); g.visible = false; g.userData.dyn = true; scene.add(g); halo('#4aff7a', 6, 0, 1.2, -1.6, g, .42); const r = new THREE.Mesh(new THREE.RingGeometry(1.35, 1.62, 40), new THREE.MeshBasicMaterial({ color: C('#5aff8a'), transparent: true, opacity: .7, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); r.rotation.x = -Math.PI / 2; r.position.y = -.1; g.add(r); g.userData.ring = r; return g; });
@@ -6660,6 +6660,58 @@ function geyserBlow(g) {
   splat(g.x, g.z, '#2a1a1a', g.R * 1.6); G.shake = Math.max(G.shake, .3); if (lost > 3) popText('−' + lost, g.x, 2.6, g.z, '#ff7a1a');
   sfx('geyser', 150, () => smp('geyser', .45, .05));
 }
+/* ---------------- (v202as28) each world's own skeleton ----------------
+   From a world's second level (not its boss): Dunes, Burrowers dig up behind your gates and run for your camp; Frostbite, Frost-binders
+   in the horde ice a patch of road ahead of them, where soldiers crawl; Ember, Firebrands leave the road burning behind them; Citadel,
+   a wall of Shield-knights marches down one side of the road. The Endless Road keeps its world's one. beetles.wf marks them. */
+const WF = { kind: '', t: 0, pend: [], patches: [], pool: { frost: [], fire: [] }, tex: {} };
+const WF_TIP = { burrow: ['BURROWERS!', 'They dig up behind your gates. Keep soldiers coming'], frost: ['FROST-BINDERS!', 'They ice the road: soldiers on it crawl'], fire: ['FIREBRANDS!', 'They leave the road burning. Steer around the flames'], knights: ['SHIELD-KNIGHTS!', 'A wall holds one side of the road. Switch lanes'] };
+function wfKind(n = G.level) { if (!n || isBoss(n)) return ''; if (n <= LAP_LEN && (n - 1) % WORLD_LEN < 1) return ''; return ['', 'burrow', 'frost', 'fire', 'knights'][worldOf(n)] || ''; }
+function wfReset() { WF.kind = wfKind(); WF.t = WF.kind === 'knights' ? 7 : WF.kind === 'burrow' ? 6 : 2; WF.pend.length = 0; for (const p of WF.patches) if (p.m) p.m.visible = false; WF.patches.length = 0; }
+function wfTell(kind) { if (G.sim || (save.wfTold || {})[kind]) return; const T = WF_TIP[kind]; toastMsg(T[0], T[1], { tip: 1, live: true, ok: () => G.mode === 'play', on: () => { (save.wfTold = save.wfTold || {})[kind] = 1; persist(); } }); }
+function wfHorde(s0) { // the binders and the brands march in the horde itself
+  const kind = wfKind(); if (kind !== 'frost' && kind !== 'fire') return; const k = (G.level - 1) % WORLD_LEN, want = 2 + Math.floor(k / 3) + (G.level > LAP_LEN ? 2 : 0);
+  for (let c = 0, tries = 0; c < want && tries < want * 30 && beetles.n > s0; tries++) { const i = s0 + Math.floor(rand() * (beetles.n - s0)); if (beetles.big[i] || beetles.wf[i] || beetles.tier[i] >= F_BOMB) continue;
+    beetles.wf[i] = kind === 'frost' ? 2 : 3; beetles.tier[i] = kind === 'frost' ? 2 : 1; beetles.hp[i] *= 1.6; beetles.s[i] = 1.15; c++; }
+}
+function wfTex(kind) { // the patch decals: the ice of the Frostbite hazard, and a scorch of glowing embers
+  if (WF.tex[kind]) return WF.tex[kind];
+  return WF.tex[kind] = kind === 'frost' ? iceTexOf() : canvasTex(128, 128, (x, w, h) => { const g = x.createRadialGradient(64, 64, 4, 64, 64, 62); g.addColorStop(0, 'rgba(255,214,90,.95)'); g.addColorStop(.35, 'rgba(255,110,30,.85)'); g.addColorStop(.7, 'rgba(110,30,10,.55)'); g.addColorStop(1, 'rgba(60,15,5,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); for (let i = 0; i < 40; i++) { x.fillStyle = `rgba(255,${180 + Math.random() * 60 | 0},80,${.3 + Math.random() * .5})`; const a = Math.random() * 6.28, r = Math.random() * 40; x.beginPath(); x.arc(64 + Math.cos(a) * r, 64 + Math.sin(a) * r, 1 + Math.random() * 3, 0, 7); x.fill(); } });
+}
+function wfPatch(kind, x, z, r, life) {
+  const same = WF.patches.filter(p => p.kind === kind), cap = kind === 'fire' ? 16 : 8; if (same.length >= cap) { const o = same[0]; o.t = 0; }
+  const p = { kind, x: clamp(x, -LANE + .6, LANE - .6), z, r, t: life, life, m: null }; WF.patches.push(p);
+  if (!G.sim) { const pool = WF.pool[kind]; let m = pool.find(q => !q.visible); if (!m) { m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({ map: wfTex(kind), transparent: true, depthWrite: false, toneMapped: false, fog: false })); m.rotation.x = -Math.PI / 2; m.renderOrder = 1; scene.add(m); pool.push(m); }
+    m.visible = true; m.position.set(p.x, .04, p.z); m.scale.setScalar(r); m.rotation.z = rand() * 6.28; m.material.opacity = 0; p.m = m;
+    burst(p.x, .3, p.z, kind === 'frost' ? ['#ffffff', '#bfe4ff', '#8fe6ff'] : ['#ff7a1a', '#ffcf4a', '#ff3a1a'], kind === 'frost' ? 10 : 5, 2.5, { vy: 2.5, life: .6, g: 5, sz: 1.4, kind: PK.SPARK }); }
+  return p;
+}
+const wfSlow = (x, z) => { if (!WF.slow) return 1; for (const p of WF.patches) if (p.kind === 'frost' && p.t > 0) { const dx = x - p.x, dz = z - p.z; if (dx * dx + dz * dz < p.r * p.r) return .35; } return 1; };
+function wfTick(dt, play) {
+  const kind = WF.kind; if (!kind) return; let slow = false;
+  for (let q = WF.patches.length - 1; q >= 0; q--) { const p = WF.patches[q]; p.t -= dt; const a = Math.min(1, (p.life - p.t) / .3, p.t / .8);
+    if (p.m) { p.m.material.opacity = Math.max(0, a) * (p.kind === 'fire' ? .9 + .1 * Math.sin(G.t * 9 + p.x) : .85); if (p.kind === 'fire' && rand() < dt * 5) burst(p.x + (rand() - .5) * p.r, .2, p.z + (rand() - .5) * p.r, ['#ff7a1a', '#ffcf4a'], 1, .6, { vy: 2.2, life: .5, g: -1, sz: 1.2, kind: PK.SPARK }); }
+    if (p.t <= 0) { if (p.m) p.m.visible = false; WF.patches.splice(q, 1); continue; } if (p.kind === 'frost') slow = true; }
+  WF.slow = slow; if (!play || G.kneel) return; const cfg = G.cfg, eN = eff(G.level);
+  if (kind === 'burrow') { // a ripple in the sand, and up they come behind your gates
+    if ((WF.t -= dt) <= 0 && G.t > 5) { WF.t = Math.max(6, 9.5 - eN * .08) + rand() * 2; const n = Math.min(7, 3 + Math.floor(eN / 9)), x0 = (rand() - .5) * 5;
+      for (let q = 0; q < n; q++) WF.pend.push({ x: clamp(x0 + (rand() - .5) * 3.4, -LANE + .5, LANE - .5), z: -7 - rand() * 4.5, t: .9 + q * .08 }); }
+    for (let q = WF.pend.length - 1; q >= 0; q--) { const p = WF.pend[q]; p.t -= dt; if (!G.sim && rand() < dt * 14) burst(p.x + (rand() - .5) * .8, .15, p.z + (rand() - .5) * .6, ['#e8c784', '#d9b06a'], 1, 1.2, { vy: 1.5, life: .4, g: 6, sz: 1.3, kind: PK.PAPER });
+      if (p.t <= 0) { WF.pend.splice(q, 1); const i = addUnit(beetles, p.x, p.z, cfg.beetleHp * 1.3, 1.05, cfg.beetleSpeed * .95, 0, 0, 1); if (i >= 0) beetles.wf[i] = 1;
+        if (!G.sim) { burst(p.x, .4, p.z, ['#e8c784', '#f3dca8', '#d9b06a'], 10, 4, { vy: 4, life: .7, g: 9, sz: 1.6, kind: PK.PAPER }); sfx('burrow', 120, () => noise(.25, .04, 'lowpass', 600, 150)); } wfTell('burrow'); } } }
+  else if (kind === 'frost' || kind === 'fire') {
+    if ((WF.t -= dt) <= 0) { WF.t = kind === 'frost' ? 4.6 : 1.05; let cast = 0;
+      for (let j = 0; j < beetles.n; j++) { if (beetles.hp[j] <= 0 || beetles.wf[j] !== (kind === 'frost' ? 2 : 3)) continue;
+        if (kind === 'frost') { if (beetles.z[j] > FORT_Z + 3) { wfPatch('frost', beetles.x[j] + (rand() - .5), beetles.z[j] + 2.4 + rand(), 1.45, 6); cast++; } }
+        else if (Math.abs(beetles.z[j] - beetles.pz[j]) > 1e-4 || beetles.pass[j] === 1) { wfPatch('fire', beetles.x[j], beetles.z[j] + .2, .95, 4.2); cast++; } }
+      if (cast) wfTell(kind); }
+    if (kind === 'fire') { const ah = soldHp(); for (const p of WF.patches) { if (p.kind !== 'fire' || p.t <= 0) continue; const r2 = p.r * p.r; // soldiers caught in the flames burn
+      for (let i = 0; i < ants.n; i++) { if (ants.hp[i] <= 0 || ants.big[i]) continue; const dx = ants.x[i] - p.x, dz = ants.z[i] - p.z; if (dx * dx + dz * dz < r2) { ants.hp[i] -= dt * ah * 1.4; if (ants.hp[i] <= 0) { ants.hp[i] = 0; if (!G.sim && rand() < .4) burst(ants.x[i], .5, ants.z[i], ['#ff7a1a', '#ffcf4a'], 2, 1.6, { vy: 2, life: .4, g: 6, sz: 1.2, kind: PK.SPARK }); } } } } } }
+  else if (kind === 'knights') { // a wall of shields marches down one side of the road
+    if ((WF.t -= dt) <= 0 && G.t > 6) { WF.t = Math.max(11, 15 - eN * .06) + rand() * 3; const side = rand() < .5 ? -1 : 1;
+      for (let q = 0; q < 5; q++) { const i = addUnit(beetles, side * (.55 + q * 1.0), FORT_Z + 6 + (q % 2) * .3, cfg.beetleHp * 7, 2.15, cfg.beetleSpeed * .32, 1, 0, F_SHLD); if (i >= 0) { beetles.kind[i] = 1; beetles.wf[i] = 4; } }
+      if (!G.sim) { tone(73, .5, 'sine', .16, .6); burst(side * 2.6, 1, FORT_Z + 6, ['#e0a0ff', '#ffffff'], 18, 5, { vy: 4, life: .7, g: 8, sz: 1.6, kind: PK.SPARK }); } wfTell('knights'); } }
+}
 function updateHazards(dt, play) {
   // effects that run on regardless
   for (const s of streaks) { if (!s.m.visible) continue; s.x += s.sp * dt; s.m.position.x = s.x; if (Math.abs(s.x) > 9) s.m.visible = false; }
@@ -6878,7 +6930,7 @@ function update(dt) {
 
   if (FZ) { updateHoard(dt); updateWarlord(dt, !!DIR.s.wl); }
   battle: { if (FZ) break battle;
-  updateCharges(dt, play); updateHoard(dt); updateSaws(dt, play); updatePaladin(dt, play); updateWarlord(dt, play); updateHazards(dt, play);
+  updateCharges(dt, play); updateHoard(dt); updateSaws(dt, play); updatePaladin(dt, play); updateWarlord(dt, play); updateHazards(dt, play); wfTick(dt, play);
   // enemy waves
   const cfg = G.cfg;
   if (play) {
@@ -6900,7 +6952,7 @@ function update(dt) {
   const DOOR = PA.on && PA.castle && PA.castle.visible, GZ = DOOR ? FORT_Z - 3.9 : FORT_Z; // (v202e: the paper castle stands 4.3 back, so soldiers march on to its gate)
   for (let i = 0; i < ants.n; i++) {
     if (ants.hp[i] <= 0) continue;
-    const pz = ants.z[i]; let z = pz - (play || pz > -4.2 ? ants.sp[i] * dt * (G.rally > 0 ? 1.4 : 1) * (G.bn.boots ? 1.2 : 1) : 0); let x = ants.x[i] + Math.sin(ants.ph[i] + G.t * 3) * 0.25 * dt;
+    const pz = ants.z[i]; let z = pz - (play || pz > -4.2 ? ants.sp[i] * dt * (G.rally > 0 ? 1.4 : 1) * (G.bn.boots ? 1.2 : 1) * (WF.slow ? wfSlow(ants.x[i], pz) : 1) : 0); /* (v202as28: frost patches slow them) */ let x = ants.x[i] + Math.sin(ants.ph[i] + G.t * 3) * 0.25 * dt;
     const r = 0.3 * ants.s[i]; x = wallX(clamp(x, -LANE + r, LANE - r), ants.x[i], z, r); if (DOOR && z < FORT_Z) x *= Math.max(0, 1 - 2.4 * dt); /* (funnelled into the gateway) */ if (P2.cl.length || P2.fis || P2.tomb.length) { if (!p2Walk(i, x, pz, z, r, dt, ah)) continue; x = _p2.x; z = _p2.z; } // (G.rally: the Paladin's horn hurries everyone along)
     for (const g of G.gates) {
       if ((ants.pass[i] & g.bit) || !(pz > g.z && z <= g.z) || Math.abs(x - g.cx) > g.w / 2) continue;
@@ -8229,7 +8281,7 @@ window.__CR = {
   G, ants, beetles, get save() { return save; }, get PA() { return PA; }, get DIR() { return DIR; }, get GHUD() { return GHUD; }, pause: () => pauseGame(), musicProbe, winProbe, start: startPlay, menu: showMenu, tale: (k, at) => { psStart(k); if (at) PS.t = at; }, get PS() { return PS; }, get RI() { const m = renderer.info.memory, r = renderer.info.render; return { geo: m.geometries, tex: m.textures, progs: (renderer.info.programs || []).length, calls: r.calls, tris: r.triangles, scene: scene.children.length, paG: PA.g ? PA.g.children.length : 0 }; }, win: () => win(), ending: () => startEnding(), arrival: () => { const p = G.practice; G.practice = false; delete (save.scenes || {})["a" + G.level]; const r = arrival(); G.practice = p; return r; },
   step(sec, opts = {}) { const n = Math.round(sec * 60); for (let i = 0; i < n; i++) { if (opts.aim) G.lx = opts.aim(G); if (opts.fire !== undefined) G.firing = opts.fire; if (opts.giant) sendGiant(); update(1 / 60); } render(); return { mode: G.mode, ants: ants.n, beetles: beetles.n, fort: Math.ceil(G.fortHp), nest: Math.ceil(G.nestHp), t: +G.t.toFixed(1) }; },
   boonAfter(C) { const sv = { boons: { w: boonWorld(C.lv), list: C.boons } }; if (C.lv < 2) return; boonTake(sv, C.lv, null); const ids = boonOffer(sv, C.lv, Math.random); boonTake(sv, C.lv, ids[(Math.random() * ids.length) | 0]); C.boons = sv.boons.list; },
-  UPG, upCost, freshSave, levelCfg, coinFly, TIERS, LV_ADJ, get world() { return world; }, get KK() { return KK; },
+  UPG, upCost, freshSave, levelCfg, coinFly, TIERS, LV_ADJ, get WF() { return WF; }, get world() { return world; }, get KK() { return KK; },
   dumpAtlas() { const w = ATLAS_W, h = ATLAS_H, px = new Uint8Array(w * h * 4); renderer.readRenderTargetPixels(crowdAtlas, 0, 0, w, h, px); const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const x = cv.getContext('2d'), im = x.createImageData(w, h); for (let y = 0; y < h; y++) im.data.set(px.subarray((h - 1 - y) * w * 4, (h - y) * w * 4), y * w * 4); x.putImageData(im, 0, 0); return cv; }, /* debug: the baked crowd sprite sheet */
   setPR(k) { pixelRatio = prCap = k; renderer.setPixelRatio(k); resize(); }, setLowQ(on) { setLowQuality(on); },
   get WL() { return WL; }, voiceProbe, VOICE, get camera() { return camera; }, setFov(f) { camera.fov = f; camera.updateProjectionMatrix(); }, get HZ() { return HZ; }, get geysers() { return geysers; }, setWl(hpk, ward, fall) { WL_HPK = hpk; WL_WARD = ward; WL_FALL = fall; }, // debug: render sharper for close-up screenshots
