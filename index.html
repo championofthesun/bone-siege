@@ -486,13 +486,14 @@ svg.ico.sm{width:18px;height:18px}
 #game.papermenu #menu::before{content:'';position:absolute;left:50%;bottom:17%;width:min(86%,460px);aspect-ratio:1000/753;transform:translateX(-50%);background:url(models/paper/a/title_vignette.webp) center bottom/contain no-repeat;z-index:-1;pointer-events:none}
 #game.papermenu #menu::after,#game.paper #result::after{content:'';position:absolute;inset:0;z-index:-2;pointer-events:none;border-style:solid;border-width:var(--tpt,90px) var(--tps,80px);border-image:url(models/paper/a/title_frame.webp) 13% 21% 13% 21% fill;border-image-width:var(--tpt,90px) var(--tps,80px)}
 #game.papermenu .logo{filter:drop-shadow(0 4px 0 rgba(74,44,20,.35))}
-#game.papermenu .tag{color:#5a3a1a;text-shadow:none}
+#game.papermenu .tag{color:#4d2c63;text-shadow:none} /* (v202as44: the bosses wear the logo's purple, on the trail's last stop and the Boss pill, and the tagline is in its ink: the logo's purple was nowhere else on the page) */
 #game.papermenu .lvl{background:linear-gradient(180deg,#c9553a,#94301f);border-color:#fffaea;box-shadow:0 0 0 2px #6b4426,0 5px 0 2px #6b4426;color:#fffaea;text-shadow:0 2px 0 #4a2c14}
+#game.papermenu .lvl.boss{background:linear-gradient(180deg,#9a5cc8,#5a2a86)}
 #game.papermenu .worldname{color:#6b4426;text-shadow:none}
 #game.papermenu .trail b{background:#fffaea;border-color:#6b4426;color:#6b4426}
 #game.papermenu .trail b.done{background:linear-gradient(#93c47d,#5e9a4c);border-color:#fffaea;box-shadow:0 0 0 1.5px #6b4426;color:#fffaea}
 #game.papermenu .trail b.now{background:linear-gradient(#86b4e6,#4d7ec2);border-color:#fffaea;box-shadow:0 0 0 2px #6b4426,0 0 0 6px rgba(107,68,38,.18);color:#fffaea}
-#game.papermenu .trail b.boss{background:radial-gradient(circle at 40% 35%,#d0563c,#8e2a1c);border-color:#fffaea;box-shadow:0 0 0 1.5px #6b4426}
+#game.papermenu .trail b.boss{background:radial-gradient(circle at 40% 35%,#9a5cc8,#4f2478);border-color:#fffaea;box-shadow:0 0 0 1.5px #6b4426}
 #game.papermenu .trail b.boss.done{background:radial-gradient(circle at 40% 35%,#f2c25a,#c58a22)}
 #game.papermenu .trail i{background:#c9a77a}#game.papermenu .trail i.done{background:#5e9a4c}
 #game.papermenu .trail b s{color:#c58a22;text-shadow:0 1px 0 #fffaea;margin-top:5px;font-size:10px;letter-spacing:0} /* (v202k: clear of the ring round the number) */
