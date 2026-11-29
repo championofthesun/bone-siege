@@ -194,6 +194,15 @@ svg.ico.sm{width:18px;height:18px}
 @keyframes cfSpin{to{rotate:360deg}}
 @keyframes cfFlash{from{opacity:.8}to{opacity:0}}
 @media (prefers-reduced-motion:reduce){#chestFx *,#chestFx::after{animation:none!important}}
+/* (v202as45) the chest reveal on paper: it was still the old night UI (a cold blue-grey dim, a neon square, a white flash, gold text in the air) */
+#game.papermenu #chestFx{background:rgba(46,26,10,.64);gap:24px}
+#game.papermenu .cf-chest{width:210px;height:210px;border:0;border-radius:50%;overflow:visible;box-shadow:none;filter:drop-shadow(3px 0 0 #fffaee) drop-shadow(-3px 0 0 #fffaee) drop-shadow(0 3px 0 #fffaee) drop-shadow(0 -3px 0 #fffaee) drop-shadow(0 0 1px rgba(90,60,30,.7)) drop-shadow(0 14px 16px rgba(30,15,4,.5))}
+#game.papermenu .cf-chest img{object-fit:contain}
+#game.papermenu .cf-rays{width:600px;height:600px;margin:-330px 0 0 -300px;background:repeating-conic-gradient(rgba(255,240,200,.42) 0 9deg,rgba(255,240,200,0) 9deg 22deg);-webkit-mask:radial-gradient(circle,#000 18%,transparent 64%);mask:radial-gradient(circle,#000 18%,transparent 64%)}
+#game.papermenu #chestFx.open::after{background:#fff6df;animation-duration:.5s}
+#game.papermenu #cfN{font-size:34px;color:#4a2c14;text-shadow:none;background:linear-gradient(170deg,#fffaea,#f1e0b8);border:2.5px solid #8a5a2a;border-radius:999px;padding:4px 18px 4px 20px;box-shadow:inset 0 2px 0 rgba(255,255,255,.9),0 4px 0 #8a5a2a,0 10px 14px rgba(30,15,4,.35)}
+#game.papermenu #cfN svg{width:32px;height:32px}
+
 .rw-swatch{width:34px;height:34px;border-radius:50%;border:2px solid #fff;flex:none}
 /* the realm map: the four worlds as a path up to the Bone King, each with its warlord's emblem, gold once he is beaten */
 #map{background:radial-gradient(ellipse at 50% 0%,#3a2a6a,#120f2a 70%);overflow-y:auto;gap:10px}
@@ -539,7 +548,7 @@ svg.ico.sm{width:18px;height:18px}
 .paper #result .res-coins svg{display:none}.paper #result .res-coins::after{content:'';width:38px;height:38px;background:url(models/paper/a/ui/coin.webp) center/contain no-repeat}
 .paper #result .res-hint{margin-top:4px;background:rgba(255,250,234,.7)!important;border:1.5px solid #b08a5a!important;color:var(--pk-ink)!important}
 .paper #result .res-prog{width:94%} #game.paper #result .res-hint{white-space:normal;max-width:100%;text-wrap:balance} /* (v202as30: the bar and the tip stay inside the parchment, not over its rolled edges) */
-.paper #result .res-prog .res-bar{background:rgba(120,80,40,.22);border:1.5px solid #8a5a2a}.paper #result .res-prog .res-bar i{background:linear-gradient(90deg,#c9553a,#94301f)}
+.paper #result .res-prog .res-bar{background:rgba(120,80,40,.22);border:1.5px solid #8a5a2a}.paper #result .res-prog .res-bar i{background:linear-gradient(90deg,#9a6cc6,#5a2c84)} /* (v202as45: how much of HIS castle came down: his purple, as on the battlefield) */
 #resBoons{width:100%;display:flex;flex-direction:column;align-items:center;gap:6px;margin:6px 0 26px}#resBoons[hidden]{display:none}
 .rb-h{font-family:var(--pk-fell);font-size:19px;color:var(--pk-red)}
 .rb-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:95%;padding-top:6px} /* (v202as30: room for the picked card to grow without covering the heading) */ /* (v202d: the toy scroll's box is its paper) */
@@ -567,7 +576,7 @@ svg.ico.sm{width:18px;height:18px}
 .paper #fortBar{right:32px}.paper #nestBar{right:126px}
 .paper #nestBadge{background:url(models/paper/a/art/u_nest.webp) center/112% no-repeat!important}.paper #nestBadge svg{display:none}
 .paper #giant .hero{width:52px;height:52px;margin:-4px 0 0}.paper #giant .hero svg{background:url(models/paper/a/art/u_giant.webp) center/cover no-repeat;border-radius:50%}.paper #giant.champ .hero svg{background-image:url(models/paper/a/art/u_giantC.webp)}.paper #giant .hero use{display:none} /* (v201b: the SEND button shows the painted Paladin or Champion) */
-.paper #fortBar i{background:linear-gradient(180deg,#d8705a,#a83a26)!important}.paper #nestBar i{background:linear-gradient(180deg,#86aee2,#3f6fb8)!important}
+.paper #fortBar i{background:linear-gradient(180deg,#9a6cc6,#5a2c84)!important}.paper #nestBar i{background:linear-gradient(180deg,#86aee2,#3f6fb8)!important}
 .paper #hud .bar span{color:#fff6df!important;font-family:var(--pk-fell)!important;font-weight:800!important} /* (v202ae) the menus' heading face */
 .paper #nestBar.low::before{filter:drop-shadow(0 0 8px rgba(220,60,40,.9))}
 /* the title page: painted gold lettering, Upgrades among the pills (it covered the castle in the painting) */
@@ -7633,7 +7642,7 @@ const GHUD = (() => {
     for (const [k, w, glow] of [['fort', box.fort.w, ''], ['wl', box.fort.w, 'rgba(255,80,60,.55)'], ['nest', box.nest.w, '']]) {
       if (HUDP.k && icons.bar) cell('tr' + k, w, 30, 20, c => { c.save(); c.shadowColor = 'rgba(60,30,8,.3)'; c.shadowOffsetY = 3; c.shadowBlur = 3; nine(c, icons.bar, w, 30); c.restore(); }); else
       cell('tr' + k, w, 30, 6, c => { c.fillStyle = HUDP.sh; rr(c, 0, 4, w, 30, 15); c.fill(); if (glow) { c.fillStyle = glow; rr(c, -2, -2, w + 4, 34, 17); c.fill(); } c.globalCompositeOperation = 'destination-out'; c.fillStyle = '#000'; rr(c, 0, 0, w, 30, 15); c.fill(); c.globalCompositeOperation = 'source-over'; c.fillStyle = HUDP.track; rr(c, .5, .5, w - 1, 29, 14.5); c.fill(); c.fillStyle = HUDP.trackIn; rr(c, 3, 3, w - 6, 2, 1); c.fill(); });
-      const col = HUDP.k ? (k === 'fort' ? ['#d8705a', '#a83a26'] : k === 'wl' ? ['#e8896a', '#bc4630'] : ['#86aee2', '#3f6fb8']) : k === 'fort' ? ['#e8a7ff', '#8c2fdb'] : k === 'wl' ? ['#ffb07a', '#d0202a'] : ['#b0ecff', '#276eea']; /* (v201: on paper his castle's bar is Grimbald's red) */
+      const col = HUDP.k ? (k === 'fort' ? ['#9a6cc6', '#5a2c84'] : k === 'wl' ? ['#e8896a', '#bc4630'] : ['#86aee2', '#3f6fb8']) : k === 'fort' ? ['#e8a7ff', '#8c2fdb'] : k === 'wl' ? ['#ffb07a', '#d0202a'] : ['#b0ecff', '#276eea']; /* (v202as45: his castle's bar is his army's purple, the logo's too: red was also the colour of the gates that cost you soldiers) */
       { const pb = HUDP.k && icons.bar, fw = pb ? w - .8 : w - 6, fh = pb ? 27.4 : 24; // (v202ad) on the painted bar the fill is exactly its cream channel (3.8 to 31.2 of the 30-high track, edge to edge); it was 3..27, so a cream strip showed under it as the bar drained
         cell('fi' + k, fw, fh, 1, c => { c.fillStyle = grad(c, 0, 0, 0, fh, ...col); rr(c, 0, 0, fw, fh, pb ? 2 : 12); c.fill(); if (HUDP.k) paGrain(c, fw, fh, w * 2); }); }
     }
