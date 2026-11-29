@@ -5160,8 +5160,8 @@ function paTick(dt) { // the paper pieces that move
       const f = 1 + Math.max(0, WL.flash || 0) * .9; for (const k in gb.m) gb.m[k].material.color.setScalar(f); } }
   // a win folds the castle down flat, like a pop-up page closing; a loss folds the camp wall over
   if (PA.cp) { const cp = PA.cp, b = CAP.b, on = !!(b && b.g.visible && CAP.on) && !PA.cpShred; cp.g.visible = on; // The Carver follows his fight
-    if (on) { const pose = CAP.dead ? 'down' : CAP.act ? 'swing' : (CAP.flash || 0) > .45 ? 'hit' : 'walk', tt = G.t || 0, walk = pose === 'walk'; for (const k in cp.m) cp.m[k].visible = k === pose;
-      b.g.getWorldPosition(_paV); cp.g.position.copy(_paV); cp.g.position.y = walk ? Math.abs(Math.sin(tt * 8)) * .2 : 0; cp.g.rotation.z = walk ? Math.sin(tt * 8) * .06 : 0;
+    if (on) { const pose = CAP.pose || (CAP.dead ? 'down' : CAP.act ? 'swing' : (CAP.flash || 0) > .45 ? 'hit' : 'walk'), tt = G.t || 0, walk = pose === 'walk'; for (const k in cp.m) cp.m[k].visible = k === pose;
+      b.g.getWorldPosition(_paV); cp.g.position.copy(_paV); cp.g.position.y = (walk && !CAP.pose ? Math.abs(Math.sin(tt * 8)) * .2 : 0) + (CAP.rise || 0); /* (v202as24: CAP.pose / CAP.rise: his entrance) */ cp.g.rotation.z = walk ? Math.sin(tt * 8) * .06 : 0;
       const f = 1 + (CAP.flash || 0) * .8; for (const k in cp.m) cp.m[k].material.color.setScalar(f);
       if (CAP.dead > .9) { paShred(cp, 'down'); PA.cpShred = true; } } }
   paShredTick(dt);
@@ -6483,10 +6483,44 @@ function startCaptain() {
   CAP.b = buildCaptain(w); if (CAP.b) { const b = CAP.b; b.g.visible = true; b.g.rotation.set(0, 0, 0); b.g.position.set(0, 0, CAP.z); b.g.scale.setScalar(CAP_S); b.mixer.stopAllAction(); if (b.acts.walk) b.acts.walk.reset().setEffectiveWeight(1).play(); CAP.dead = 0; CAP.flash = 0; }
   addUnit(beetles, 0, CAP.z, CAP.max, 5.2, 1.3, 0, 1, F_CAP);
   for (const [ox, oz, big] of [[-1.7, 1.2, 1], [1.7, 1.2, 1], [-.8, 2.2, 0], [.8, 2.2, 0], [-2.6, .2, 0], [2.6, .2, 0]]) addUnit(beetles, ox, CAP.z + oz, big ? cfg.stagHp * 1.2 : cfg.beetleHp * 2, big ? 2.2 : 1, 1.25, 0, big);
-  G.shake = Math.max(G.shake, 1); buzz([80, 40, 120]); G.fortFlash = 1; const col = WARLORDS[w].col;
-  burst(0, 1.5, FORT_Z + .6, ['#e2d6c4', '#b9ad9c', '#cfc5b6'], 34, 8, { vy: 8, life: 1.3, g: 17, sz: 2.2, kind: PK.ROCK }); burst(0, 2, FORT_Z + .8, [col, '#ffffff'], 24, 7, { vy: 6, life: .9, g: 6, sz: 2, kind: PK.SPARK });
-  capPool.material.color.copy(C(col)); capPool.material.opacity = .6; capPool.visible = !G.sim;
+  const col = WARLORDS[w].col; capPool.material.color.copy(C(col)); capPool.material.opacity = .6; capPool.visible = !G.sim;
+  const boom = () => { G.shake = Math.max(G.shake, 1); buzz([80, 40, 120]); G.fortFlash = 1; burst(0, 1.5, FORT_Z + .6, ['#e2d6c4', '#b9ad9c', '#cfc5b6'], 34, 8, { vy: 8, life: 1.3, g: 17, sz: 2.2, kind: PK.ROCK }); burst(0, 2, FORT_Z + .8, [col, '#ffffff'], 24, 7, { vy: 6, life: .9, g: 6, sz: 2, kind: PK.SPARK }); };
+  if (capEntrance(boom)) return; boom(); capAnnounce();
+}
+function capAnnounce() { const w = CAP.w;
   if (!G.sim) { toastMsg(wlName(WARLORDS[w], 0) + "'S CAPTAIN", CAP.def.name, { live: true, name: true }); if (!save.wardTip) toastMsg((inHall() ? 'WALL' : 'CASTLE') + ' SHIELDED!', 'Beat ' + CAP.def.name + ' to break the shield', { ok: () => CAP.alive, on: () => { save.wardTip = 1; persist(); } }); holdHead(_kv); popText('CRUSH THEM!', _kv.x, _kv.y + 1.5, _kv.z + 1, wallSay().col); kingVoice('roar', .8); }
+}
+/* (v202as24) the captain's entrance: the battle holds still and the camera glides from the battle view down to the castle gate; he bursts
+   up from behind it, raises his cleaver and his name goes up; the camera glides back to exactly the battle view and the battle goes on.
+   Paper look only, the Carver (World 1) first; once a level per session, so a retry isn't held up */
+const CAP_INTRO = { 0: 1 }, CAP_SEEN = {};
+function capEntrance(boom) {
+  if (G.sim || !PA.on || PAPER !== 'a' || !PA.cp || !CAP.b || DIR.s || !CAP_INTRO[CAP.w] || CAP_SEEN[G.level] || G.mode !== 'play') return false;
+  CAP_SEEN[G.level] = 1;
+  const a = VIEW.w / VIEW.h, ofs = f => a < .5874 ? Math.atan(Math.tan(f * Math.PI / 360) * Math.pow(.5874 / a, .62)) * 360 / Math.PI : a > .72 ? f * .86 : f;
+  const P0 = [camera.position.x, camera.position.y, camera.position.z], A0 = [LOOK.x, LOOK.y, LOOK.z], F0 = camera.fov, Z = CAP.z;
+  const P1 = [2.3, 5.2, Z + 12.6], A1 = [0, 3.2, Z], M = [3.2, 13, Z + 24], AM = [0, 2, Z - 2], F1 = ofs(38), T = { in: 1.3, up: 1.05, roar: 1.65, out: 3.0, end: 4.35 };
+  const bz = (P, e) => P.length < 3 ? P[0].map((v, i) => v + (P[1][i] - v) * e) : P[0].map((v, i) => (1 - e) * (1 - e) * v + 2 * (1 - e) * e * P[1][i] + e * e * P[2][i]);
+  const ss = v => v * v * (3 - 2 * v), sm = v => v * v * v * (10 - 15 * v + 6 * v * v);
+  const cam = t => { let p, q, f;
+    if (t < T.in) { const e = ss(clamp(t / T.in, 0, 1)); p = bz([P0, M, P1], e); q = bz([A0, AM, A1], e); f = F0 + (F1 - F0) * e; }
+    else if (t < T.out) { const u = (t - T.in) / (T.out - T.in); p = [P1[0] - .5 * u, P1[1] + .15 * u, P1[2] - .4 * u]; q = A1; f = F1; } // a slow drift in while he roars
+    else { const e = sm(clamp((t - T.out) / (T.end - T.out), 0, 1)), P1b = [P1[0] - .5, P1[1] + .15, P1[2] - .4]; p = bz([P1b, M, P0], e); q = bz([A1, AM, A0], e); f = F1 + (F0 - F1) * e; }
+    camera.position.set(p[0], p[1], p[2]); camera.lookAt(_look.set(q[0], q[1], q[2])); if (Math.abs(camera.fov - f) > .001) { camera.fov = f; camera.updateProjectionMatrix(); } };
+  CAP.rise = -6; CAP.pose = 'walk'; ward.visible = false; // (his shield goes up as he roars)
+  let boomed = false; const back = () => { CAP.rise = 0; CAP.pose = null; dirTitle(); ward.visible = !!(WL.ward && CAP.alive); if (!boomed) { boomed = true; boom(); } }; // (a tap skips it: he is simply out)
+  const s = { len: T.end, freeze: true, keepStage: true, shots: [{ t: [0, T.end], pos: [P0, P0], at: [A0, A0], fov: [F0, F0] }], cam,
+    tick: (t, dt, once) => {
+      if (t > T.up) { const u = clamp((t - T.up) / .5, 0, 1), e = 1 + 2.4 * Math.pow(u - 1, 3) + 1.4 * Math.pow(u - 1, 2); CAP.rise = -6 * (1 - e); } // up from behind his gate, a little past, and settling
+      if (once('boom', T.up)) { boomed = true; boom(); psSnd('pop', .5); }
+      if (once('roar', T.roar)) { CAP.pose = 'swing'; hitBoom(.6); swell(.8, .06, 1800, 240); kingVoice('roar', .7); { const nm = wlName(WARLORDS[CAP.w], 0); dirTitle(CAP.def.name, nm.charAt(0) + nm.slice(1).toLowerCase() + '’s captain'); } }
+      if (once('ward', T.roar + .75)) { ward.visible = true; burst(0, 3, FORT_Z + 1.2, ['#d070ff', '#f3d0ff', '#ffffff'], 40, 6, { vy: 3, life: .8, g: 2, sz: 1.8, kind: PK.SPARK }); tone(520, .4, 'triangle', .05, .5); }
+      if (once('calm', T.out - .1)) { CAP.pose = 'walk'; dirTitle(); }
+      if (once('word', T.out + .4)) { holdHead(_kv); popText('CRUSH THEM!', _kv.x, _kv.y + 1.5, _kv.z + 1, wallSay().col); }
+    },
+    done: () => { back(); if (!save.wardTip) toastMsg((inHall() ? 'WALL' : 'CASTLE') + ' SHIELDED!', 'Beat ' + CAP.def.name + ' to break the shield', { ok: () => CAP.alive, on: () => { save.wardTip = 1; persist(); } }); },
+    abort: back };
+  dirStart(s); return true;
 }
 let CAP_HPK = 10, CAP_WARD = .45, CAP_TURN = 1.7;
 function captainDown(x, z, through) { // he falls, or breaks into your camp: either way his shield goes with him
