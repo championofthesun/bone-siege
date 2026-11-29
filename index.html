@@ -1263,8 +1263,18 @@ let BOMB_K = 1, ARCH_K = 1;       // how many bomb skeletons and bone archers ov
 let CHARGE_HITK = 1, CHARGE_HPK = 1.5, LATE_K = .065; // LATE_K: how fast the horde keeps growing past level 20 (levels out at 2.1×) // gatehouse damage and toughness of charging brutes overall
 const chargeHit = () => Math.round(CHARGE_HITK * (10 + eff(G.level))); // about a quarter of a typical gatehouse at that level: miss three and you're done
 // fails = attempts lost on this level since the last win; each one quietly softens it (castle up to 50% weaker, faster on bosses), so there are no walls
-const LV_ADJ = { 8: 1.1, 9: 1.15, 11: 1.32, 12: 1.42, 13: 1.32, 14: 1.21, 15: 1.18, 16: 1.4, 17: 1.4, 18: 1.42, 19: 1.6, 21: 1.21, 22: 1.4, 23: 1.33, 24: 1.49, 25: 1.34, 26: 1.3, 27: 1.35, 28: 1.4, 30: .7, 31: 1.05, 33: 1.16, 34: 1.18, 35: 1.05, 36: 1.05, 37: .93, 38: 1.3, 39: .85, 40: 1.22, 41: .79, 42: .85, 43: 1.12, 44: 1.12, 45: .65, 47: 1.12, 48: 1.1, 49: 1.04, 50: .7 }, BOON_GROW = .028; // (by campaigns; v202as21: worlds 2-3 given some bite, the late spikes eased; v202as23: worlds 2-3 up again after Sterling lost once in 19 levels)
-function levelCfg(n, fails = 0) {
+const LV_ADJ = { 8: 1.1, 9: 1.15, 11: 1.32, 12: 1.42, 13: 1.32, 14: 1.21, 15: 1.18, 16: 1.4, 17: 1.4, 18: 1.42, 19: 1.6, 21: 1.21, 22: 1.4, 23: 1.33, 24: 1.49, 25: 1.34, 26: 1.3, 27: 1.35, 28: 1.4, 30: .7, 31: 1.13, 32: 1.08, 33: 1.25, 34: 1.27, 35: 1.05, 36: 1.05, 37: 1.0, 38: 1.4, 39: .92, 40: 1.22, 41: .79, 42: .85, 43: 1.12, 44: 1.12, 45: .65, 47: 1.0, 48: .98, 49: .9, 50: .7 }, BOON_GROW = .028; // (by campaigns; v202as21: worlds 2-3 given some bite, the late spikes eased; v202as23: worlds 2-3 up again after Sterling lost once in 19 levels)
+function levelCfg(n, fails = 0) { const c = levelCfgRaw(n, fails); if (n <= LAP_LEN && !isBoss(n) && !isGold(n)) c.fortHp = Math.round(c.fortHp * fortSmooth(n)); return c; }
+/* (v202as23) the castle number climbs through each world: a level whose castle came out weaker than the one before (its gate layout sizes it)
+   is averaged with its neighbours (a monotone fit), so the world as a whole is just as hard. Gold Rush and the boss keep their planned dips */
+const FORT_FIT = {};
+function fortSmooth(n) {
+  const w = Math.floor((n - 1) / WORLD_LEN); if (!FORT_FIT[w]) { const lv = [], v = []; for (let k = 1; k < WORLD_LEN; k++) { const m = w * WORLD_LEN + k; if (isGold(m)) continue; lv.push(m); v.push(levelCfgRaw(m, 0).fortHp); }
+    const B = []; for (let i = 0; i < v.length; i++) { B.push({ s: v[i], n: 1 }); while (B.length > 1 && B[B.length - 2].s / B[B.length - 2].n > B[B.length - 1].s / B[B.length - 1].n) { const b = B.pop(); B[B.length - 1].s += b.s; B[B.length - 1].n += b.n; } } // pool adjacent violators
+    const f = {}; let i = 0; for (const b of B) for (let j = 0; j < b.n; j++, i++) f[lv[i]] = b.s / b.n * (1 + .03 * (j - (b.n - 1) / 2)) / v[i]; FORT_FIT[w] = f; } // (a pooled run still steps up 3% a level, the same in sum)
+  return FORT_FIT[w][n] || 1;
+}
+function levelCfgRaw(n, fails = 0) {
   const e = eff(n);
   const ease = Math.max(isBoss(n) || e > 20 ? .4 : .5, 1 - (isBoss(n) || e > 20 ? .16 : .12) * fails);
   // past world 4 your army is at full size and refills instantly, so the horde has to keep growing: tougher, bigger and faster waves
@@ -1272,7 +1282,7 @@ function levelCfg(n, fails = 0) {
   const r = mulberry(n * 9973 + 17), gates = fairGates(n, r), best = bestLine(gates), steer = bestSteer(gates);
   // how many slimes the best route through the gates can make decides how many you'll have, so the castle and the
   // enemy waves scale with it: a weak layout gets a weaker castle instead of becoming a wall
-  const par = n < 3 ? best : n < 5 ? 12 : 24, lay = clamp(steer / par, .7, isBoss(n) ? 1.2 : 1.8); // bosses get their bite from the world curve, not the layout
+  const par = n < 3 ? best : n < 5 ? 12 : 24, lay = clamp(steer / par, .85, isBoss(n) ? 1.2 : 1.3); // bosses get their bite from the world curve, not the layout
   const bg = n < 3 ? 1 : 1 + BOON_GROW * ((n - 1) % WORLD_LEN), adj = onRoadLv(n) ? 1 : LV_ADJ[n] || 1, d = WORLD_CURVE[(n - 1) % WORLD_LEN] * (n <= 3 ? .85 : n <= WORLD_LEN ? .95 : 1) * bg * adj; // world 1 is gentler while players learn
   return {
     fortHp: Math.round(FORT_K * (300 + 140 * (e - 1) + 3.8 * (e - 1) * (e - 1)) * lay * d * ease),
