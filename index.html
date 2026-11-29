@@ -736,10 +736,10 @@ svg.ico.sm{width:18px;height:18px}
 @keyframes pwDown{from{transform:translateX(-50%) rotateX(var(--a,-53deg))}to{transform:translateX(-50%) rotateX(0deg)}}
 #dk .dk-stage .psh{position:absolute;height:9%;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse at 50% 40%,rgba(40,20,5,.42),rgba(40,20,5,.18) 45%,transparent 72%);opacity:0;pointer-events:none}#dk .dk-stage.pop .psh{animation:pshIn .7s ease-out var(--d) both}#dk .dk-stage.fold .psh{animation:pshOut .4s ease-in both}@keyframes pshIn{from{opacity:0;transform:translateX(-50%) scale(.4,.2)}to{opacity:1;transform:translateX(-50%) scale(1)}}@keyframes pshOut{from{opacity:1}to{opacity:0}} /* v202z: the soft shadow each standing piece casts on the page */
 /* v202y: the open book is a two-page spread with the spine at the centre */ /* (same shape as the screen, so the dive still lands exactly) */
-#dk .dk-book{left:50%;top:29%;height:28%;width:auto;aspect-ratio:3/4}
-#loading,#dk{container-type:size}#dk .dk-world{transform-origin:50% 43%;transform:translateX(-10.5cqh) rotateX(26deg)} /* (the closed book rests centred before it opens, matching the loading screen) */#loading .dk-book{left:calc(50% - 10.5cqh);top:29%;height:28%;width:auto;aspect-ratio:3/4}
+#dk .dk-book{left:50%;top:25%;height:36%;width:auto;aspect-ratio:3/4}
+#loading,#dk{container-type:size}#dk .dk-world{transform-origin:50% 43%;transform:translateX(-13.5cqh) rotateX(26deg)} /* (the closed book rests centred before it opens, matching the loading screen) */#loading .dk-book{left:calc(50% - 13.5cqh);top:25%;height:36%;width:auto;aspect-ratio:3/4}
 #loading .dk-world{transform-origin:50% 43%;transform:rotateX(26deg)}
-#dk .dk-sub,#loading .dk-sub{font-size:clamp(9px,1.7cqh,22px);white-space:nowrap;letter-spacing:1px} /* (v202as33: sized with the book, which is sized by the screen height; by width it wrapped onto the wax seal) */
+#dk .dk-sub,#loading .dk-sub{font-size:clamp(9px,2.15cqh,24px);white-space:nowrap;letter-spacing:1px} /* (v202as33: sized with the book, which is sized by the screen height; by width it wrapped onto the wax seal) */
 #dk .dk-tale.dk-r{background-size:200% 100%;background-position:right center;box-shadow:inset 18px 0 22px -12px rgba(60,30,10,.5)}
 #dk .dk-l{background-size:200% 100%;background-position:left center;box-shadow:inset -18px 0 22px -12px rgba(60,30,10,.5)}
 #dk .dk-book>.dk-stage{inset:0 0 0 -100%}
@@ -771,7 +771,14 @@ svg.ico.sm{width:18px;height:18px}
 #game.papermenu .pill-btn:active,#game.papermenu .uptoggle:active{transform:translateY(3px);box-shadow:inset 0 2px 0 rgba(255,255,255,.9),0 1px 0 #8a5a2a!important}
 #game.papermenu .uptoggle svg{fill:#f2b632!important;stroke:#6b4426;stroke-width:1.8px;paint-order:stroke;filter:none!important}
 #game.papermenu .menu-pills{gap:8px}
-#game.ot #toast{visibility:visible!important} /* (v202o: the chapter and Grimbald's name come during the one-take) */
+#game.ot #toast{visibility:visible!important;top:calc(env(safe-area-inset-top) + 9%)} /* (v202as34: Grimbald's name in the sky over his castle, not across his horns) */
+#game.ot #endCap{left:5%;right:5%;bottom:calc(env(safe-area-inset-bottom) + 4%);padding:13px 18px 15px;border-radius:16px;background:#faf3e3;box-shadow:0 0 0 2px #c99232,0 0 0 5px #faf3e3,0 0 0 6px #8a5a2a,0 8px 18px rgba(0,0,0,.45);font-family:var(--pk-fell);font-weight:400;font-size:clamp(16px,5vw,21px);line-height:1.35;color:#3a2410;-webkit-text-stroke:0;text-shadow:none;text-align:left;text-wrap:pretty;transform:translateY(8px);transition:opacity .35s,transform .35s} /* (v202as34) the tale's lines on the same parchment as the book's first page, below the picture, not white text over it */
+#game.ot #endCap.on{transform:none}
+.paper #cine .cine-skip{top:calc(env(safe-area-inset-top) + 12px);bottom:auto;right:12px;padding:6px 14px;border-radius:999px;border:2px solid #8a5a2a;background:linear-gradient(170deg,#fffaea,#f1e0b8);box-shadow:0 3px 0 #8a5a2a;font-family:var(--disp);font-size:15px;letter-spacing:0;color:#4a2c14} /* (v202as34: the same Skip as the book's) */
+#dk .dk-desk::after,#loading .dk-desk::after{content:'';position:absolute;left:50%;top:47%;width:62%;height:44%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(ellipse at 50% 50%,rgba(255,206,130,.32),rgba(255,180,90,.1) 45%,rgba(255,170,80,0) 70%);animation:dkCandle 3.2s ease-in-out infinite alternate;pointer-events:none} /* (v202as34) a warm pool of light where the book lies */
+@keyframes dkCandle{0%{opacity:.75}35%{opacity:1}60%{opacity:.85}100%{opacity:.95}}
+#dk .dk-desk::before,#loading .dk-desk::before{animation:dkDust 26s linear infinite}@keyframes dkDust{from{transform:translateY(0)}to{transform:translateY(-6%)}} /* (the motes drift up through the light) */
+#dk .dk-front::after,#loading .dk-front::after{animation:dkSeal 2.4s ease-in-out infinite alternate}@keyframes dkSeal{from{filter:drop-shadow(0 0 0 rgba(255,210,120,0))}to{filter:drop-shadow(0 0 7px rgba(255,214,130,.9))}} /* (the wax seal glows: tap me) */ /* (v202o: the chapter and Grimbald's name come during the one-take) */
 /* v202ac: the boon choices are round cut-outs like the star seals (a cream paper rim and a soft shadow), with their name and line printed on the scroll below. No card, no tape */
 .rb{position:relative;font-family:Fredoka,system-ui,sans-serif;background:none!important;border-radius:0!important;box-shadow:none!important;padding:2px 2px 4px!important;transition:transform .25s cubic-bezier(.3,1.5,.5,1),opacity .25s} /* (a button does not inherit the page font: the lines had fallen back to Arial) */
 .rb em{width:86%;margin:0 auto 3px;border-radius:50%;overflow:hidden;background:#fffaf0;box-shadow:0 0 0 3.5px #fffaf0,0 0 0 4.5px rgba(150,108,60,.4),0 4px 7px rgba(60,30,8,.3);transition:box-shadow .25s}
@@ -1010,7 +1017,7 @@ svg.ico.sm{width:18px;height:18px}
 
   <div id="shk"><svg viewBox="0 0 64 26"><path d="M22 3 4 13l18 10zM42 3l18 10-18 10z" fill="#fff"/></svg>SHAKE IT LOOSE<span><b></b></span></div>
   <button id="psSkip" class="dk-skip" type="button">Skip ›</button>
-  <div id="cine"><div id="endFade"></div><b id="endCap"></b><div id="dirT"><i></i><b></b></div><div class="cine-flash"></div><span class="cine-skip">Tap to skip</span></div>
+  <div id="cine"><div id="endFade"></div><b id="endCap"></b><div id="dirT"><i></i><b></b></div><div class="cine-flash"></div><span class="cine-skip">Skip ›</span></div>
   <div id="hud">
     <div id="topbar">
       <span class="pill" id="lvlPill">Level 1</span>
@@ -8622,13 +8629,13 @@ function oneTake() {
   const GB = [0, 7.1, -43.6], C = [CAM.x, CAM.y, CAM.z], L = [LOOK.x, LOOK.y, LOOK.z], F = camera.fov;
   /* v202as22: the tale goes on inside the book. Over the far page the realm's fallen heroes pop up one by one on their castles (Sek-Ra, Hrimgar,
      Magmaw), the camera pulls back over the land to your little camp, climbs the road to Grimbald on his gate, and settles on your cannon */
-  const T = { hold: 1.2, v1: 4.4, v3: 9.2, camp: 12.8, drift: 16.0, gb: 18.4, near: 20.4, back: 23.8 }, VO = [.7, 10.2, 19.6];
+  const T0 = 1.0, T = { hold: 1.2 + T0, v1: 4.4 + T0, v3: 9.2 + T0, camp: 12.8 + T0, drift: 16.0 + T0, gb: 18.4 + T0, near: 20.4 + T0, back: 23.8 + T0 }, VO = [.7 + T0, 10.2 + T0, 19.6 + T0]; /* (v202as34: T0 holds the first picture until the book has faded: the camera used to start moving under the fading page, two pictures at once) */
   const shots = [{ t: [0, T.back], pos: [[0, Hc, PZ + .05], C], at: [[0, 0, PZ], L], fov: [50, F] }]; // (the flight itself is cam() below)
   /* v202p: flown as moves of ONE take. Each move eases in and out of rest along its own curve, timed by distance travelled, so the speed only
      ever rises and falls once a move and nothing jolts where two meet; the last settles on your cannon at exactly the lens play uses */
   const ofs = f => a < .5874 ? Math.atan(Math.tan(f * Math.PI / 360) * Math.pow(.5874 / a, .62)) * 360 / Math.PI : a > .72 ? f * .86 : f;
   const P0 = [0, Hc, PZ + .05], A0 = [0, 0, PZ], P3 = [.9, 6.3, -24.5], A3 = [0, GB[1] - .3, GB[2]], P4 = [.4, 6.8, -27.6], A4 = [0, GB[1] + .1, GB[2]];
-  const HZ = -60, V1 = [-8.5, 6.4, -44.5], V3 = [8.5, 6.4, -44.5], W1 = [-8.5, 4.2, HZ], W3 = [8.5, 4.2, HZ], PC = [2.6, 5.2, 5.8], AC = [0, 1.4, -5], PD = [-2.2, 5.8, 5.0], AD = [0, 1.8, -7];
+  const HZ = -60, V1 = [-8.5, 6.4, -44.5], V3 = [8.5, 6.4, -44.5], W1 = [-8.5, 4.2, HZ], W3 = [8.5, 4.2, HZ], PC = [2.2, 6.8, 6.6], AC = [0, .8, -5], PD = [-1.8, 7.2, 6.0], AD = [0, 1.1, -7]; /* (v202as34: a step back and a look down, so the whole camp is in the picture above its caption) */
   const bz = (P, e) => P.length < 3 ? P[0].map((v, i) => v + (P[1][i] - v) * e) : P[0].map((v, i) => (1 - e) * (1 - e) * v + 2 * (1 - e) * e * P[1][i] + e * e * P[2][i]);
   const mv = (t0, t1, p, at, f, e) => { const L = [0]; let q = p[0]; for (let i = 1; i <= 64; i++) { const r = bz(p, i / 64); L.push(L[i - 1] + Math.hypot(r[0] - q[0], r[1] - q[1], r[2] - q[2])); q = r; } return { t0, t1, p, at, f, e, L }; };
   const MV = [mv(T.hold, T.v1, [P0, [-6, 14, -50], V1], [A0, [-4, 1, -50], W1], [50, ofs(44)], 3), // down behind the castle to the far page
@@ -8639,21 +8646,26 @@ function oneTake() {
     mv(T.gb, T.near, [P3, P4], [A3, A4], [ofs(40), ofs(37)], 3), // in on him as he roars
     mv(T.near, T.back, [P4, [1.3, 8.8, -15], C], [A4, [0, 3.2, -30], L], [ofs(37), F], 5)]; // back over the road to your cannon, coming to rest on it (no jolt as play begins)
   const cam = t => { let o = [...P0, ...A0, 50]; for (const m of MV) if (t >= m.t0) { const v = clamp((t - m.t0) / (m.t1 - m.t0), 0, 1), w = m.e === 5 ? v * v * v * (10 - 15 * v + 6 * v * v) : v * v * (3 - 2 * v), d = w * m.L[64]; let i = 0; while (i < 63 && m.L[i + 1] < d) i++; const u = (i + clamp((d - m.L[i]) / (m.L[i + 1] - m.L[i] || 1), 0, 1)) / 64; o = [...bz(m.p, u), ...bz(m.at, u), m.f[0] + (m.f[1] - m.f[0]) * w]; }
-    camera.position.set(o[0], o[1], o[2]); camera.lookAt(_look.set(o[3], o[4], o[5])); if (Math.abs(camera.fov - o[6]) > .001) { camera.fov = o[6]; camera.updateProjectionMatrix(); } };
+    camera.position.set(o[0], o[1], o[2]); { const pit = Math.atan2(o[1] - o[4], Math.hypot(o[3] - o[0], o[5] - o[2])), sU = clamp((1.45 - pit) / .7, 0, 1); camera.up.set(0, sU, -(1 - sU)).normalize(); } camera.lookAt(_look.set(o[3], o[4], o[5])); camera.up.set(0, 1, 0); if (Math.abs(camera.fov - o[6]) > .001) { camera.fov = o[6]; camera.updateProjectionMatrix(); } }; /* (v202as34: looking down on the page, its far edge stays at the top of the screen: with the world's up the picture spun as the camera tipped forward) */
   // the cut-outs only the opening uses: a card that lies printed flat on the page until it folds up, or a figure that rises from behind its castle
   const cards = [], card = (n, h, x, z, lean, o = {}) => { const tex = paTex(n), m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).translate(0, .5, 0), new THREE.MeshBasicMaterial({ map: tex, alphaTest: .5, alphaToCoverage: true, side: THREE.DoubleSide, toneMapped: false, fog: false }));
     m.position.set(x, o.rise ? -h : .02, z); m.rotation.x = o.rise ? -lean : -Math.PI / 2; m.scale.set(h, h, 1); PA.g.add(m); const c = { m, h, lean, tex, ok: false, ...o }; cards.push(c); return c; };
   const fit = c => { const im = c.tex.image; if (!c.ok && im && im.width) { c.ok = true; c.m.scale.x = c.h * im.width / im.height; } };
   const pop = (c, t, t0) => { const u = clamp((t - t0) / .6, 0, 1), e = u <= 0 ? 0 : 1 + 2.2 * Math.pow(u - 1, 3) + 1.2 * Math.pow(u - 1, 2); c.m.rotation.x = -Math.PI / 2 + (Math.PI / 2 - c.lean) * e; };
   const rise = (c, t, t0, y1) => { const u = clamp((t - t0) / .55, 0, 1), e = 1 - Math.pow(1 - u, 3); c.m.position.y = -c.h + (y1 + c.h) * e; };
-  const HER = [['w2', -8.5, 5.9, ['#e8c784', '#f3dca8', '#d9b06a']], ['w3', 0, 5.6, ['#ffffff', '#dff1ff', '#bfe4ff']], ['w4', 8.5, 5.6, ['#ff7a1a', '#ffcf4a', '#ff3a1a']]], POPS = [3.0, 5.9, 8.0];
+  const HER = [['w2', -8.5, 5.9, ['#e8c784', '#f3dca8', '#d9b06a']], ['w3', 0, 5.6, ['#ffffff', '#dff1ff', '#bfe4ff']], ['w4', 8.5, 5.6, ['#ff7a1a', '#ffcf4a', '#ff3a1a']]], POPS = [3.0 + T0, 5.9 + T0, 8.0 + T0];
+  /* (v202as34) each fallen hero stands in his own land: a patch of his world's ground under his castle and his world's mountains behind it, in place of the Meadow's */
+  const LAND = [[22, 10.9, -18, -77], [22, 11.6, 0, -78], [22, 10.0, 18, -77]]; let land = [], meadowBack = null, meadowBits = [];
   let her = [], camp = [];
   const say = i => { endCap(OT_LINES[i]); const v = PSND.vo, Lv = DK_VO[i + 1]; if (!v || !v.buf || !Lv || !actx || actx.state !== 'running' || muted) return; const src = actx.createBufferSource(), g = actx.createGain(); src.buffer = v.buf; src.playbackRate.value = VO_RATE; g.gain.value = 1.15; src.connect(g); g.connect(actx.destination); src.start(0, Lv[0], Lv[1]); OPEN.vo.push(src); };
   const clear = () => { for (const c of cards) { PA.g && PA.g.remove(c.m); c.m.geometry.dispose(); c.m.material.dispose(); } cards.length = 0; her = []; camp = []; };
-  const fin = () => { clear(); endCap(''); OPEN.mus = false; puReset(); G.foeRise = undefined; PA.poseHold = null; G.oneTake = false; gameEl.classList.remove('ot'); stageClear(false); }; // (v202r: the whole stage comes back, the aim line too: it had been left hidden)
+  const fin = () => { if (meadowBack) meadowBack.visible = true; for (const o of meadowBits) o.visible = true; clear(); endCap('', 0, 1); OPEN.mus = false; puReset(); G.foeRise = undefined; PA.poseHold = null; G.oneTake = false; gameEl.classList.remove('ot'); stageClear(false); }; // (v202r: the whole stage comes back, the aim line too: it had been left hidden)
   const s = { len: T.back + .05, freeze: true, keepStage: true, cine: true, ot: true, noFilm: true, noFoes: true, fadeIn: false, shots, cam,
     start: () => { stageClear(true); puTick(0, 1.6);
       her = HER.map(([w, x, h]) => ({ c: card(w + '/castle', h, x, HZ, .12), p: card(w + '/gb_idle', h * .8, x, HZ - .7, .12, { rise: true }), roar: paTex(w + '/gb_roar') }));
+      land = HER.map(([w, x], i) => { const [gd, bh, bx, bz] = LAND[i], g = card('open/gr_' + w, gd, x, HZ + 6, 0), b = card('open/hb_' + w, bh, bx, bz, .1); g.m.position.y = .03 + i * .012; b.m.rotation.x = -.1; b.m.position.y = 0; return [g, b]; });
+      meadowBack = PA.g.children.find(o => o.isMesh && o.material && o.material.map === paTex('back')) || null; if (meadowBack) meadowBack.visible = false;
+      meadowBits = PA.g.children.filter(o => o.isMesh && o.visible && o.material && o.material.map && o.position.z < -46 && o.position.z > -76 && Math.abs(o.position.x) > 9.5 && !cards.some(c => c.m === o)); for (const o of meadowBits) o.visible = false; // (the Meadow's own trees beside the far page)
       camp = [[-3.2, -1.2, 2.1], [-1.8, -.4, 2.3], [1.8, -.4, 2.2], [3.2, -1.2, 2.1], [-4.4, -2.2, 2.0]].map(([x, z, h], j) => card('open/p3_c' + j, h, x, CANNON_Z + 2 + z, .3)); },
     tick: (t, dt, once) => {
       toastTick(dt); puTick(t, 1.6); if (s.noFoes && t > 1.9) { s.noFoes = false; G.foeRise = DIR.t; } if (G.foeRise !== undefined && DIR.t - G.foeRise > 2) G.foeRise = undefined;
@@ -8664,9 +8676,9 @@ function oneTake() {
         if (once('hr' + i, t0 + 1.05)) { if (q.roar.image && q.roar.image.width) { q.p.m.material.map = q.roar; q.p.tex = q.roar; q.p.ok = false; } burst(HER[i][1], q.c.h * .9, HZ + .4, HER[i][3], 26, 6, { sph: true, life: 1.1, g: 3, sz: 1.5, kind: PK.PAPER }); swell(.5, .04, 900, 220); } });
       camp.forEach((c, j) => { pop(c, t, T.v3 + 2.4 + j * .16); if (once('cp' + j, T.v3 + 2.4 + j * .16)) psSnd('pop', .25); });
       if (once('campGone', T.drift + .8)) for (const c of camp) c.m.visible = false; // (behind the camera by now)
-      if (once('herGone', T.camp)) for (const q of her) q.c.m.visible = q.p.m.visible = false; // (far behind the castle: the battle never sees them)
-      if (once('ch', T.drift + .5)) toastMsg('CHAPTER I', WORLDS[0].name, { name: true, fly: true });
+      if (once('herGone', T.camp)) { for (const q of her) q.c.m.visible = q.p.m.visible = false; for (const [g, b] of land) g.m.visible = b.m.visible = false; if (meadowBack) meadowBack.visible = true; for (const o of meadowBits) o.visible = true; } // (far behind the castle: the battle never sees them)
       if (once('roar', T.gb + .2)) { PA.poseHold = 'roar'; bossSay('roar', 0, .9); hitBoom(.7); buzz([20, 30, 60]); swell(.9, .08, 2400, 260); toastMsg(WARLORDS[0].title.toUpperCase(), 'GRIMBALD', { name: true }); }
+      if (once('gbT', T.near + .7) && G.toastT > .41) G.toastT = .41; // (v202as34: his name goes before the camera pulls back under it)
       if (once('calm', T.back - .9)) PA.poseHold = null; // (he lets the roar go once he is small in the distance: no pop)
       if (once('go', T.near + .4)) s.freeze = false; // the horde stirs as the camera pulls back
       if (once('board', T.back - 1.5)) { for (const g of G.gates) { g.mesh.visible = true; g.pulse = 1; } if (laneWalls) laneWalls.visible = true; sawGroup.visible = true; tone(660, .08, 'triangle', .04, 1); } // the gates set themselves out on the road
@@ -8675,7 +8687,7 @@ function oneTake() {
   dirStart(s);
 }
 function otWarm() { // (v202as22) the opening's own cut-outs, fetched while the book is read
-  if (PAPER !== 'a') return; for (const w of ['w2', 'w3', 'w4']) for (const n of ['castle', 'gb_idle', 'gb_roar']) paTex(w + '/' + n); for (let j = 0; j < 5; j++) paTex('open/p3_c' + j); psLoad('pop');
+  if (PAPER !== 'a') return; for (const w of ['w2', 'w3', 'w4']) for (const n of ['castle', 'gb_idle', 'gb_roar']) paTex(w + '/' + n); for (const w of ['w2', 'w3', 'w4']) { paTex('open/gr_' + w); paTex('open/hb_' + w); } for (let j = 0; j < 5; j++) paTex('open/p3_c' + j); psLoad('pop');
 }
 function startCine(full) {
   if (PAPER === "a" && G.fromDesk && (full || !save.openSeen) && save.level <= WORLD_LEN) return oneTake(); // v202o: the long opening from the desk is one unbroken shot
@@ -8750,6 +8762,7 @@ function dkBuild() {
   d.querySelector('.dk-snd').addEventListener('click', e => { e.stopPropagation(); audio(); if (actx && actx.resume) actx.resume(); e.currentTarget.classList.remove('on'); }); // (v202u: sound for the storyteller, without turning a page)
   gameEl.appendChild(d); DK.el = d; return d;
 }
+const DK_BK = 28 / 36; // (v202as34) the closed book is drawn 36% of the screen's height (was 28%); open, it comes back to the size it had
 const dkE = (u, k = 3) => u <= 0 ? 0 : u >= 1 ? 1 : u < .5 ? Math.pow(2 * u, k) / 2 : 1 - Math.pow(-2 * u + 2, k) / 2; // ease in and out
 function dkOpen(long) {
   const d = DK.el || dkBuild(); DK.on = true; DK.long = long; DK.cine = false; d.classList.add('go'); if (long) d.classList.add('tale');
@@ -8776,12 +8789,12 @@ function dkOpen(long) {
     if (cu > 0 && !sndC) { sndC = true; psSnd('turn', .45); }
     cover.style.transform = `rotateY(${(-178 * cu).toFixed(2)}deg)`; // (each page turned later lies a hair higher on the left: it is seen on top)
     leaves.forEach((l, i) => { const u = S.turns[i] === undefined ? 0 : dkE((t - S.turns[i]) / TURN); l.style.transform = `rotateY(${(-(177 - i) * u).toFixed(2)}deg)`; });
-    caps.forEach((c, j) => c.classList.toggle('on', !!N && j === S.i && (S.ph === 'type' || S.ph === 'hold'))); d.classList.toggle('open', cu > .3); const tilt = (26 + 32 * cu) * (1 - du), /* (v202v: the open book lies back, so the pop-ups stand up off it) */ zu = N ? dkE((t - COV[1] - .1) / 1.4) : 0, zm = 1 + .32 * zu, sc = zm + (k - zm) * du + .035 * w; /* (v202z: once the cover is open the camera leans in on the spread) */
-    world.style.transform = `translateX(${(-dx * (1 - cu) - dx * sc * du).toFixed(1)}px) translateY(${(-1.5 * w + 11 * zu * (1 - du)).toFixed(2)}%) rotateX(${tilt.toFixed(2)}deg) scale(${sc.toFixed(4)})`; // (the closed book sits centred, slides so the open spread is centred, and in the dive the right page comes to fill the screen)
+    caps.forEach((c, j) => c.classList.toggle('on', !!N && j === S.i && (S.ph === 'type' || S.ph === 'hold'))); d.classList.toggle('open', cu > .3); const tilt = (26 + 32 * cu) * (1 - du), /* (v202v: the open book lies back, so the pop-ups stand up off it) */ zu = N ? dkE((t - COV[1] - .1) / 1.4) : 0, zm = 1 + (1.32 * DK_BK - 1) * zu, sc = zm + (k - zm) * du + .035 * w; /* (v202z: once the cover is open the camera leans in on the spread) */
+    world.style.transform = `translateX(${(-dx * (1 - cu) - dx * sc * du).toFixed(1)}px) translateY(${(-1.5 * w + 3 * zu * (1 - du)).toFixed(2)}%) rotateX(${tilt.toFixed(2)}deg) scale(${sc.toFixed(4)})`; // (the closed book sits centred, slides so the open spread is centred, and in the dive the right page comes to fill the screen)
     glow.style.opacity = (Math.sin(clamp((t - COV[0]) / (COV[1] - COV[0] + .5), 0, 1) * Math.PI) * .8).toFixed(3); gilt.style.opacity = (1 - du).toFixed(3);
     if (!DK.cine && S.ph === 'dive' && t > S.dive - .1) { DK.cine = true; d.classList.remove('tale'); G.fromDesk = true; try { startCine(long); } catch (e) { console.error(e); } }
-    const fade = S.ph === 'dive' ? S.dive + DIVE : 1e9; d.style.opacity = t < fade ? 1 : Math.max(0, 1 - (t - fade) / .4).toFixed(3);
-    if (t >= fade + .4) { dkClose(); return; } DK.raf = requestAnimationFrame(step);
+    const fade = S.ph === 'dive' ? S.dive + DIVE : 1e9; d.style.opacity = t < fade ? 1 : Math.max(0, 1 - (t - fade) / .3).toFixed(3);
+    if (t >= fade + .3) { dkClose(); return; } DK.raf = requestAnimationFrame(step);
   };
   DK.raf = requestAnimationFrame(step);
 }
@@ -8910,7 +8923,7 @@ function startEnding() {
   { clearToasts(); $('giant').classList.remove('last'); for (const f of floats) f.t = Math.min(f.t, .01); G.mode = 'ending'; G.firing = false; G.kneel = false; G.toastT = 0; ants.n = beetles.n = P.n = 0; clearBones(); hideTelegraphs(); ward.visible = false; resetPaladin(); rageGlow.visible = false; if (WL.b) WL.b.g.visible = false; WL.on = false; WL.state = 'over';
     const g = new THREE.Group(); scene.add(g); G.end = { t: 0, ev: {}, g, gold: 0, paper: true }; gameEl.classList.add('cine'); psStart('e1'); } // (v202as) the ending: three pages of the book, then the results
 }
-function endCap(t, big) { const c = $('endCap'); c.textContent = t; c.classList.toggle('big', !!big); c.classList.toggle('on', !!t); }
+function endCap(t, big, now) { const c = $('endCap'); clearTimeout(c._t); if (now) { c.classList.remove('on'); c.textContent = t || ''; return; } if (t) { c.textContent = t; c.classList.toggle('big', !!big); c.classList.add('on'); } else { c.classList.remove('on'); c._t = setTimeout(() => { if (!c.classList.contains('on')) c.textContent = ''; }, 450); } } // (v202as34: the words fade out with their parchment, not before it)
 function clearEnding() { // everything the ending put on stage or put away
   const E = G.end; if (!E) return; G.end = null;
   scene.remove(E.g);
@@ -8967,7 +8980,7 @@ function boot() {
     const book = true; { paPre(); if (!PA.g) { paSetWorld(paWOf(save.level)); paBuild(); paExtras(); } }
     const w1 = book && save.level <= WORLD_LEN; // (v201) World 1: the desk and the book
     Promise.all([w1 ? paWait() : null, book ? imgWait((w1 ? ['models/paper/a/ui/seal.webp'] : ['models/paper/a/cover_frame.webp', 'models/paper/a/cover_emblem.webp']).concat(['models/paper/a/title_frame.webp', 'models/paper/a/title_vignette.webp']).concat(w1 ? ['models/paper/a/ui/logo.webp', 'models/paper/a/open/p1_back.webp', 'models/paper/a/open/p1_c0.webp'] : [])) : null]).then(() => { // (the paper pieces and the cover are in hand before the tap)
-      if (w1) { ptSizes(); const d = dkBuild(); d.classList.add('in'); { const pg = puSnapshot(); if (pg) { const e = d.querySelector('.dk-p2'); e.style.backgroundImage = `url(${pg})`; e.style.backgroundSize = '100% 100%'; } } setTimeout(() => l.remove(), 600); d.addEventListener('click', () => { audio(); if (!DK.on) { d.classList.remove('in'); dkOpen(!save.openSeen); } else if (DK.s && (DK.s.ph === 'type' || DK.s.ph === 'hold')) DK.next(); else if (DK.s && DK.s.ph === 'dive') dkSkip(); }); setTimeout(() => { if (DK.el === d && !DK.on) { d.classList.remove('in'); dkOpen(!save.openSeen); } }, 1300); /* v202h: the book opens by itself (a tap still turns the pages) */ return; }
+      if (w1) { ptSizes(); const d = dkBuild(); d.classList.add('in'); { const pg = puSnapshot(); if (pg) { const e = d.querySelector('.dk-p2'); e.style.backgroundImage = `url(${pg})`; e.style.backgroundSize = '100% 100%'; } } d.addEventListener('animationend', e => { if (e.target === d) l.remove(); }); setTimeout(() => l.remove(), 1600); /* (v202as34: once the book has faded in, never before: the level showed through) */ d.addEventListener('click', () => { audio(); if (!DK.on) { d.classList.remove('in'); dkOpen(!save.openSeen); } else if (DK.s && (DK.s.ph === 'type' || DK.s.ph === 'hold')) DK.next(); else if (DK.s && DK.s.ph === 'dive') dkSkip(); }); setTimeout(() => { if (DK.el === d && !DK.on) { d.classList.remove('in'); dkOpen(!save.openSeen); } }, 1300); /* v202h: the book opens by itself (a tap still turns the pages) */ return; }
       ptSizes(); l.classList.add('tapgo'); if (book) { l.classList.add('book'); l.innerHTML = '<div class="bk-emb"></div><b>SKULL<i>STORM</i></b><span>Tap to open</span>'; }
       l.addEventListener('click', () => { audio(); pageTurn(() => { l.remove(); startCine(); }); }, { once: true }); /* the cover turns onto the opening */ // (click, not pointerdown: an iPhone only lets sound start on the finger's way up)
     }); return;
