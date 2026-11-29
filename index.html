@@ -3575,10 +3575,11 @@ const allySprites = spriteCrowd(ACAP, spriteMat), foeSprites = spriteCrowd(BCAP,
    his own strip at twice the detail (un/champion_hd.webp, 10 frames of 306x408), baked to the sheet's colour form and drawn by this mesh */
 const giantMat = spriteMat.clone(); giantMat.uniforms.uCell.value = new THREE.Vector2(.1, 1); giantMat.uniforms.uCols.value = 10; giantMat.uniforms.uTexel.value = new THREE.Vector2(1 / 3060, 1 / 408); giantMat.uniforms.uMap.value = null;
 const giantSprites = spriteCrowd(8, giantMat);
+const wfMat = foeSpriteMat.clone(), WF_CAP = 48, wfSprites = spriteCrowd(WF_CAP, wfMat); // (v202as29) the four world skeletons' own cut-outs: Burrower, Frost-binder, Firebrand, Shield-knight (their own small sheet; the horde's is full)
 /* (v202ao) on paper both armies draw from sheets of their own at twice the detail (each strip cut from the source art at 306 x 408 a frame,
    as the Champion's is): on the shared crowd sheet a frame is 153 x 204, and near the camera its edges showed the pixels. v202ap: your army too */
 const CROWD_U = spriteMat.uniforms.uMap; // the shared crowd sheet's uniform (both materials point back at it when the book closes)
-const HDS = { foe: { ids: ['minion', 'srogue', 'warrior', 'smage', 'sbomb', 'sarcher', 'sshield', 'snecro'], mat: foeSpriteMat }, ally: { ids: ['recruit', 'knight', 'archer', 'mage', 'champion', 'bomber', 'cannon'], mat: spriteMat } };
+const HDS = { foe: { ids: ['minion', 'srogue', 'warrior', 'smage', 'sbomb', 'sarcher', 'sshield', 'snecro'], mat: foeSpriteMat }, ally: { ids: ['recruit', 'knight', 'archer', 'mage', 'champion', 'bomber', 'cannon'], mat: spriteMat }, wf: { ids: ['sburrow', 'sfrost', 'sfire', 'sknight'], mat: wfMat } };
 for (const k in HDS) Object.assign(HDS[k], { row: {}, rt: null, u: null, on: false, busy: null }); const HD_CW = 306, HD_CH = 408;
 function paHDSheet(S) {
   if (S.rt) return Promise.resolve(S.rt); if (S.busy) return S.busy; if (renderer.capabilities.maxTextureSize < 4096 || !SPR.m) return Promise.resolve(null);
@@ -5084,7 +5085,7 @@ async function paUnits(on) { // the army's strips on the sprite sheet: paper dol
   const cc = renderer.getClearColor(new THREE.Color()), ca = renderer.getClearAlpha(); UNIT_TYPES.forEach((u, k) => { if (ts[k]) sprBake(u, ts[k]); }); renderer.setRenderTarget(null); renderer.setClearColor(cc, ca);
   if (on && PAPER === 'a' && !giantMat.uniforms.uMap.value) { const t = await new THREE.TextureLoader().loadAsync('models/paper/a/un/champion_hd.webp').then(t => { t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.LinearFilter; return t; }, () => null);
     if (t && tok === PA.uTok && SPR.m) giantMat.uniforms.uMap.value = hdBake(t).texture; } // (v202aj) the Champion's own sharper strip
-  if (on && PAPER === 'a') { paHDSheet(HDS.ally); paHDSheet(HDS.foe); } // (v202ao/ap) and both armies'
+  if (on && PAPER === 'a') { paHDSheet(HDS.ally); paHDSheet(HDS.foe); paHDSheet(HDS.wf); } // (v202ao/ap) and both armies'
 }
 function paLabel(x, g, bx, by, bw, bh, st) { // the gate's number or weapon, lettered on the painted board
   const fam = 'Fraunces, Georgia, serif', arm = g.arm != null, red = g.k < 1 && !g.add && !arm, crew = arm && TIERS[g.arm].merge;
@@ -5315,7 +5316,7 @@ function paperScene(on) { // the storybook level in place of the 3D land, castle
   if (on && !PA.g) { paSetWorld(paW()); paBuild(); paExtras(); } if (!PA.g || on === PA.on) return; PA.on = on; PA.g.visible = on; PA.can.visible = on;
   POST.mat.uniforms.uPaper.value = on && PAPER === 'a' ? 1 : 0; paUnits(on);
   { const cm = partMeshes[PK.COIN], u = cm.userData; if (!u.g0) { u.g0 = cm.geometry; u.m0 = cm.material; } if (on && PAPER === 'a' && !u.pg) { u.pg = new THREE.PlaneGeometry(.24, .24); u.pm = new THREE.MeshBasicMaterial({ map: paTex('ui/coin'), alphaTest: .4, side: THREE.DoubleSide, toneMapped: false }); } cm.geometry = on && u.pg ? u.pg : u.g0; cm.material = on && u.pm ? u.pm : u.m0; } // v202k: in the storybook the coins are the painted coin, cut out of paper
-  for (const [m, e] of [[spriteMat, '#0c1a3e'], [foeSpriteMat, '#2a0a30'], [giantMat, '#0c1a3e']]) { m.uniforms.uEdge.value.set(on ? '#3a2010' : e); m.uniforms.uOut.value = on ? 1.2 : 1.3; m.uniforms.uDoll.value = on ? 1 : 0; m.uniforms.uFoot.value = on && PAPER === 'a' ? .16 : SPRITE_FOOT; /* (v202ai: a paper strip's feet sit 31 of 204 px up its cell, not where the 3D bake put them (.256), so the dolls were sunk ~21 px into the page and lost their legs) */ m.uniforms.uQuad.value.set(BAKE_W * UNIT_K, BAKE_H * UNIT_K).multiplyScalar(on ? 1.95 : 1); } /* (v201: dolls 1.35x bigger, so the army reads as an army) */ // a thin brown cut line round each doll's paper edge; the dolls drawn bigger (looks only)
+  for (const [m, e] of [[spriteMat, '#0c1a3e'], [foeSpriteMat, '#2a0a30'], [wfMat, '#2a0a30'], [giantMat, '#0c1a3e']]) { m.uniforms.uEdge.value.set(on ? '#3a2010' : e); m.uniforms.uOut.value = on ? 1.2 : 1.3; m.uniforms.uDoll.value = on ? 1 : 0; m.uniforms.uFoot.value = on && PAPER === 'a' ? .16 : SPRITE_FOOT; /* (v202ai: a paper strip's feet sit 31 of 204 px up its cell, not where the 3D bake put them (.256), so the dolls were sunk ~21 px into the page and lost their legs) */ m.uniforms.uQuad.value.set(BAKE_W * UNIT_K, BAKE_H * UNIT_K).multiplyScalar(on ? 1.95 : 1); } /* (v201: dolls 1.35x bigger, so the army reads as an army) */ // a thin brown cut line round each doll's paper edge; the dolls drawn bigger (looks only)
   for (const p of puffs) { p.s.material.map = on ? paTex('puff') : smokeTex; p.s.material.needsUpdate = true; } // paper smoke
   Object.assign(muzzleFlash.material, on ? { map: paTex('star'), blending: THREE.NormalBlending } : { map: glowTex, blending: THREE.AdditiveBlending }); muzzleFlash.material.color.set(on ? '#ffffff' : '#ffc860'); muzzleFlash.material.needsUpdate = true;
   if (on) PA.ft = FOE_TINT.clone(); else if (PA.ft) FOE_TINT.copy(PA.ft); paFx(on && PAPER === 'a');
@@ -5831,7 +5832,7 @@ const arrowTrail = instanced((() => { const g = new THREE.BoxGeometry(.05, .05, 
 const ballGlow = instanced(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: glowTex, color: C('#ff9a3a'), transparent: true, opacity: .8, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }), 200); ballGlow.renderOrder = 3;
 /* (v202ar) the battle's effects as paper cut-outs (models/paper/a/fx/): each kind is one instanced card facing the camera, turned in
    the picture to follow its flight. The 3D shots, arrows and thrown things are hidden while the book is open */
-const PFX_DIM = { ball: 1.0309, arrow: 1.1223, fireball: 1.362, earrow: 1.0396, bomb: .8824, scarab: 1.2709, spear: .9809, lavark: 1.0924, skullorb: 1.0136, sawblade: 1.0299, icespikes: 1.1259, iceblock: 1.0056, geyser: .7905, tower: .6792, iceslab: 1.7636, rubble: 1.6085,
+const PFX_DIM = { ball: 1.0309, arrow: 1.1223, fireball: 1.362, earrow: 1.0396, bomb: .8824, scarab: 1.2709, spear: .9809, lavark: 1.0924, skullorb: 1.0136, sawblade: 1.0299, icespikes: 1.1259, iceblock: 1.0056, geyser: .7905, tower: .6792, iceslab: 1.7636, rubble: 1.6085, wfflame: 1.2266,
   pal_gallop: 1.0217, pal_charge: 1.2596, pal_rear: .6809, pal_stand: .7385, sq_gallop: 1.0083, sq_charge: 1.4735, sq_rear: .6697, sq_stand: .8356 }; // (v202as) sq_: Rowan's squire in his saddle, on the Endless Road
 const PFX = {}, _fq = new THREE.Quaternion(), _fz = new THREE.Vector3(0, 0, 1), _fa = new THREE.Vector3(), _fb = new THREE.Vector3();
 const paOn = () => PA.on && PAPER === 'a';
@@ -6667,22 +6668,41 @@ function geyserBlow(g) {
 const WF = { kind: '', t: 0, pend: [], patches: [], pool: { frost: [], fire: [] }, tex: {} };
 const WF_TIP = { burrow: ['BURROWERS!', 'They dig up behind your gates. Keep soldiers coming'], frost: ['FROST-BINDERS!', 'They ice the road: soldiers on it crawl'], fire: ['FIREBRANDS!', 'They leave the road burning. Steer around the flames'], knights: ['SHIELD-KNIGHTS!', 'A wall holds one side of the road. Switch lanes'] };
 function wfKind(n = G.level) { if (!n || isBoss(n)) return ''; if (n <= LAP_LEN && (n - 1) % WORLD_LEN < 1) return ''; return ['', 'burrow', 'frost', 'fire', 'knights'][worldOf(n)] || ''; }
-function wfReset() { WF.kind = wfKind(); WF.t = WF.kind === 'knights' ? 7 : WF.kind === 'burrow' ? 6 : 2; WF.pend.length = 0; for (const p of WF.patches) if (p.m) p.m.visible = false; WF.patches.length = 0; }
+const WFV = new THREE.Vector3(), WF_CUT = { frost: ['icespikes', 64, 1.15], fire: ['wfflame', 64, 1.55] };
+function wfCuts() { // (v202as29) the paper ice spikes round a frost patch and the flames in a fire patch: they stand up among the skeletons, so the patch reads over the crowd
+  if (G.sim || !paOn()) return; const N = { frost: 0, fire: 0 };
+  for (const p of WF.patches) { if (p.t <= 0) continue; const [nm, cap, h] = WF_CUT[p.kind], m = pfx(nm, cap, h), fire = p.kind === 'fire', form = clamp((p.life - p.t) / .45, 0, 1), k = (1 - Math.pow(1 - form, 3)) * clamp(p.t / .8, 0, 1); if (k < .02) continue;
+    const n = fire ? 2 : 4; for (let j = 0; j < n && N[p.kind] < cap; j++) { const a = p.seed + j * 6.2832 / n, rr = p.r * (fire ? (j ? .55 : .05) : .66);
+      const sc = k * (fire ? (j ? .8 : 1.1) * (.86 + .14 * Math.sin(G.t * 11 + j * 2.1 + p.x * 3)) : (j % 2 ? .78 : 1)); WFV.set(p.x + Math.cos(a) * rr, h / 2 * sc, p.z + Math.sin(a) * rr * .8); pfxSet(m, N[p.kind]++, WFV, fire ? .07 * Math.sin(G.t * 7 + j + p.z) : 0, sc); } }
+  for (const kd in WF_CUT) { const nm = WF_CUT[kd][0]; if (PFX[nm]) { PFX[nm].count = N[kd]; pfxEnd(PFX[nm]); } }
+}
+function wfReset() { WF.kind = wfKind(); WF.t = WF.kind === 'knights' ? 7 : WF.kind === 'burrow' ? 6 : 2; WF.pend.length = 0; for (const p of WF.patches) { if (p.m) p.m.visible = false; if (p.rm) p.rm.visible = false; } WF.patches.length = 0; for (const kd in WF_CUT) if (PFX[WF_CUT[kd][0]]) PFX[WF_CUT[kd][0]].count = 0; }
 function wfTell(kind) { if (G.sim || (save.wfTold || {})[kind]) return; const T = WF_TIP[kind]; toastMsg(T[0], T[1], { tip: 1, live: true, ok: () => G.mode === 'play', on: () => { (save.wfTold = save.wfTold || {})[kind] = 1; persist(); } }); }
 function wfHorde(s0) { // the binders and the brands march in the horde itself
   const kind = wfKind(); if (kind !== 'frost' && kind !== 'fire') return; const k = (G.level - 1) % WORLD_LEN, want = 2 + Math.floor(k / 3) + (G.level > LAP_LEN ? 2 : 0);
-  for (let c = 0, tries = 0; c < want && tries < want * 30 && beetles.n > s0; tries++) { const i = s0 + Math.floor(rand() * (beetles.n - s0)); if (beetles.big[i] || beetles.wf[i] || beetles.tier[i] >= F_BOMB) continue;
-    beetles.wf[i] = kind === 'frost' ? 2 : 3; beetles.tier[i] = kind === 'frost' ? 2 : 1; beetles.hp[i] *= 1.6; beetles.s[i] = 1.15; c++; }
+  const C = []; for (let i = s0; i < beetles.n; i++) if (!beetles.big[i] && !beetles.wf[i] && beetles.tier[i] < F_BOMB) C.push(i); C.sort((u, v) => beetles.z[v] - beetles.z[u]); /* (v202as29) from the front rows, where they are seen and their ice and fire land on the road */
+  for (let c = 0, tries = 0, F = Math.max(want, Math.ceil(C.length * .3)); c < want && tries < want * 30 && C.length; tries++) { const k = Math.floor(rand() * Math.min(F, C.length)), i = C[k]; C.splice(k, 1);
+    beetles.wf[i] = kind === 'frost' ? 2 : 3; beetles.tier[i] = kind === 'frost' ? 2 : 1; beetles.hp[i] *= 1.6; beetles.s[i] = 1.3; c++; }
 }
 function wfTex(kind) { // the patch decals: the ice of the Frostbite hazard, and a scorch of glowing embers
   if (WF.tex[kind]) return WF.tex[kind];
   return WF.tex[kind] = kind === 'frost' ? iceTexOf() : canvasTex(128, 128, (x, w, h) => { const g = x.createRadialGradient(64, 64, 4, 64, 64, 62); g.addColorStop(0, 'rgba(255,214,90,.95)'); g.addColorStop(.35, 'rgba(255,110,30,.85)'); g.addColorStop(.7, 'rgba(110,30,10,.55)'); g.addColorStop(1, 'rgba(60,15,5,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); for (let i = 0; i < 40; i++) { x.fillStyle = `rgba(255,${180 + Math.random() * 60 | 0},80,${.3 + Math.random() * .5})`; const a = Math.random() * 6.28, r = Math.random() * 40; x.beginPath(); x.arc(64 + Math.cos(a) * r, 64 + Math.sin(a) * r, 1 + Math.random() * 3, 0, 7); x.fill(); } });
 }
+function wfRing(kind) { // the patch's rim: a ring of ice shards, or a ring of flame
+  const k = kind + 'R'; if (WF.tex[k]) return WF.tex[k];
+  return WF.tex[k] = canvasTex(128, 128, (x, w, h) => { const fr = kind === 'frost', n = fr ? 14 : 22; x.lineJoin = 'round';
+    for (const [lw, col] of fr ? [[9, 'rgba(120,200,255,.55)'], [4.5, 'rgba(240,252,255,.98)']] : [[10, 'rgba(255,90,20,.6)'], [4.5, 'rgba(255,215,110,.98)']]) { x.lineWidth = lw; x.strokeStyle = col; x.beginPath();
+      for (let i = 0; i <= n * 2; i++) { const a = i / (n * 2) * 6.2832, r = fr ? (i % 2 ? 50 : 57) : 52 + Math.sin(i * 2.3) * 3 + (i % 2 ? -2 : 3); i ? x.lineTo(64 + Math.cos(a) * r, 64 + Math.sin(a) * r) : x.moveTo(64 + Math.cos(a) * r, 64 + Math.sin(a) * r); }
+      x.closePath(); x.stroke(); } });
+}
 function wfPatch(kind, x, z, r, life) {
   const same = WF.patches.filter(p => p.kind === kind), cap = kind === 'fire' ? 16 : 8; if (same.length >= cap) { const o = same[0]; o.t = 0; }
-  const p = { kind, x: clamp(x, -LANE + .6, LANE - .6), z, r, t: life, life, m: null }; WF.patches.push(p);
-  if (!G.sim) { const pool = WF.pool[kind]; let m = pool.find(q => !q.visible); if (!m) { m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({ map: wfTex(kind), transparent: true, depthWrite: false, toneMapped: false, fog: false })); m.rotation.x = -Math.PI / 2; m.renderOrder = 1; scene.add(m); pool.push(m); }
-    m.visible = true; m.position.set(p.x, .04, p.z); m.scale.setScalar(r); m.rotation.z = rand() * 6.28; m.material.opacity = 0; p.m = m;
+  const p = { kind, x: clamp(x, -LANE + .6, LANE - .6), z, r, t: life, life, m: null, seed: rand() * 6.28 }; WF.patches.push(p);
+  if (!G.sim) { /* (v202as29) fire glows (additive), a rim rings out as each one forms, and paper ice spikes or flames stand up in it, above the crowd (wfCuts) */
+    const mk = (key, tex, add) => { const pool = WF.pool[key] || (WF.pool[key] = []); let m = pool.find(q => !q.visible);
+      if (!m) { m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false, fog: false, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending })); m.rotation.x = -Math.PI / 2; m.renderOrder = 1; scene.add(m); pool.push(m); }
+      m.visible = true; m.position.set(p.x, key.length > 5 ? .045 : .04, p.z); m.rotation.z = rand() * 6.28; m.material.opacity = 0; return m; };
+    p.m = mk(kind, wfTex(kind), kind === 'fire'); p.m.scale.setScalar(r * (kind === 'fire' ? 1.5 : 1.12)); p.rm = mk(kind + 'R', wfRing(kind), kind === 'fire'); p.rm.scale.setScalar(r * .6);
     burst(p.x, .3, p.z, kind === 'frost' ? ['#ffffff', '#bfe4ff', '#8fe6ff'] : ['#ff7a1a', '#ffcf4a', '#ff3a1a'], kind === 'frost' ? 10 : 5, 2.5, { vy: 2.5, life: .6, g: 5, sz: 1.4, kind: PK.SPARK }); }
   return p;
 }
@@ -6690,9 +6710,10 @@ const wfSlow = (x, z) => { if (!WF.slow) return 1; for (const p of WF.patches) i
 function wfTick(dt, play) {
   const kind = WF.kind; if (!kind) return; let slow = false;
   for (let q = WF.patches.length - 1; q >= 0; q--) { const p = WF.patches[q]; p.t -= dt; const a = Math.min(1, (p.life - p.t) / .3, p.t / .8);
-    if (p.m) { p.m.material.opacity = Math.max(0, a) * (p.kind === 'fire' ? .9 + .1 * Math.sin(G.t * 9 + p.x) : .85); if (p.kind === 'fire' && rand() < dt * 5) burst(p.x + (rand() - .5) * p.r, .2, p.z + (rand() - .5) * p.r, ['#ff7a1a', '#ffcf4a'], 1, .6, { vy: 2.2, life: .5, g: -1, sz: 1.2, kind: PK.SPARK }); }
-    if (p.t <= 0) { if (p.m) p.m.visible = false; WF.patches.splice(q, 1); continue; } if (p.kind === 'frost') slow = true; }
-  WF.slow = slow; if (!play || G.kneel) return; const cfg = G.cfg, eN = eff(G.level);
+    if (p.m) { const fire = p.kind === 'fire', form = clamp((p.life - p.t) / .45, 0, 1), A = Math.max(0, a); p.m.material.opacity = A * (fire ? .85 + .15 * Math.sin(G.t * 9 + p.x) : .8);
+      if (p.rm) { p.rm.scale.setScalar(p.r * (.6 + .5 * (1 - Math.pow(1 - form, 3)))); p.rm.material.opacity = A * (form < 1 ? 1 : fire ? .55 + .15 * Math.sin(G.t * 7 + p.z) : .75); } if (p.kind === 'fire' && rand() < dt * 5) burst(p.x + (rand() - .5) * p.r, .2, p.z + (rand() - .5) * p.r, ['#ff7a1a', '#ffcf4a'], 1, .6, { vy: 2.2, life: .5, g: -1, sz: 1.2, kind: PK.SPARK }); }
+    if (p.t <= 0) { if (p.m) p.m.visible = false; if (p.rm) p.rm.visible = false; WF.patches.splice(q, 1); continue; } if (p.kind === 'frost') slow = true; }
+  WF.slow = slow; wfCuts(); if (!play || G.kneel) return; const cfg = G.cfg, eN = eff(G.level);
   if (kind === 'burrow') { // a ripple in the sand, and up they come behind your gates
     if ((WF.t -= dt) <= 0 && G.t > 5) { WF.t = Math.max(6, 9.5 - eN * .08) + rand() * 2; const n = Math.min(7, 3 + Math.floor(eN / 9)), x0 = (rand() - .5) * 5;
       for (let q = 0; q < n; q++) WF.pend.push({ x: clamp(x0 + (rand() - .5) * 3.4, -LANE + .5, LANE - .5), z: -7 - rand() * 4.5, t: .9 + q * .08 }); }
@@ -6703,7 +6724,7 @@ function wfTick(dt, play) {
     if ((WF.t -= dt) <= 0) { WF.t = kind === 'frost' ? 4.6 : 1.05; let cast = 0;
       for (let j = 0; j < beetles.n; j++) { if (beetles.hp[j] <= 0 || beetles.wf[j] !== (kind === 'frost' ? 2 : 3)) continue;
         if (kind === 'frost') { if (beetles.z[j] > FORT_Z + 3) { wfPatch('frost', beetles.x[j] + (rand() - .5), beetles.z[j] + 2.4 + rand(), 1.45, 6); cast++; } }
-        else if (Math.abs(beetles.z[j] - beetles.pz[j]) > 1e-4 || beetles.pass[j] === 1) { wfPatch('fire', beetles.x[j], beetles.z[j] + .2, .95, 4.2); cast++; } }
+        else if ((Math.abs(beetles.z[j] - beetles.pz[j]) > 1e-4 || beetles.pass[j] === 1) && !WF.patches.some(p => p.kind === 'fire' && p.t > 1 && Math.abs(p.x - beetles.x[j]) < .7 && Math.abs(p.z - beetles.z[j] - .2) < .7)) { wfPatch('fire', beetles.x[j], beetles.z[j] + .2, .95, 4.2); cast++; } }
       if (cast) wfTell(kind); }
     if (kind === 'fire') { const ah = soldHp(); for (const p of WF.patches) { if (p.kind !== 'fire' || p.t <= 0) continue; const r2 = p.r * p.r; // soldiers caught in the flames burn
       for (let i = 0; i < ants.n; i++) { if (ants.hp[i] <= 0 || ants.big[i]) continue; const dx = ants.x[i] - p.x, dz = ants.z[i] - p.z; if (dx * dx + dz * dz < r2) { ants.hp[i] -= dt * ah * 1.4; if (ants.hp[i] <= 0) { ants.hp[i] = 0; if (!G.sim && rand() < .4) burst(ants.x[i], .5, ants.z[i], ['#ff7a1a', '#ffcf4a'], 2, 1.6, { vy: 2, life: .4, g: 6, sz: 1.2, kind: PK.SPARK }); } } } } } }
@@ -7188,9 +7209,10 @@ const DRAW_A = 170, DRAW_F = 320; // (v202as) at most this many soldiers and ske
 function drawSprites(p, sm) {
   const cell = sm.geometry.attributes.aCell.array, party = G.boomed && p === ants;
   const hd = p === ants && PA.on && PAPER === 'a' && !!giantMat.uniforms.uMap.value, gcell = giantSprites.geometry.attributes.aCell.array; let gn = 0;
+  const wfOn = p === beetles && PA.on && !!HDS.wf.rt, wcell = wfSprites.geometry.attributes.aCell.array; let wn = 0; if (wfOn) paHDUse(HDS.wf, true);
   const HS = p === beetles ? HDS.foe : HDS.ally; paHDUse(HS, PA.on && PAPER === 'a'); // (v202ao) the horde's sharper sheet // (v202aj) the Champion goes to his own sharper mesh
   for (let i = 0; i < p.n; i++) {
-    const s = p === beetles && p.tier[i] === F_CAP && CAP.b || DIR.s && nearLens(p, i) || party && PA.on && p.z[i] - camera.position.z > -8 ? .001 : /* (v201b: on the paper win camera, nobody stands in the lens) */ p.s[i] * US * (PA.on && PAPER === 'a' ? 1.18 : 1) * popOf(p, i) * riseOf(p, i) * (p.n > (p === ants ? DRAW_A : DRAW_F) && !p.big[i] && !(p === beetles && p.tier[i] >= F_BOMB && p.tier[i] !== F_ARCH) && ((p.ph[i] * 7.13) % 1) > (p === ants ? DRAW_A : DRAW_F) / p.n ? 0 : 1), air = liftOf(p, i), flying = air > 0.05, t = unitType(p, i); // (the sculpted captain is drawn in place of his brute)
+    const s = p === beetles && p.tier[i] === F_CAP && CAP.b || DIR.s && nearLens(p, i) || party && PA.on && p.z[i] - camera.position.z > -8 ? .001 : /* (v201b: on the paper win camera, nobody stands in the lens) */ p.s[i] * US * (PA.on && PAPER === 'a' ? 1.18 : 1) * popOf(p, i) * riseOf(p, i) * (p.n > (p === ants ? DRAW_A : DRAW_F) && !p.big[i] && !(p === beetles && (p.tier[i] >= F_BOMB && p.tier[i] !== F_ARCH || p.wf[i])) && ((p.ph[i] * 7.13) % 1) > (p === ants ? DRAW_A : DRAW_F) / p.n ? 0 : 1), air = liftOf(p, i), flying = air > 0.05, t = unitType(p, i); // (the sculpted captain is drawn in place of his brute)
     const hopK = party ? Math.abs(Math.sin(G.t * 7 + p.ph[i])) : 0;
     let f = p === beetles && p.tier[i] === F_NEC ? p.atk[i] > 0 ? ATK_F : JUMP_F : flying || hopK > .35 || (p === beetles && p.kind[i] && !(p.atk[i] > 0)) ? JUMP_F : p.atk[i] > 0 ? ATK_F : Math.floor(((G.t * (p.big[i] ? 1.1 : 1.55) + p.ph[i] * .16) % 1) * RUN_FRAMES);
     _m.makeScale(s, s, s); _m.setPosition(p.x[i], air + hopK * .55 * s, p.z[i]);
@@ -7198,8 +7220,10 @@ function drawSprites(p, sm) {
     cell[i] = hdCell(HS, t, f);
     _c.copy(p === beetles ? FOE_TINT : WHITE); if (p === beetles && p.tier[i] === F_CAP) _c.lerp(wc2.set(WARLORDS[CAP.w].col).convertSRGBToLinear(), .3).multiplyScalar(1.5); if (p === beetles && p.tier[i] === F_NEC) _c.setScalar(1.12); if (p.flash[i] > 0) _c.multiplyScalar(1 + p.flash[i] * 1.2); // skeletons get the world's tint (deeper on snow)
     sm.setColorAt(i, _c);
+    if (wfOn && p.wf[i] && wn < WF_CAP && s > .01) { wfSprites.setMatrixAt(wn, _m); wcell[wn] = (p.wf[i] - 1) * FPT + f; wfSprites.setColorAt(wn, _c); wn++; _m.makeScale(.001, .001, .001); sm.setMatrixAt(i, _m); }
     if (hd && p.big[i] && gn < 8) { giantSprites.setMatrixAt(gn, _m); gcell[gn] = f; giantSprites.setColorAt(gn, _c); gn++; _m.makeScale(.001, .001, .001); sm.setMatrixAt(i, _m); }
   }
+  if (p === beetles) { wfSprites.count = wn; wfSprites.visible = wn > 0; if (wn) { wfSprites.instanceMatrix.needsUpdate = true; wfSprites.instanceColor.needsUpdate = true; wfSprites.geometry.attributes.aCell.needsUpdate = true; } }
   if (p === ants) { giantSprites.count = gn; giantSprites.visible = gn > 0; if (gn) { giantSprites.instanceMatrix.needsUpdate = true; giantSprites.instanceColor.needsUpdate = true; giantSprites.geometry.attributes.aCell.needsUpdate = true; } }
   let nn = p.n; if (p === ants && LINE.on && G.mode !== 'won' && G.mode !== 'resultWin') { // the knights of your line, in the palace: ready, and at arms when a skeleton comes near
     const up = lineUp(); let near = -99; for (let j = 0; j < beetles.n; j++) if (beetles.hp[j] > 0 && beetles.z[j] > near) near = beetles.z[j];
@@ -7293,7 +7317,7 @@ function render() {
     const cf = G.mode !== 'play' || G.introT > 0 || G.grandT > 0 || !!G.cine || !!DIR.s; if (G.castFar !== cf || G.castN !== FAR_CAST.length) { G.castFar = cf; G.castN = FAR_CAST.length; for (const o of FAR_CAST) o.castShadow = cf; G.shadowDirty = G.shadowAll = true; }
     if (scm.right !== sW) { scm.left = -sW; scm.right = sW; scm.top = sH; scm.bottom = -sH; scm.updateProjectionMatrix(); G.shadowDirty = G.shadowAll = true; } }
   if ((G.frameN = (G.frameN || 0) + 1) % (G.shEvery || 3) === 0 || (G.mode === 'won' ? G.frameN % 2 === 0 : G.shadowDirty)) { renderer.shadowMap.needsUpdate = true; G.shadowDirty = false; }
-  spriteMat.uniforms.uSoft.value = foeSpriteMat.uniforms.uSoft.value = giantMat.uniforms.uSoft.value = POST.on && !G.lowQ && POST.msaa ? 1 : 0; // soft, anti-aliased crowd edges only where there is multisampling to resolve them
+  spriteMat.uniforms.uSoft.value = foeSpriteMat.uniforms.uSoft.value = wfMat.uniforms.uSoft.value = giantMat.uniforms.uSoft.value = POST.on && !G.lowQ && POST.msaa ? 1 : 0; // soft, anti-aliased crowd edges only where there is multisampling to resolve them
   trimUploads(); GLOW.draw(); if (FUSE) FUSE.tick();
   if (BACK) BACK.before();
   if (LEAN && POST.on && !G.lowQ) { // (the same buffers, only a smaller part of them used: nothing is rebuilt)
