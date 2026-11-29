@@ -1,3 +1,3 @@
 # Skullstorm
 
-Play: https://championofthesun.github.io/bone-siege/
+Play: https://championofthesun.github.io/skullstorm/
