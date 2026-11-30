@@ -802,7 +802,7 @@ svg.ico.sm{width:18px;height:18px}
 #game.ot #endCap{left:5%;right:5%;bottom:calc(env(safe-area-inset-bottom) + 4%);padding:13px 18px 15px;border-radius:16px;background:#faf3e3;box-shadow:0 0 0 2px #c99232,0 0 0 5px #faf3e3,0 0 0 6px #8a5a2a,0 8px 18px rgba(0,0,0,.45);font-family:var(--pk-fell);font-weight:400;font-size:clamp(16px,5vw,21px);line-height:1.35;color:#3a2410;-webkit-text-stroke:0;text-shadow:none;text-align:left;text-wrap:pretty;transform:translateY(8px);transition:opacity .35s,transform .35s} /* (v202as34) the tale's lines on the same parchment as the book's first page, below the picture, not white text over it */
 #game.ot #endCap.on{transform:none}
 /* (v202as57) the King's shout before a warlord's entrance: a small parchment card with his name on a purple tag, high on the screen, clear of the banner */
-#sayCap{position:absolute;left:7%;right:7%;top:calc(env(safe-area-inset-top) + 12%);z-index:3;text-align:center;pointer-events:none;opacity:0;transform:translateY(-8px) scale(.96);transition:opacity .28s,transform .34s cubic-bezier(.2,1.4,.4,1)}
+#sayCap{position:absolute;left:7%;right:7%;top:calc(env(safe-area-inset-top) + 6.5%);z-index:3;text-align:center;pointer-events:none;opacity:0;transform:translateY(-8px) scale(.96);transition:opacity .28s,transform .34s cubic-bezier(.2,1.4,.4,1)}
 #sayCap.on{opacity:1;transform:none}
 #sayCap i{display:block;position:relative;z-index:1;width:max-content;margin:0 auto -11px;padding:3px 14px 4px;border-radius:999px;background:linear-gradient(180deg,#8a4fc0,#55287f);color:#fff4d8;font-family:var(--disp);font-style:normal;font-size:14px;letter-spacing:.06em;text-transform:uppercase;box-shadow:0 0 0 2px #fffaea,0 3px 0 2px rgba(50,20,70,.35)}
 #sayCap b{display:inline-block;max-width:100%;padding:17px 20px 13px;border-radius:12px;background:var(--grain),linear-gradient(180deg,#fffaea,#f1e2bf);background-blend-mode:multiply,normal;box-shadow:0 0 0 2px #c99232,0 0 0 4.5px #fffaea,0 0 0 5.5px #8a5a2a,0 8px 16px rgba(30,15,4,.4);font-family:var(--pk-fell);font-style:italic;font-weight:700;font-size:clamp(18px,5.4vw,24px);line-height:1.25;color:#3a2410;text-wrap:balance}
@@ -4001,7 +4001,7 @@ function retreatLine() { // (v202as23) it was "X FALLS BACK / To his next gate" 
   const head = [nm + ' FALLS BACK', nm + ' RETREATS', nm + ' FLEES', nm + ' RUNS FOR IT', 'ONE GATE DOWN'][v];
   if (HOLD.i === ROWAN) return [head, ['To his next wall', 'He will be waiting further on', 'The road goes on'][n % 3]];
   if (n > LAP_LEN || HOLD.i >= 4) return [head, ['Up the road to his next gate', 'He will be waiting further on', 'Onward, after him!'][n % 3]];
-  return [head, left > 1 ? left + ' gates left before his castle' : left === 1 ? 'One gate left before his castle' : 'Nowhere left to run but his castle'];
+  return [head, left > 1 ? left + ' more gates, then you face him' : left === 1 ? 'One more gate, then you face him' : 'Nowhere left to run. Next, you face him']; /* (v202as58) every level is one of his gates, as the bar over it says: there is no castle further on, only him at the end of his road */
 }
 function shieldTip() { // (v202as23) the Shield Wall tip names only the weapon gates this level actually has
   const a = new Set(((G.cfg && G.cfg.gates) || []).filter(g => g.arm != null).map(g => TIERS[g.arm].id)), good = ['mage', 'cannon'].filter(i => a.has(i)).map(i => i === 'mage' ? 'mages' : 'cannons');
@@ -7084,7 +7084,7 @@ function update(dt) {
   if (play) {
     if (!G.kneel) G.waveT -= dt;
     if (G.waveT <= 0) {
-      G.waves++; const slow = G.t > G.cfg.surgeAt; if (slow && !G.surged) { G.surged = true; if (!G.sim) toastMsg('HORDE SURGE!', inHall() ? 'Reinforcements pour from the crypts' : 'Reinforcements pour from the castle', { live: true }); } // drag a battle out and the horde starts pouring in
+      G.waves++; const slow = G.t > G.cfg.surgeAt; if (slow && !G.surged) { G.surged = true; if (!G.sim) toastMsg('HORDE SURGE!', inHall() ? 'Reinforcements pour from the crypts' : 'Reinforcements pour from his gate', { live: true }); } // drag a battle out and the horde starts pouring in
       const rage = (G.fortHp < G.fortMax * 0.5 ? 1.35 : 1) * (slow ? 1.4 + Math.min(1, (G.t - G.cfg.surgeAt) / 30) : 1);
       G.waveQ += Math.round(cfg.waveSize * rage); G.waveX = (rand() - .5) * 6; G.waveT = cfg.waveGap * (CAP.alive ? 1.6 : 1);
       if (cfg.stagEvery && G.waves % cfg.stagEvery === 0) spawnBeetle((rand() - .5) * 5, FORT_Z + 1.4, cfg.stagHp, 2.2, cfg.beetleSpeed * .7, 1);
@@ -8041,7 +8041,7 @@ function lose() {
   save.fails = (save.fails || 0) + 1; persist();
 }
 const TGT = () => inHall() ? 'wall of bone' : 'castle', HALL_WIN = ['the wall of bone is broken', 'his guard is scattered', 'one step nearer the throne', 'the horde is routed'];
-const WIN_LINES = ["his castle has fallen", "his walls came tumbling down", "another castle lies in ruins", "the horde is routed"], LOSE_LINES = ["the horde broke through", "your camp was overrun", "the skeletons swarmed your walls"], LOSE_HALL = ["the horde broke through", "your line was overrun", "the skeletons swarmed your ranks"];
+const WIN_LINES = ["his gate has fallen", "his walls came tumbling down", "another gate lies in ruins", "the horde is routed"], LOSE_LINES = ["the horde broke through", "your camp was overrun", "the skeletons swarmed your walls"], LOSE_HALL = ["the horde broke through", "your line was overrun", "the skeletons swarmed your ranks"];
 // tips for a lost level: only about things that were in it
 const loseTips = () => { const c = G.cfg, n = G.level, g = c.gates; return ['Steer through the biggest × gates', 'Tap SEND as soon as the meter fills', g.some(q => q.arm != null) && 'Weapon gates make every soldier stronger', g.some(q => q.add) && 'Hit the +N gates while they are lit', g.some(q => q.k < 1) && 'Steer around the red gates', n >= 4 && 'Keep your army out of the red circles', c.charge && 'Block charging brutes: steer into the red lane', c.saws.length && 'Steer around the bone saw', c.bombs && 'Steer around the bomb skeletons'].filter(Boolean); };
 function showResult(won) {
@@ -8072,7 +8072,7 @@ function showResult(won) {
       tip = can.length ? 'Upgrade ready: ' + can[0].name : (q => q[(G.level + (save.fails || 0)) % q.length])(loseTips()); $('resHintIco').setAttribute('href', can.length ? '#' + can[0].ico : '#i-bolt'); /* the upgrade's own icon */
       const wl = WL.on && WL.alive, done = wl ? 1 - WL.hp / WL.max : 1 - left / 100;
       $('resProgFill').style.width = Math.round(clamp(done, 0, 1) * 100) + '%';
-      $('resProgTxt').textContent = wl ? wlName() + ' had ' + Math.max(1, Math.round(100 * WL.hp / WL.max)) + '% left' : left >= 100 ? (inHall() ? 'The wall of bone stands untouched' : 'His castle stands untouched') : 'You knocked down ' + (100 - left) + '% of ' + (inHall() ? 'the wall of bone' : 'his castle'); }
+      $('resProgTxt').textContent = wl ? wlName() + ' had ' + Math.max(1, Math.round(100 * WL.hp / WL.max)) + '% left' : left >= 100 ? (inHall() ? 'The wall of bone stands untouched' : 'His gate stands untouched') : 'You knocked down ' + (100 - left) + '% of ' + (inHall() ? 'the wall of bone' : 'his gate'); }
     $('result').classList.toggle('lose', !won); $('resHintTxt').textContent = tip; $('resHint').classList.toggle('on', !!tip); } // the star they missed, or what to do next, on its own pill
   $('resN').textContent = '+0';
   $('x3Btn').style.display = won ? '' : 'none'; G.adMul = G.cfg.boss ? 3 : 2; $('x3Btn').textContent = '▶ ×' + G.adMul + ' coins · watch ad'; // double on normal levels, triple on a boss
