@@ -486,14 +486,14 @@ svg.ico.sm{width:18px;height:18px}
 /* v200 the book: turning pages, the cover, the title page, the results page */
 :root{--ptgrain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .4 0 0 0 0 .25 0 0 0 .32 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 #pt{position:absolute;inset:0;z-index:80;perspective:1800px;perspective-origin:50% 50%;pointer-events:auto;overflow:hidden}
-#pt .pt-under{position:absolute;inset:0;background:rgba(46,26,10,.4);pointer-events:none}
+#pt .pt-under{position:absolute;inset:0;pointer-events:none}.ptframe{overflow:hidden}
 #pt .pt-old{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 #pt .pt-s{position:absolute;top:0;height:100%;transform-origin:0 50%;transform-style:preserve-3d}
 #pt .pt-f,#pt .pt-b{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-#pt .pt-b{transform:rotateY(180deg);background:var(--ptgrain),linear-gradient(90deg,#e9dab9,#f4e8cc);background-blend-mode:multiply,normal}
+#pt .pt-b{transform:rotateY(180deg);background:var(--ptgrain),#f0e3c6;background-blend-mode:multiply,normal}
 #pt .pt-c{position:absolute;top:0;height:100%;pointer-events:none}
 #pt .pt-snap{position:absolute;top:0;height:100%}
-#pt .pt-sh{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(60,35,12,.6),rgba(60,35,12,.12) 60%,rgba(255,250,235,.1));opacity:0}
+#pt .pt-sh{position:absolute;inset:0;pointer-events:none;background:rgba(60,35,12,.4);opacity:0} /* (flat per strip: a gradient in each strip repeated as stripes) */
 #loading.book{background:#8f1d1c;border-style:solid;border-width:var(--bkt,90px) var(--bks,80px);border-image:url(models/paper/a/cover_frame.webp) 14% 22% 14% 22% fill;border-image-width:var(--bkt,90px) var(--bks,80px);box-sizing:border-box;justify-content:flex-start;gap:0}
 #loading.book>svg{display:none}
 #loading.book .bk-emb{position:absolute;left:50%;top:55.5%;width:min(calc((100% + 2 * var(--bks,80px)) * .8),420px,37vh);aspect-ratio:760/972;transform:translate(-50%,-50%);background:url(models/paper/a/cover_emblem.webp) center/contain no-repeat;pointer-events:none}
@@ -5657,7 +5657,7 @@ function psEnd(stop) { // (stop: leaving the tale altogether, to the menu or the
   if (TL.next) psStart(TL.next, snap, inBook); else if (TL.end) TL.end();
 }
 /* ---- turning the page: every move from one screen to the next is a page of the book turning over the spine on the left ---- */
-const PT = { on: false, N: 10, set: null, fin: null };
+const PT = { on: false, N: 16, set: null, fin: null }; // (v202as56: 16 strips: with 10 the curl showed as flat slats)
 function ptSnap() { try { render(); if (GHUD && G.mode !== 'menu') GHUD.draw(); } catch (e) {} const cv = renderer.domElement, s = document.createElement('canvas'); s.width = cv.width; s.height = cv.height; s.getContext('2d').drawImage(cv, 0, 0); return s; }
 function ptSizes() { const W = gameEl.clientWidth || 390; gameEl.style.setProperty('--tps', (.21 * W).toFixed(1) + 'px'); gameEl.style.setProperty('--tpt', (.231 * W).toFixed(1) + 'px'); gameEl.style.setProperty('--bks', (.22 * W).toFixed(1) + 'px'); gameEl.style.setProperty('--bkt', (.249 * W).toFixed(1) + 'px'); } /* the gold frames keep their corners whatever the screen's shape */
 /* v202g: the words on the painted red ribbons follow its arch (the band's centre runs from 46% of its height at the
@@ -5684,11 +5684,13 @@ function pageTurn(change, o = {}) { // o.back: the previous page swings back in 
   const W = gameEl.clientWidth, N = PT.N, sw = W / N;
   const visOf = () => [...gameEl.children].filter(el => { if (el === renderer.domElement || el.id === 'pt' || el.tagName === 'CANVAS' || el.tagName === 'SCRIPT') return false; const cs = getComputedStyle(el); return cs.display !== 'none' && cs.visibility !== 'hidden' && +cs.opacity > .02 && el.offsetWidth > 0; });
   const clone = (el, into) => { const k = el.cloneNode(true); k.removeAttribute('id'); k.id = el.id; into.appendChild(k); };
+  /* (v202as56) the copies of a screen live in a frame that keeps that screen's own classes ("#game" and all), laid exactly over the game: inside the game itself they took on the NEXT screen's classes the moment it changed, and restyled mid-turn (the menu's sound buttons jumped away and a pause button appeared) */
+  const frame = cls => { const r = gameEl.getBoundingClientRect(), f = document.createElement('div'); f.id = 'game'; f.className = cls + ' ptframe'; f.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;background:transparent;z-index:1000;pointer-events:auto`; document.body.appendChild(f); return f; };
   const root = document.createElement('div'); root.id = 'pt'; const under = document.createElement('div'); under.className = 'pt-under'; root.appendChild(under);
-  const strips = [];
+  const strips = []; let fOld = null, fNew = null;
   const build = (snap, vis) => { const kx = snap.width / W; let parent = root;
     for (let i = 0; i < N; i++) {
-      const s = document.createElement('div'); s.className = 'pt-s'; s.style.left = (i ? sw : 0) + 'px'; s.style.width = (sw + (i < N - 1 ? 1 : 0)) + 'px';
+      const s = document.createElement('div'); s.className = 'pt-s'; s.style.left = (i ? sw : 0) + 'px'; s.style.width = (sw + (i < N - 1 ? 1.5 : 0)) + 'px';
       const f = document.createElement('div'); f.className = 'pt-f'; const c = document.createElement('div'); c.className = 'pt-c'; c.style.left = -i * sw + 'px'; c.style.width = W + 'px';
       const x0 = Math.max(0, Math.floor(i * sw * kx) - 1), x1 = Math.min(snap.width, Math.ceil((i + 1) * sw * kx) + 2), cv = document.createElement('canvas'); cv.width = Math.max(1, x1 - x0); cv.height = snap.height;
       cv.getContext('2d').drawImage(snap, x0, 0, x1 - x0, snap.height, 0, 0, x1 - x0, snap.height); cv.className = 'pt-snap'; cv.style.left = x0 / kx + 'px'; cv.style.width = (x1 - x0) / kx + 'px'; c.appendChild(cv);
@@ -5699,16 +5701,19 @@ function pageTurn(change, o = {}) { // o.back: the previous page swings back in 
     } };
   if (o.back) { // the page being left stays put underneath; the one going back to is turned in on top of it
     const old = document.createElement('div'), snap = ptSnap(), cv = document.createElement('canvas'); old.className = 'pt-old'; cv.width = snap.width; cv.height = snap.height; cv.getContext('2d').drawImage(snap, 0, 0); cv.className = 'pt-snap'; cv.style.left = 0; cv.style.width = W + 'px'; old.appendChild(cv);
-    for (const el of visOf()) clone(el, old); root.insertBefore(old, under); gameEl.appendChild(root); PT.on = true;
-    try { change(); } catch (e) { console.error(e); } build(ptSnap(), visOf());
-  } else { build(ptSnap(), visOf()); gameEl.appendChild(root); PT.on = true; try { change(); } catch (e) { console.error(e); } }
+    for (const el of visOf()) clone(el, old); fOld = frame(gameEl.className); const ro = document.createElement('div'); ro.id = 'pt'; ro.appendChild(old); fOld.appendChild(ro); PT.on = true;
+    try { change(); } catch (e) { console.error(e); } build(ptSnap(), visOf()); fNew = frame(gameEl.className); fNew.appendChild(root);
+  } else { build(ptSnap(), visOf()); fNew = frame(gameEl.className); fNew.appendChild(root); PT.on = true; try { change(); } catch (e) { console.error(e); } }
   psLoad('turn').then(() => psSnd('turn', .5));
-  const ms = o.ms || 1700, t0 = performance.now(); /* (v201: a slow, weighty turn; it was 1.05 s and read as a glitch) */
-  const set = p => { const q = p < .16 ? .06 * (p / .16) * (p / .16) : .06 + .94 * ((p - .16) / .84), e = q < .06 ? q : .06 + .94 * (u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2)((q - .06) / .94); let prev = 0; /* the corner lifts a little first, then the page curls over and settles */
-    for (let i = 0; i < N; i++) { const u = (i + .5) / N, k = clamp(e * 1.55 - (1 - u) * .55, 0, 1), th = Math.PI * k * k * (3 - 2 * k), S = strips[i];
-      S.s.style.transform = 'rotateY(' + (-(th - prev)).toFixed(4) + 'rad)'; S.sh.style.opacity = (Math.sin(th) * .9).toFixed(3); S.bs.style.opacity = (Math.sin(th) * .6).toFixed(3); prev = th; }
-    under.style.opacity = (1 - e).toFixed(3); };
-  const fin = () => { if (!PT.on) return; root.remove(); PT.on = false; PT.set = PT.fin = null; if (o.done) o.done(); };
+  const ms = o.ms || 1150, t0 = performance.now(); /* (v202as56: it moves the moment it is tapped; the 1.7 s turn spent its first .4 s barely moving and read as lag) */
+  const R = W * .085, span = Math.PI * R / sw; // (v202as56) a real page curl: the page stays flat ahead of a tight roll of radius R that travels from the right edge to the left; past the roll the paper lies turned over, its back sweeping across (the old bend hinged the whole page at the left edge, so for a third of the turn hardly anything seemed to move)
+  const set = p => { if (o.back && fNew && fNew.className !== gameEl.className + ' ptframe') fNew.className = gameEl.className + ' ptframe'; /* (turning back in, the copies are of the live screen: they follow its classes, some of which arrive a moment late) */ const ez = .85 * (1 - Math.cos(Math.PI * p)) / 2 + .15 * p, c = N + .2 - (N + .2 + R / sw + .7) * ez; let prev = 0, X = 0, edge = 0, top = 0;
+    for (let i = 0; i < N; i++) { const th = clamp((i + .5 - c) * sw / R, 0, Math.PI), S = strips[i];
+      S.s.style.transform = 'rotateY(' + (-(th - prev)).toFixed(4) + 'rad)'; const lit = Math.sin(th); S.sh.style.opacity = (lit * .55).toFixed(3); S.bs.style.opacity = (th >= Math.PI ? .08 : lit * .4).toFixed(3); prev = th;
+      X += Math.cos(th) * sw; if (X > edge) edge = X; if (th > top) top = th; }
+    const a = Math.min(1, top / (Math.PI / 2)) * (c > 0 ? 1 : Math.max(0, 1 + c / (R / sw + .7)));
+    under.style.background = `linear-gradient(90deg, rgba(30,16,6,${(.36 * a).toFixed(3)}) ${Math.round(edge)}px, rgba(30,16,6,${(.16 * a).toFixed(3)}) ${Math.round(edge + 22)}px, rgba(30,16,6,0) ${Math.round(edge + 80)}px)`; };
+  const fin = () => { if (!PT.on) return; for (const f of [fNew, fOld]) if (f) f.remove(); root.remove(); PT.on = false; PT.set = PT.fin = null; if (o.done) o.done(); };
   const P = p => o.back ? 1 - p : p; PT.set = set; PT.fin = fin; set(P(0));
   const step = now => { if (!PT.on || PT.set !== set) return; const p = Math.min(1, (now - t0) / ms); set(P(p)); if (p < 1) requestAnimationFrame(step); else fin(); };
   requestAnimationFrame(step); setTimeout(() => { if (PT.fin === fin) fin(); }, ms + 2500); /* (never left standing) */
