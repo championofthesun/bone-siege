@@ -5315,7 +5315,7 @@ function paBuild() {
       x.strokeStyle = 'rgba(120,90,55,.6)'; x.lineWidth = 6; x.strokeRect(3, 3, w - 6, h - 6); });
     const sp = new THREE.Mesh(new THREE.PlaneGeometry(96, 44).translate(0, 22, 0), new THREE.MeshBasicMaterial({ map: sky, toneMapped: false, fog: false })); sp.position.set(0, -.05, -79); sp.rotation.x = -.06; g.add(sp); PA.sky = sp; }
   paCard('back', 12.5, 0, -75, { lean: .12, bare: true }); // the mountains at the far page's top edge
-  PA.hoard = paCard('hoard', 6, 0, -61.5, { lean: .14 }); PA.hoard.visible = PA.hoard.userData.sh.visible = false; // the Bone King's treasure on the plaza: it pops up when the castle falls (v202as48: each world its own heap, in its own folder)
+  PA.hoard = paCard('hoard', PA.w >= 4 ? 7.4 : 6, 0, -61.5, { lean: .14 }); /* (v202as50: the Bone King's hoard is the biggest) */ PA.hoard.visible = PA.hoard.userData.sh.visible = false; // the Bone King's treasure on the plaza: it pops up when the castle falls (v202as48: each world its own heap, in its own folder)
    // the whole castle as one piece of card, for the fall
   { PA.castle = PA.castleF = paCard('castle', PA.w === 5 ? 6.4 : 10.2, 0, FORT_Z - 4.3, { lean: .22 }); PA.castle2 = null; } /* (v202an: his wall of bone is lower than a gate, so his throne shows over it) */ /* one card: Grimbald stands behind it, and it holds together from any camera */
   PA.camp = [paCard('camp', 4.1, -6.9, -3.7, { lean: .32, u: [0, .47] }), paCard('camp', 4.1, 6.9, -3.7, { lean: .32, u: [.53, 1] })]; // the camp wall's two halves either side of the cannon, where the 3D wall stood
