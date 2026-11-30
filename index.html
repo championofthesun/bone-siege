@@ -461,20 +461,20 @@ svg.ico.sm{width:18px;height:18px}
 .paper .btn.big.violet{background:var(--grain),linear-gradient(180deg,#b897de,#7d5ab8)!important;background-blend-mode:multiply,normal!important}
 .paper .btn.big:active{transform:translateY(4px);box-shadow:0 0 0 2.5px #6b4426,0 3px 0 2.5px #6b4426!important}
 
-.paper .story-card{background:var(--grain),linear-gradient(180deg,#fffaea,#f3e4c2);background-blend-mode:multiply,normal;border:3px solid #6b4426;box-shadow:0 7px 0 -1px #efe2c4,0 7px 0 1.5px #6b4426,0 14px 0 -1px #e6d5b2,0 14px 0 1.5px #6b4426,0 22px 30px rgba(30,15,5,.45)}
-.paper .story-name,.paper .story-card.art .story-name{color:#9a2a1a;text-shadow:0 0 0 #fffaea,2px 2px 0 #fffaea,-2px 2px 0 #fffaea,2px -2px 0 #fffaea,-2px -2px 0 #fffaea,0 4px 0 rgba(74,44,20,.4)}.paper .story-title{color:#6b4426}.paper .story-txt{color:#3a2414}.paper .story-emb{filter:none}
-.paper .story-card.pa .story-art{object-fit:contain;object-position:50% 85%;border-bottom:0;--t1:#ffe08a;--t2:#2f5fae;background:linear-gradient(105deg,rgba(255,255,255,0) 34%,rgba(255,255,255,.55) 46%,rgba(255,255,255,0) 58%),radial-gradient(circle,rgba(255,255,255,.9) 0 1px,rgba(255,255,255,0) 1.7px),repeating-linear-gradient(60deg,rgba(255,255,255,.2) 0 1.5px,rgba(255,255,255,0) 1.5px 14px),repeating-linear-gradient(-60deg,rgba(255,255,255,.2) 0 1.5px,rgba(255,255,255,0) 1.5px 14px),linear-gradient(115deg,#ff5fbf,#ffcf3a,#4ff0a6,#4cb8ff,#a970ff,#ff5fbf,#ffcf3a),linear-gradient(160deg,var(--t1),var(--t2));background-size:240% 100%,21px 21px,auto,auto,300% 300%,auto;background-blend-mode:screen,normal,overlay,overlay,overlay,normal;animation:holoFoil 7s linear infinite;box-shadow:0 0 0 3px rgba(255,250,234,.7),0 3px 6px rgba(40,20,5,.3),inset 0 0 26px rgba(30,15,40,.35)} /* (v202as47) a holographic foil card behind the cut-out, in his world's colours: a drifting rainbow, a fine diamond foil and a sheen sweeping across (no rays) */
+:is(.paper,.papermenu) .story-card{background:var(--grain),linear-gradient(180deg,#fffaea,#f3e4c2);background-blend-mode:multiply,normal;border:3px solid #6b4426;box-shadow:0 7px 0 -1px #efe2c4,0 7px 0 1.5px #6b4426,0 14px 0 -1px #e6d5b2,0 14px 0 1.5px #6b4426,0 22px 30px rgba(30,15,5,.45)}
+:is(.paper,.papermenu) .story-name,:is(.paper,.papermenu) .story-card.art .story-name{color:#9a2a1a;text-shadow:0 0 0 #fffaea,2px 2px 0 #fffaea,-2px 2px 0 #fffaea,2px -2px 0 #fffaea,-2px -2px 0 #fffaea,0 4px 0 rgba(74,44,20,.4)}:is(.paper,.papermenu) .story-title{color:#6b4426}:is(.paper,.papermenu) .story-txt{color:#3a2414}:is(.paper,.papermenu) .story-emb{filter:none}
+:is(.paper,.papermenu) .story-card.pa .story-art{object-fit:contain;object-position:50% 85%;border-bottom:0;--t1:#ffe08a;--t2:#2f5fae;background:linear-gradient(105deg,rgba(255,255,255,0) 34%,rgba(255,255,255,.55) 46%,rgba(255,255,255,0) 58%),radial-gradient(circle,rgba(255,255,255,.9) 0 1px,rgba(255,255,255,0) 1.7px),repeating-linear-gradient(60deg,rgba(255,255,255,.2) 0 1.5px,rgba(255,255,255,0) 1.5px 14px),repeating-linear-gradient(-60deg,rgba(255,255,255,.2) 0 1.5px,rgba(255,255,255,0) 1.5px 14px),linear-gradient(115deg,#ff5fbf,#ffcf3a,#4ff0a6,#4cb8ff,#a970ff,#ff5fbf,#ffcf3a),linear-gradient(160deg,var(--t1),var(--t2));background-size:240% 100%,21px 21px,auto,auto,300% 300%,auto;background-blend-mode:screen,normal,overlay,overlay,overlay,normal;animation:holoFoil 7s linear infinite;box-shadow:0 0 0 3px rgba(255,250,234,.7),0 3px 6px rgba(40,20,5,.3),inset 0 0 26px rgba(30,15,40,.35)} /* (v202as47) a holographic foil card behind the cut-out, in his world's colours: a drifting rainbow, a fine diamond foil and a sheen sweeping across (no rays) */
 @keyframes holoFoil{0%{background-position:150% 0,0 0,0 0,0 0,0% 50%,0 0}100%{background-position:-50% 0,0 0,0 0,0 0,100% 50%,0 0}}
-.paper .story-card[data-w="0"] .story-art{--t1:#ff8a5c;--t2:#7a1f14}.paper .story-card[data-w="1"] .story-art{--t1:#ffd34d;--t2:#0e7f86}.paper .story-card[data-w="2"] .story-art{--t1:#bfe6ff;--t2:#2c4fb8}.paper .story-card[data-w="3"] .story-art{--t1:#ffb347;--t2:#8a1c0c}.paper .story-card[data-w="4"] .story-art{--t1:#c99bff;--t2:#3c1866}
-@media (prefers-reduced-motion:reduce){.paper .story-card.pa .story-art{animation:none}}
+:is(.paper,.papermenu) .story-card[data-w="0"] .story-art{--t1:#ff8a5c;--t2:#7a1f14}:is(.paper,.papermenu) .story-card[data-w="1"] .story-art{--t1:#ffd34d;--t2:#0e7f86}:is(.paper,.papermenu) .story-card[data-w="2"] .story-art{--t1:#bfe6ff;--t2:#2c4fb8}:is(.paper,.papermenu) .story-card[data-w="3"] .story-art{--t1:#ffb347;--t2:#8a1c0c}:is(.paper,.papermenu) .story-card[data-w="4"] .story-art{--t1:#c99bff;--t2:#3c1866}
+@media (prefers-reduced-motion:reduce){:is(.paper,.papermenu) .story-card.pa .story-art{animation:none}}
 /* (v202as46) the boss card on the same parchment scroll as Pause and the results: his name on the ribbon, his picture framed on the parchment (it was a stack of rounded cream cards, the one card in the game not on the scroll) */
-.paper #story{background:radial-gradient(ellipse at 50% 45%,rgba(36,20,8,.3),rgba(36,20,8,.7))}
-.paper .story-card{--cw:min(92vw,380px,calc((100vh - 40px) * .62));position:relative;width:var(--cw);border-radius:0;background:none;box-shadow:none;border-style:solid;border-width:calc(var(--cw) * .2312) calc(var(--cw) * .1105) calc(var(--cw) * .131);border-image:url(models/paper/a/ui/scroll_rim.webp) 215 109 127 109 fill/calc(var(--cw) * .24487) calc(var(--cw) * .12417) calc(var(--cw) * .14462)/calc(var(--cw) * .013668) stretch;padding:2px 14px 8px;filter:drop-shadow(0 14px 16px rgba(30,15,4,.5))}
-.paper .story-card .story-name,.paper .story-card.art .story-name{position:absolute;top:calc(var(--cw) * -.2312);left:calc(var(--cw) * -.1105);width:var(--cw);height:calc(var(--cw) * .2312);margin:0;display:flex;align-items:center;justify-content:center;font-family:var(--pk-fell)!important;font-weight:800;letter-spacing:.2px;color:#fff4d8;-webkit-text-stroke:0;text-shadow:0 2px 0 #5a1010;font-size:calc(var(--cw) * .12);z-index:2}
-.paper .story-card .story-art{margin:0;align-self:stretch;border-radius:4px;border:1.5px solid #8a5a2a;box-shadow:0 0 0 3px rgba(255,250,234,.7),0 3px 6px rgba(40,20,5,.3);-webkit-mask-image:none;mask-image:none}
-.paper .story-card .story-title{margin-top:8px;font-family:var(--pk-fell);font-style:italic;font-weight:400;font-size:18px;color:#6b4426}
-.paper .story-card .story-txt{margin:6px 2px 12px;font-size:15px;line-height:1.38;color:#3a2414}
-.paper .story-card .story-emb{margin-top:4px}
+:is(.paper,.papermenu) #story{background:radial-gradient(ellipse at 50% 45%,rgba(36,20,8,.3),rgba(36,20,8,.7))}
+:is(.paper,.papermenu) .story-card{--cw:min(92vw,380px,calc((100vh - 40px) * .62));position:relative;width:var(--cw);border-radius:0;background:none;box-shadow:none;border-style:solid;border-width:calc(var(--cw) * .2312) calc(var(--cw) * .1105) calc(var(--cw) * .131);border-image:url(models/paper/a/ui/scroll_rim.webp) 215 109 127 109 fill/calc(var(--cw) * .24487) calc(var(--cw) * .12417) calc(var(--cw) * .14462)/calc(var(--cw) * .013668) stretch;padding:2px 14px 8px;filter:drop-shadow(0 14px 16px rgba(30,15,4,.5))}
+:is(.paper,.papermenu) .story-card .story-name,:is(.paper,.papermenu) .story-card.art .story-name{position:absolute;top:calc(var(--cw) * -.2312);left:calc(var(--cw) * -.1105);width:var(--cw);height:calc(var(--cw) * .2312);margin:0;display:flex;align-items:center;justify-content:center;font-family:var(--pk-fell)!important;font-weight:800;letter-spacing:.2px;color:#fff4d8;-webkit-text-stroke:0;text-shadow:0 2px 0 #5a1010;font-size:calc(var(--cw) * .12);z-index:2}
+:is(.paper,.papermenu) .story-card .story-art{margin:0;align-self:stretch;border-radius:4px;border:1.5px solid #8a5a2a;box-shadow:0 0 0 3px rgba(255,250,234,.7),0 3px 6px rgba(40,20,5,.3);-webkit-mask-image:none;mask-image:none}
+:is(.paper,.papermenu) .story-card .story-title{margin-top:8px;font-family:var(--pk-fell);font-style:italic;font-weight:400;font-size:18px;color:#6b4426}
+:is(.paper,.papermenu) .story-card .story-txt{margin:6px 2px 12px;font-size:15px;line-height:1.38;color:#3a2414}
+:is(.paper,.papermenu) .story-card .story-emb{margin-top:4px}
 .paper .res-title{-webkit-text-stroke-color:#4a2c14!important;text-shadow:0 6px 0 #4a2c14,0 10px 16px rgba(30,15,5,.4)!important}
 .paper #result.win .res-rays{background:repeating-conic-gradient(rgba(255,244,214,.3) 0 9deg,rgba(255,244,214,0) 9deg 22.5deg)}
 .paper .res-sub{text-shadow:0 2px 0 #4a2c14,0 0 8px rgba(40,20,5,.8)!important}
@@ -577,7 +577,8 @@ svg.ico.sm{width:18px;height:18px}
 #game.paper #result.tight .res-stars{margin-top:0}.paper #result.tight .res-stars img.seal{width:40px}.paper #result.tight .res-stars img.seal:nth-of-type(2){width:52px}
 .paper #result.tight .res-sub{line-height:1.2}.paper #result.tight .res-coins{font-size:34px;margin-top:0}.paper #result.tight .res-coins::after{width:32px;height:32px}
 #game.paper #result.tight #resBoons{margin:0 0 2px;gap:3px}
-#game.paper #result.tight .spacer{flex:0 0 clamp(10px,3vh,26px);min-height:0}#game.paper #result .stack{margin-top:auto;margin-bottom:calc(env(safe-area-inset-bottom) + 16px)} /* (v202as49: the buttons keep their place at the foot of the screen: they sat under the scroll and jumped down when the power-up pictures arrived and the scroll grew) */
+#game.paper #result.tight .spacer{flex:0 0 clamp(10px,3vh,26px);min-height:0}#pt .pt-c #result,#pt .pt-c #result *,#pt .pt-c #pause *{animation:none!important;transition:none!important} /* (v202as52) the page turn's copies of the scroll show it as it was left: copied, its entrance animations started again, so the power-up cards popped back in and the chosen one reset before the page turned */
+#game.paper #result .stack{margin-top:auto;margin-bottom:calc(env(safe-area-inset-bottom) + 16px)} /* (v202as49: the buttons keep their place at the foot of the screen: they sat under the scroll and jumped down when the power-up pictures arrived and the scroll grew) */
 #game.paper #result.tight .stack{gap:9px}
 #game.paper #result.tight .stack .btn.big{border-width:12px 28px!important;font-size:24px;white-space:nowrap}#game.paper #result.tight .stack .btn.big.sm{font-size:clamp(15px,5.6cqw,20px)}
 #game:has(#result.on.tight) #audBtns{visibility:hidden} /* (v202as31: on a compact results card they would sit on its ribbon; the pause card has them) */
@@ -4981,7 +4982,7 @@ function makeGateMesh(g) {
     const fam = '"Lilita One", Fredoka, "Arial Black", sans-serif', arm = g.arm != null, word = arm ? TIERS[g.arm].gate : label;
     let fs = Math.round(LH * (arm ? .4 : .7)), m, tw, S = arm ? LH * .58 : 0, gap = arm ? LH * .07 : 0;
     for (let k = 0; k < 9; k++) { x.font = `${fs}px ${fam}`; m = x.measureText(word); tw = m.actualBoundingBoxLeft + m.actualBoundingBoxRight; if (S + gap + tw <= w - (w < 200 ? 24 : 46)) break; fs = Math.round(fs * .9); }
-    const crew = arm && TIERS[g.arm].merge, x0 = (w - (S + gap + tw)) / 2, tx = x0 + S + gap + m.actualBoundingBoxLeft, ty = LH / 2 + 3 - (crew ? LH * .12 : 0) + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
+    const crew = 0 /* (v202as52) the sign just names the weapon with its icon: the tip teaches that 3 soldiers make 1 cannon */, x0 = (w - (S + gap + tw)) / 2, tx = x0 + S + gap + m.actualBoundingBoxLeft, ty = LH / 2 + 3 - (crew ? LH * .12 : 0) + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
     x.textAlign = 'left'; x.textBaseline = 'alphabetic'; x.lineJoin = 'round'; x.lineWidth = arm ? 12 : 18; x.strokeStyle = 'rgba(11,42,92,.75)'; x.strokeText(word, tx, ty + 2);
     x.fillStyle = '#ffffff'; x.fillText(word, tx, ty);
     if (crew) { const t = crew + ' → 1'; x.font = `${Math.round(LH * .27)}px ${fam}`; x.textAlign = 'center'; x.lineWidth = 9; x.strokeText(t, x0 + S + gap + tw / 2, LH * .8 + 2); x.fillStyle = '#fff3b8'; x.fillText(t, x0 + S + gap + tw / 2, LH * .8); }
@@ -5176,7 +5177,7 @@ async function paUnits(on) { // the army's strips on the sprite sheet: paper dol
   if (on && PAPER === 'a') { paHDSheet(HDS.ally); paHDSheet(HDS.foe); paHDSheet(HDS.wf); } // (v202ao/ap) and both armies'
 }
 function paLabel(x, g, bx, by, bw, bh, st) { // the gate's number or weapon, lettered on the painted board
-  const fam = 'Fraunces, Georgia, serif', arm = g.arm != null, red = g.k < 1 && !g.add && !arm, crew = arm && TIERS[g.arm].merge;
+  const fam = 'Fraunces, Georgia, serif', arm = g.arm != null, red = g.k < 1 && !g.add && !arm, crew = 0 /* (v202as52) the sign just names the weapon with its icon: the tip teaches that 3 soldiers make 1 cannon */;
   const word = arm ? TIERS[g.arm].gate : g.add ? '+' + g.add : red ? '\u00f7' + Math.round(1 / g.k) : '\u00d7' + g.k;
   const S = arm ? bh * (crew ? .5 : .62) : 0, gap = arm ? bh * .06 : 0; let fs = Math.round(bh * (arm ? (crew ? .34 : .42) : .74)), m, tw;
   for (let k = 0; k < 9; k++) { x.font = `800 ${fs}px ${fam}`; m = x.measureText(word); tw = m.actualBoundingBoxLeft + m.actualBoundingBoxRight; if (S + gap + tw <= bw * .9) break; fs = Math.round(fs * .9); }
@@ -5228,10 +5229,11 @@ function paStage() {
   u.uSat.value *= ((1 + (PA_DUSK.sat - 1) * a) * (1 - b) + PA_STORM.sat * b); u.uCon.value *= ((1 + (PA_DUSK.con - 1) * a) * (1 - b) + PA_STORM.con * b);
   PA.skyK = new THREE.Color(mx(0, 'sky'), mx(1, 'sky'), mx(2, 'sky'));
 }
+const _paSkyB = new THREE.Color(.9, .86, .98); // (a boss level's sky dims a little toward dusk violet)
 function paBossMood() {
   if (PAPER !== 'a' || !PA.g) return; const boss = !!(G.cfg && G.cfg.boss) && !G.cine;
-  if (boss) { const u = POST.mat.uniforms; u.uShadow.value.set(1.06, .82, 1.1); u.uHigh.value.set(1.14, .93, .76); u.uSat.value = 1.08; u.uCon.value = 1.12; } else { applyGrade(Math.max(0, worldIdx)); paStage(); }
-  if (PA.sky) PA.sky.material.color.copy(boss ? _paSky.setRGB(1, .8, .78) : _paSky.copy(PA.skyK || WHITE));
+  if (boss) { const wi = Math.max(0, worldIdx), u = POST.mat.uniforms; applyGrade(wi); u.uShadow.value.x *= .99; u.uShadow.value.y *= .96; u.uShadow.value.z *= 1.04; u.uCon.value *= 1.05; if (GHUD && POST.on && !G.lowQ) u.uVig.value.set(42 / 255, 14 / 255, 66 / 255, .55); else vigEl.style.background = 'radial-gradient(ellipse 85% 70% at 50% 46%, rgba(42,14,66,0) 52%, rgba(42,14,66,.55) 100%)'; } else { applyGrade(Math.max(0, worldIdx)); applyVignette(Math.max(0, worldIdx)); paStage(); } /* (v202as52) a boss level keeps its world's own colours, with the edges closing in in the skeletons' purple and a touch more contrast: it used to pour a hot yellow-orange over every boss level in every world */
+  if (PA.sky) PA.sky.material.color.copy(boss ? _paSky.copy(PA.skyK || WHITE).multiply(_paSkyB) : _paSky.copy(PA.skyK || WHITE));
   if (boss && !PA.bossB) PA.bossB = [[-7.7, -12.5], [7.7, -11], [-7.7, -38], [7.7, -38.5]].map(([x, z], i) => paCard('bannerp', 3.4, x, z, { bare: true, flip: i % 2 === 1 }));
   for (const b of PA.bossB || []) b.visible = boss;
 }
