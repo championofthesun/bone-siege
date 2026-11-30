@@ -7901,7 +7901,7 @@ function renderUpgrades() {
   $('menuLvl').textContent = lvName(save.level);
   const wn = Math.floor((save.level - 1) / WORLD_LEN) + 1;
   $('menuWorld').textContent = G.worldOverride != null ? 'Previewing · ' + WORLDS[G.worldOverride].name : (save.level > LAP_LEN ? 'Endless Road · ' : 'World ' + wn + ' · ') + WORLDS[worldOf(save.level)].name;
-  $('menuLvl').classList.toggle('boss', isBoss(save.level)); if (isBoss(save.level)) $('menuLvl').textContent = 'Boss · ' + lvName(save.level);
+  $('menuLvl').classList.toggle('boss', isBoss(save.level)); if (isBoss(save.level)) $('menuLvl').textContent = bossName(save.level); /* (v202as64: the boss's name here too, as on the battle's pill) */
   // the road through this world: cleared levels, the current one, and the boss at the end
   const start = (wn - 1) * WORLD_LEN + 1; let trail = '';
   for (let k = 0; k < WORLD_LEN; k++) {
