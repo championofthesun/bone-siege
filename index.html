@@ -4001,7 +4001,7 @@ function retreatLine() { // (v202as23) it was "X FALLS BACK / To his next gate" 
   const head = [nm + ' FALLS BACK', nm + ' RETREATS', nm + ' FLEES', nm + ' RUNS FOR IT', 'ONE GATE DOWN'][v];
   if (HOLD.i === ROWAN) return [head, ['To his next wall', 'He will be waiting further on', 'The road goes on'][n % 3]];
   if (n > LAP_LEN || HOLD.i >= 4) return [head, ['Up the road to his next gate', 'He will be waiting further on', 'Onward, after him!'][n % 3]];
-  return [head, left > 1 ? left + ' more gates, then you face him' : left === 1 ? 'One more gate, then you face him' : 'Nowhere left to run. Next, you face him']; /* (v202as58) every level is one of his gates, as the bar over it says: there is no castle further on, only him at the end of his road */
+  return [head, left > 1 ? left + ' gates left' : left === 1 ? '1 gate left' : 'No gates left']; /* (v202as58) every level is one of his gates, as the bar over it says: there is no castle further on, only him at the end of his road */
 }
 function shieldTip() { // (v202as23) the Shield Wall tip names only the weapon gates this level actually has
   const a = new Set(((G.cfg && G.cfg.gates) || []).filter(g => g.arm != null).map(g => TIERS[g.arm].id)), good = ['mage', 'cannon'].filter(i => a.has(i)).map(i => i === 'mage' ? 'mages' : 'cannons');
@@ -4720,7 +4720,7 @@ const KING_TAUNTS = [['HA HA!', 'laugh'], ['TOO EASY!', 'scoff'], ['IS THAT ALL?
 const WL_TAUNTS = ['PATHETIC!', 'WEAK!', 'KNEEL!', 'IS THAT ALL?', 'CRUSH THEM!'];
 // the warlords' own, on their walls: cries as a gate falls, jeers when a throw lands, a last line as each of them dies. k: how deep the voice
 const WALL_SAY = [
-  { k: .82, col: '#ff9a8a', last: 'AT LAST...', cry: [['MY CASTLE!', 'roar'], ['GRAAAH!', 'no'], ['FALL BACK!', 'roar'], ['YOU AGAIN?', 'growl'], ['MY SUPPER!', 'no'], ['NEXT TIME!', 'roar']], taunt: [['CHOP CHOP!', 'laugh'], ['FRESH MEAT!', 'chuckle'], ['TENDER!', 'cackle'], ['MORE!', 'growl'], ['STAND STILL!', 'scoff'], ['MINCED!', 'laugh']] },
+  { k: .82, col: '#ff9a8a', last: 'AT LAST...', cry: [['MY GATE!', 'roar'], ['GRAAAH!', 'no'], ['FALL BACK!', 'roar'], ['YOU AGAIN?', 'growl'], ['MY SUPPER!', 'no'], ['NEXT TIME!', 'roar']], taunt: [['CHOP CHOP!', 'laugh'], ['FRESH MEAT!', 'chuckle'], ['TENDER!', 'cackle'], ['MORE!', 'growl'], ['STAND STILL!', 'scoff'], ['MINCED!', 'laugh']] },
   { k: 1.12, col: '#ffe08a', last: 'LET IT SLEEP.', cry: [['INSOLENCE!', 'roar'], ['MY TOMB!', 'no'], ['IMPOSSIBLE!', 'no'], ['SAND TAKE YOU!', 'roar'], ['NOT MY GOLD!', 'no'], ['I WILL RISE!', 'growl']], taunt: [['KNEEL!', 'scoff'], ['DUST!', 'laugh'], ['MORTALS!', 'chuckle'], ['BOW!', 'growl'], ['SO FRAGILE!', 'cackle'], ['BURIED!', 'laugh']] },
   { k: .9, col: '#bff2ff', last: 'LEAVE IT.', cry: [['MY HALL!', 'roar'], ['NO!', 'no'], ['FALL BACK!', 'roar'], ['IT CRACKS!', 'no'], ['COLD BLOOD!', 'growl'], ['HOLD THE ICE!', 'roar']], taunt: [['FREEZE!', 'laugh'], ['TOO SLOW!', 'scoff'], ['SHATTER!', 'cackle'], ['BRITTLE!', 'chuckle'], ['HA!', 'laugh'], ['ICE AND BONE!', 'growl']] },
   { k: .7, col: '#ffc08a', last: 'NOT AGAIN...', cry: [['MY FORGE!', 'roar'], ['RAAAGH!', 'no'], ['IT BREAKS!', 'no'], ['MORE FIRE!', 'roar'], ['TO THE NEXT!', 'growl'], ['UNMADE!', 'no']], taunt: [['BURN!', 'laugh'], ['ASHES!', 'growl'], ['MELT!', 'chuckle'], ['HOTTER!', 'cackle'], ['SOFT METAL!', 'scoff'], ['HA HA!', 'laugh']] },
@@ -6460,7 +6460,7 @@ function startWarlord(force) {
     const j = addUnit(beetles, clamp(ox, -LANE + .4, LANE - .4), WL.z + oz, big ? cfg.stagHp * 1.5 : cfg.beetleHp * 2.5, big ? 2.2 : 1, WL.sp, 0, big);
     if (j >= 0) beetles.kind[j] = 0;
   }
-  if (!G.sim && !G.cine) { if (!DIR.s) toastMsg(WL.def.title.toUpperCase(), wlName(), { live: true, name: true }); if (!save.wardTip && WL.def.move !== 'barrage') toastMsg((inHall() ? 'WALL' : 'CASTLE') + ' SHIELDED!', 'Defeat ' + wlName() + ' to break the shield', { ok: () => WL.alive, on: () => { save.wardTip = 1; persist(); } }); kingVoice("roar", .8); tone(70, 1, 'sawtooth', .08, .5); noise(.9, .14, 'lowpass', 700, 120); if (G.level > LAP_LEN && WL.def.move === 'barrage') { const f = popText(['I WORK FOR HIM NOW?!', 'MY OWN THRONE. MY OWN!', 'DEMOTED! ME!', 'HE KEEPS IT POLISHED...'][Math.floor(roadN(G.level) / 50) % 4], 0, 8.4, FORT_Z, '#e070ff'); if (f) f.hold = 1.6; } }
+  if (!G.sim && !G.cine) { if (!DIR.s) toastMsg(WL.def.title.toUpperCase(), wlName(), { live: true, name: true }); if (!save.wardTip && WL.def.move !== 'barrage') toastMsg((inHall() ? 'WALL' : 'GATE') + ' SHIELDED!', 'Defeat ' + wlName() + ' to break the shield', { ok: () => WL.alive, on: () => { save.wardTip = 1; persist(); } }); kingVoice("roar", .8); tone(70, 1, 'sawtooth', .08, .5); noise(.9, .14, 'lowpass', 700, 120); if (G.level > LAP_LEN && WL.def.move === 'barrage') { const f = popText(['I WORK FOR HIM NOW?!', 'MY OWN THRONE. MY OWN!', 'DEMOTED! ME!', 'HE KEEPS IT POLISHED...'][Math.floor(roadN(G.level) / 50) % 4], 0, 8.4, FORT_Z, '#e070ff'); if (f) f.hold = 1.6; } }
 }
 function hurtWarlord(d) {
   if (!WL.alive) return; if (WL.phase && WL.state === 'recover') d *= 2; if (G.bn.breaker) d *= 1.3; if (G.hornT > 0) d *= 1.35; WL.hp -= d; WL.flash = 1;
@@ -6633,7 +6633,7 @@ function startCaptain() {
   if (capEntrance(boom)) return; boom(); capAnnounce();
 }
 function capAnnounce() { const w = CAP.w;
-  if (!G.sim) { toastMsg(wlName(WARLORDS[w], 0) + "'S CAPTAIN", CAP.def.name, { live: true, name: true }); if (!save.wardTip) toastMsg((inHall() ? 'WALL' : 'CASTLE') + ' SHIELDED!', 'Beat ' + CAP.def.name + ' to break the shield', { ok: () => CAP.alive, on: () => { save.wardTip = 1; persist(); } }); holdHead(_kv); popText('CRUSH THEM!', _kv.x, _kv.y + 1.5, _kv.z + 1, wallSay().col); kingVoice('roar', .8); }
+  if (!G.sim) { toastMsg(wlName(WARLORDS[w], 0) + "'S CAPTAIN", CAP.def.name, { live: true, name: true }); if (!save.wardTip) toastMsg((inHall() ? 'WALL' : 'GATE') + ' SHIELDED!', 'Beat ' + CAP.def.name + ' to break the shield', { ok: () => CAP.alive, on: () => { save.wardTip = 1; persist(); } }); holdHead(_kv); popText('CRUSH THEM!', _kv.x, _kv.y + 1.5, _kv.z + 1, wallSay().col); kingVoice('roar', .8); }
 }
 /* (v202as24/26) each captain's entrance: the battle holds still and the camera glides from the battle view to the castle gate, he makes
    his own entrance, raises his weapon, his name goes up and his shield rises; the camera glides back to exactly the battle view and the
@@ -6701,7 +6701,7 @@ function capEntrance(boom) {
       if (once('calm', T.out - .1)) { CAP.pose = 'walk'; dirTitle(); }
       if (once('word', T.out + .4)) { holdHead(_kv); popText('CRUSH THEM!', _kv.x, _kv.y + 1.5, _kv.z + 1, wallSay().col); }
     },
-    done: () => { reset(); if (!save.wardTip) toastMsg((inHall() ? 'WALL' : 'CASTLE') + ' SHIELDED!', 'Beat ' + CAP.def.name + ' to break the shield', { ok: () => CAP.alive, on: () => { save.wardTip = 1; persist(); } }); },
+    done: () => { reset(); if (!save.wardTip) toastMsg((inHall() ? 'WALL' : 'GATE') + ' SHIELDED!', 'Beat ' + CAP.def.name + ' to break the shield', { ok: () => CAP.alive, on: () => { save.wardTip = 1; persist(); } }); },
     abort: reset };
   dirStart(s); return true;
 }
@@ -7313,11 +7313,11 @@ const _vel = new THREE.Vector3(), _zero = new THREE.Vector3(), _up = new THREE.V
 // floating numbers over the 3D scene (gate gains)
 const floats = [];
 // owner (a gate) keeps one label alive and updates it in place, so a busy gate shows one growing number instead of a stack
-const SAY_INK = { '#ff9a8a': '#b42a1e', '#ffe08a': '#b0700a', '#bff2ff': '#2a6fb4', '#ffc08a': '#c44c18', '#e0a0ff': '#6c34b0', '#e070ff': '#6c34b0' };
+const SAY_INK = { '#ff9a8a': '#b42a1e', '#ffe08a': '#b0700a', '#bff2ff': '#2a6fb4', '#ffc08a': '#c44c18', '#e0a0ff': '#6c34b0', '#e070ff': '#6c34b0', /* (v202as59) and in the fights: each warlord's own colour, STUNNED!/OPEN!, the King's NO..., SHIELDED, and the damage numbers */ '#ff4a3a': '#b42a1e', '#ffc62b': '#b0700a', '#8fe6ff': '#2a6fb4', '#ff7a1a': '#c44c18', '#c040ff': '#6c34b0', '#c060ff': '#6c34b0', '#ffe680': '#b0700a', '#ff8af0': '#6c34b0', '#d070ff': '#6c34b0', '#ffd23f': '#b0700a' };
 function popText(txt, x, y, z, col, owner) {
   if (owner && owner.f && owner.f.owner === owner && owner.f.t > .15) { const f = owner.f; f.el.textContent = txt; f.t = .7; f.y = y; { const b = f.el.classList.contains('bump'); f.el.classList.toggle('bump', !b); f.el.classList.toggle('bump2', b); } /* restart the bump by swapping twin animations (no forced layout) */ return f; }
   let f = floats.find(q => q.t <= 0); if (!f) { if (floats.length >= 5) return; const el = GHUD ? GHUD.stub() : document.createElement('div'); if (!GHUD) { el.className = 'float'; $('floats').appendChild(el); } f = { el }; floats.push(f); }
-  f.el.textContent = txt; f.el.style.color = PA.on && PAPER === 'a' ? (/^#fff(fff)?$/i.test(col || '') ? '#8a2a1a' : SAY_INK[(col || '').toLowerCase()] || col) : col; /* (v202as57) on paper a warlord's shout is in a deep shade of his colour: the pale night-UI tints vanished into the cream rim and the cream castles */ f.el.classList.toggle('gate', !!owner); f.x = x; f.y = y; f.z = z; f.t = .7; f.hold = 0; f.owner = owner || null; if (owner) owner.f = f; return f;
+  f.el.textContent = txt; f.el.style.color = PA.on && PAPER === 'a' ? (/^#fff(fff)?$/i.test(col || '') ? '#8a2a1a' : SAY_INK[(col || '').toLowerCase()] || col) : col; /* (v202as57) on paper a warlord's shout is in a deep shade of his colour: the pale night-UI tints vanished into the cream rim and the cream castles */ f.el.classList.toggle('gate', !!owner); if (!owner) for (let k = 0; k < 3; k++) { const o = floats.find(q => q !== f && q.t > .2 && !q.owner && Math.abs(q.x - x) < 3 && Math.abs(q.z - z) < 3.5 && Math.abs(q.y - y) < 1.15); if (!o) break; y = o.y + 1.2; } /* (v202as59) two shouts at once stack instead of printing over each other (OPEN! landed on WEAK!) */ f.x = x; f.y = y; f.z = z; f.t = .7; f.hold = 0; f.owner = owner || null; if (owner) owner.f = f; return f;
 }
 const STAG_TINT = new THREE.Color(.78, .62, .7), WHITE = new THREE.Color(1, 1, 1);
 const hopOf = (p, i) => Math.abs(Math.sin(G.t * (p.big[i] ? 5.5 : 9) + p.ph[i]));
@@ -8040,7 +8040,7 @@ function lose() {
   if (!G.sim) { mission("fired", G.fired - (G.firedSent || 0)); mission("kills", (G.kills || 0) - (G.killsSent || 0)); }
   save.fails = (save.fails || 0) + 1; persist();
 }
-const TGT = () => inHall() ? 'wall of bone' : 'castle', HALL_WIN = ['the wall of bone is broken', 'his guard is scattered', 'one step nearer the throne', 'the horde is routed'];
+const TGT = () => inHall() ? 'wall of bone' : 'gate', HALL_WIN = ['the wall of bone is broken', 'his guard is scattered', 'one step nearer the throne', 'the horde is routed'];
 const WIN_LINES = ["his gate has fallen", "his walls came tumbling down", "another gate lies in ruins", "the horde is routed"], LOSE_LINES = ["the horde broke through", "your camp was overrun", "the skeletons swarmed your walls"], LOSE_HALL = ["the horde broke through", "your line was overrun", "the skeletons swarmed your ranks"];
 // tips for a lost level: only about things that were in it
 const loseTips = () => { const c = G.cfg, n = G.level, g = c.gates; return ['Steer through the biggest × gates', 'Tap SEND as soon as the meter fills', g.some(q => q.arm != null) && 'Weapon gates make every soldier stronger', g.some(q => q.add) && 'Hit the +N gates while they are lit', g.some(q => q.k < 1) && 'Steer around the red gates', n >= 4 && 'Keep your army out of the red circles', c.charge && 'Block charging brutes: steer into the red lane', c.saws.length && 'Steer around the bone saw', c.bombs && 'Steer around the bomb skeletons'].filter(Boolean); };
