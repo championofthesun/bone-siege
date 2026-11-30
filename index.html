@@ -5553,7 +5553,7 @@ function psStart(key = 0, snap0, cont) { gameEl.classList.add('pson'); // (v202a
   }
   PS.tap = () => { if (!PS.on || PS.t < 2.8 || PT.on || PS.flip) return; if (PS.shown < 1) PS.full = true; else if (PS.T.shred != null && !PS.torn) psTear(true); else if (!PS.turnAt) psTurn(); };
   window.addEventListener('pointerdown', PS.tap);
-  PS.ready = true;
+  PS.ready = true; if (cont) psTick(0); /* (v202as55) the next page is set up before its first frame: it drew one frame from straight above, the old screen-wide page and the pieces lying flat showing, as a flash between the turns */
 }
 function psLayout() { // the story set in lines on the page once, with a big drop cap; then only the first n letters are drawn
   const c = PS.tc, x = c.getContext('2d'), w = c.width, h = c.height, all = PS.T.txt.join(' '), body = all.slice(1);
