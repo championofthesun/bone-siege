@@ -469,7 +469,7 @@ svg.ico.sm{width:18px;height:18px}
 @media (prefers-reduced-motion:reduce){.paper .story-card.pa .story-art{animation:none}}
 /* (v202as46) the boss card on the same parchment scroll as Pause and the results: his name on the ribbon, his picture framed on the parchment (it was a stack of rounded cream cards, the one card in the game not on the scroll) */
 .paper #story{background:radial-gradient(ellipse at 50% 45%,rgba(36,20,8,.3),rgba(36,20,8,.7))}
-.paper .story-card{--cw:min(92vw,380px,calc((100vh - 40px) * .62));position:relative;width:var(--cw);border-radius:0;background:none;box-shadow:none;border-style:solid;border-width:calc(var(--cw) * .2312) calc(var(--cw) * .1105) calc(var(--cw) * .131);border-image:url(models/paper/a/ui/scroll_ribbon.webp) 23.04% 11.05% 13.05% 11.05% fill/calc(var(--cw) * .2312) calc(var(--cw) * .1105) calc(var(--cw) * .131) stretch;padding:2px 14px 8px;filter:drop-shadow(3px 0 0 #fffaee) drop-shadow(-3px 0 0 #fffaee) drop-shadow(0 3px 0 #fffaee) drop-shadow(0 -3px 0 #fffaee) drop-shadow(0 0 1px rgba(90,60,30,.7)) drop-shadow(0 14px 16px rgba(30,15,4,.5))}
+.paper .story-card{--cw:min(92vw,380px,calc((100vh - 40px) * .62));position:relative;width:var(--cw);border-radius:0;background:none;box-shadow:none;border-style:solid;border-width:calc(var(--cw) * .2312) calc(var(--cw) * .1105) calc(var(--cw) * .131);border-image:url(models/paper/a/ui/scroll_rim.webp) 215 109 127 109 fill/calc(var(--cw) * .24487) calc(var(--cw) * .12417) calc(var(--cw) * .14462)/calc(var(--cw) * .013668) stretch;padding:2px 14px 8px;filter:drop-shadow(0 14px 16px rgba(30,15,4,.5))}
 .paper .story-card .story-name,.paper .story-card.art .story-name{position:absolute;top:calc(var(--cw) * -.2312);left:calc(var(--cw) * -.1105);width:var(--cw);height:calc(var(--cw) * .2312);margin:0;display:flex;align-items:center;justify-content:center;font-family:var(--pk-fell)!important;font-weight:800;letter-spacing:.2px;color:#fff4d8;-webkit-text-stroke:0;text-shadow:0 2px 0 #5a1010;font-size:calc(var(--cw) * .12);z-index:2}
 .paper .story-card .story-art{margin:0;align-self:stretch;border-radius:4px;border:1.5px solid #8a5a2a;box-shadow:0 0 0 3px rgba(255,250,234,.7),0 3px 6px rgba(40,20,5,.3);-webkit-mask-image:none;mask-image:none}
 .paper .story-card .story-title{margin-top:8px;font-family:var(--pk-fell);font-style:italic;font-weight:400;font-size:18px;color:#6b4426}
@@ -543,7 +543,7 @@ svg.ico.sm{width:18px;height:18px}
 #game.paper #result{background:radial-gradient(ellipse 95% 70% at 50% 40%,rgba(36,20,8,.08),rgba(36,20,8,.58))!important;justify-content:flex-start}
 #game.paper #result::after,.paper #result .res-rays,.paper #result .res-hero{display:none!important}
 #game.paper #result{container-type:inline-size}
-#game.paper #result .res-slip{--cw:min(88vw,400px);display:flex;flex-direction:column;align-items:center;gap:7px;position:relative;width:var(--cw);margin-top:calc(env(safe-area-inset-top) + 9vh);border-style:solid;border-width:calc(var(--cw) * .2312) calc(var(--cw) * .1105) calc(var(--cw) * .131);border-image:url(models/paper/a/ui/scroll_ribbon.webp) 23.04% 11.05% 13.05% 11.05% fill/calc(var(--cw) * .2312) calc(var(--cw) * .1105) calc(var(--cw) * .131) stretch;filter:drop-shadow(3px 0 0 #fffaee) drop-shadow(-3px 0 0 #fffaee) drop-shadow(0 3px 0 #fffaee) drop-shadow(0 -3px 0 #fffaee) drop-shadow(0 0 1px rgba(90,60,30,.7)) drop-shadow(0 16px 18px rgba(30,15,4,.5));padding:2px 16px 6px} /* (v202as) the ribbon is part of the scroll now; the text keeps clear of its edges */
+#game.paper #result .res-slip{--cw:min(88vw,400px);display:flex;flex-direction:column;align-items:center;gap:7px;position:relative;width:var(--cw);margin-top:calc(env(safe-area-inset-top) + 9vh);border-style:solid;border-width:calc(var(--cw) * .2312) calc(var(--cw) * .1105) calc(var(--cw) * .131);border-image:url(models/paper/a/ui/scroll_rim.webp) 215 109 127 109 fill/calc(var(--cw) * .24487) calc(var(--cw) * .12417) calc(var(--cw) * .14462)/calc(var(--cw) * .013668) stretch;filter:drop-shadow(0 16px 18px rgba(30,15,4,.5));padding:2px 16px 6px} /* (v202as) the ribbon is part of the scroll now; the text keeps clear of its edges */
 @supports (width:1cqw){#game.paper #result .res-slip{--cw:min(88cqw,400px)} #game.paper #result .res-sub{font-size:clamp(15px,4.9cqw,19.5px)!important} #game.paper #result .res-hint{font-size:clamp(12px,3.9cqw,15.5px)!important;white-space:nowrap} #game.paper #result .res-prog span{font-size:clamp(13px,4.1cqw,17px)!important}} /* (narrow phones: the lines fit the parchment) */
 #game.paper #result.on .res-slip{animation:slipIn .62s cubic-bezier(.2,1.2,.4,1) both}
 @keyframes slipIn{from{transform:translateY(-34px) scale(.92) rotate(-2deg);opacity:0}}
@@ -566,7 +566,7 @@ svg.ico.sm{width:18px;height:18px}
 .rb{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 2px 6px;border:0;border-radius:6px;background:rgba(255,250,234,.14);box-shadow:inset 0 0 0 1.5px rgba(176,138,90,.5);cursor:pointer;color:var(--pk-ink);animation:rbIn .4s cubic-bezier(.2,1.5,.4,1) both;transition:transform .2s,opacity .2s,box-shadow .2s}
 @keyframes rbIn{from{transform:translateY(10px) scale(.85);opacity:0}}
 .rb em{width:100%;aspect-ratio:1;display:block}.rb em img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;display:block}.rb em svg{width:60%;height:60%;margin:20%}
-.rb b{font-family:'Lilita One',sans-serif;font-weight:400;font-size:13px;line-height:1.05;color:var(--pk-red);text-align:center}
+.rb b{font-family:'Lilita One',sans-serif;font-weight:400;font-size:13px;line-height:1.05;color:var(--pk-red);text-align:center}.rb b{display:block;white-space:nowrap;max-width:none}.paper .rb-row{gap:4px;width:calc(100% + 20px);margin:0 -10px}
 .rb span{font-size:10px;font-weight:600;line-height:1.15;text-align:center;color:var(--pk-ink2);overflow-wrap:anywhere}
 .rb:focus-visible{outline:2px solid #2f5fa8;outline-offset:2px}
 .rb.took{transform:scale(1.06);box-shadow:inset 0 0 0 2.5px #c99232,0 0 14px rgba(232,184,74,.75)}.rb.gone{opacity:.25;transform:scale(.94)}
@@ -577,7 +577,8 @@ svg.ico.sm{width:18px;height:18px}
 #game.paper #result.tight .res-stars{margin-top:0}.paper #result.tight .res-stars img.seal{width:40px}.paper #result.tight .res-stars img.seal:nth-of-type(2){width:52px}
 .paper #result.tight .res-sub{line-height:1.2}.paper #result.tight .res-coins{font-size:34px;margin-top:0}.paper #result.tight .res-coins::after{width:32px;height:32px}
 #game.paper #result.tight #resBoons{margin:0 0 2px;gap:3px}
-#game.paper #result.tight .spacer{flex:0 0 clamp(10px,3vh,26px);min-height:0}#game.paper #result.tight .stack{gap:9px}
+#game.paper #result.tight .spacer{flex:0 0 clamp(10px,3vh,26px);min-height:0}#game.paper #result .stack{margin-top:auto;margin-bottom:calc(env(safe-area-inset-bottom) + 16px)} /* (v202as49: the buttons keep their place at the foot of the screen: they sat under the scroll and jumped down when the power-up pictures arrived and the scroll grew) */
+#game.paper #result.tight .stack{gap:9px}
 #game.paper #result.tight .stack .btn.big{border-width:12px 28px!important;font-size:24px;white-space:nowrap}#game.paper #result.tight .stack .btn.big.sm{font-size:clamp(15px,5.6cqw,20px)}
 #game:has(#result.on.tight) #audBtns{visibility:hidden} /* (v202as31: on a compact results card they would sit on its ribbon; the pause card has them) */
 /* the HUD bars (desktop and page HUD): the painted wooden bar, its parchment trough, a watercolour fill */
@@ -644,7 +645,7 @@ svg.ico.sm{width:18px;height:18px}
 /* Pause: a slip of parchment over the board */
 .paper #pause{background:radial-gradient(ellipse at 50% 45%,rgba(36,20,8,.25),rgba(36,20,8,.66))}
 #game.paper #pause{container-type:inline-size}
-.paper .pause-card{--cw:min(94vw,400px);position:relative;width:var(--cw);border-style:solid;border-width:calc(var(--cw) * .2312) calc(var(--cw) * .1105) calc(var(--cw) * .131);border-image:url(models/paper/a/ui/scroll_ribbon.webp) 23.04% 11.05% 13.05% 11.05% fill/calc(var(--cw) * .2312) calc(var(--cw) * .1105) calc(var(--cw) * .131) stretch;padding:4px 16px 8px;filter:drop-shadow(3px 0 0 #fffaee) drop-shadow(-3px 0 0 #fffaee) drop-shadow(0 3px 0 #fffaee) drop-shadow(0 -3px 0 #fffaee) drop-shadow(0 0 1px rgba(90,60,30,.7)) drop-shadow(0 14px 16px rgba(30,15,4,.5))} /* (a cream cut-out edge, like the pieces on the board) */ /* (v202as) the results scroll, ribbon and all */
+.paper .pause-card{--cw:min(94vw,400px);position:relative;width:var(--cw);border-style:solid;border-width:calc(var(--cw) * .2312) calc(var(--cw) * .1105) calc(var(--cw) * .131);border-image:url(models/paper/a/ui/scroll_rim.webp) 215 109 127 109 fill/calc(var(--cw) * .24487) calc(var(--cw) * .12417) calc(var(--cw) * .14462)/calc(var(--cw) * .013668) stretch;padding:4px 16px 8px;filter:drop-shadow(0 14px 16px rgba(30,15,4,.5))} /* (a cream cut-out edge, like the pieces on the board: v202as49 painted into scroll_rim.webp, smooth at any size; the four stacked offset shadows made stair-steps on the curves on a laptop) */ /* (v202as) the results scroll, ribbon and all */
 @supports (width:1cqw){.paper .pause-card{--cw:min(94cqw,400px)}}
 .paper .pause-card .stack .btn{white-space:nowrap;font-size:calc(var(--cw) * .068)} /* (one line each, on a narrow phone too) */
 .paper .pause-card .res-title{position:absolute;top:calc(var(--cw) * -.2312);left:calc(var(--cw) * -.1105);width:var(--cw);height:calc(var(--cw) * .2312);margin:0;display:flex;align-items:center;justify-content:center;font-family:var(--pk-fell)!important;color:#fff4d8!important;-webkit-text-stroke:0!important;text-shadow:0 2px 0 #5a1010!important;font-size:calc(var(--cw) * .12)}
@@ -804,6 +805,7 @@ svg.ico.sm{width:18px;height:18px}
 #dk .dk-desk::after,#dk .dk-desk::before,#dk .dk-front::after{animation-delay:var(--ad,0s)}
 /* (v202as37) the glow behind the book is ONE flat layer over the whole screen: painted on the tilted desk, the desk's far edge showed as a flat band across the top */
 #dk .dk-desk,#loading .dk-desk{display:none!important}
+#game,#dk,#loading{text-wrap:pretty} /* (v202as49: browsers that can, avoid short last lines everywhere) */
 #dk,#loading:not(.tapgo){background:radial-gradient(ellipse 78% 56% at 50% 45%,#5a3473 0%,#3c2559 32%,#21153b 62%,#110c20 100%)!important}
 #dk .dk-world,#loading .dk-world{z-index:1}
 #dk::before,#loading:not(.tapgo)::before{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse 44% 26% at 50% 46%,rgba(255,206,130,.26),rgba(255,180,90,.08) 50%,rgba(255,170,80,0) 72%);animation:dkCandle 3.2s ease-in-out infinite alternate}
@@ -832,6 +834,7 @@ svg.ico.sm{width:18px;height:18px}
 /* the pause list: each boon a clear round picture, cropped inside its painted ring */
 .paper #pauseBoons em{width:52px!important;height:52px!important;border-radius:50%!important;background:#fffaf0!important;box-shadow:0 0 0 2px #c99232,0 2px 4px rgba(60,30,8,.3)!important;overflow:hidden}
 .paper #pauseBoons em img{transform:scale(1.32);object-fit:cover}
+.bico{display:block;width:100%;aspect-ratio:1;border-radius:50%;position:relative;background:radial-gradient(circle at 38% 30%,var(--c1),var(--c2) 80%);box-shadow:inset 0 0 0 2px rgba(255,250,234,.5),inset 0 -5px 0 rgba(0,0,0,.12)}.bico::after{content:'';position:absolute;inset:22%;background:#fffaee;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}.boon em .bico{width:100%;max-width:118px}
 .paper #pauseBoons div{gap:13px!important;font-size:14px!important}
 .paper #pauseBoons b{font-size:17px!important;margin-bottom:1px}
 /* (v202as23) the pause card's power-ups: a grid of icons, tap one to read it; nothing scrolls */
@@ -877,6 +880,7 @@ svg.ico.sm{width:18px;height:18px}
 #game.papermenu #map .mcard{flex:1 1 0!important;align-items:center!important;padding-bottom:0!important}
 #game.papermenu #map .mcard>div:not(.emb){width:min(54%,228px);box-sizing:border-box;flex:none}
 #game.papermenu #map .mcard{position:relative}
+#game.papermenu #map .mcard b{font-size:clamp(15px,4.4vw,18px)!important;white-space:nowrap}#game.papermenu #map .mcard span{white-space:nowrap}#game.papermenu #map .mcard>div:not(.emb){padding-right:22px}#game.papermenu #map .mcard:has(>i:not(.lkp))>div:not(.emb){padding-right:38px} /* (v202as49: each world's name on one line, clear of the badge pinned on the label's edge: on a small phone "Sunscorch Dunes" broke in two and the 1/10 badge covered "Meadow Road") */
 #game.papermenu #map .mcard>i{position:absolute!important;left:calc(24px + min((100% - 36px) * .54, 228px));top:50%;margin:0!important;transform:translate(-50%,-50%)} /* (the status badge is pinned on the label's right edge: one straight column for every world) */
 #game.papermenu #map .mcard.here>i{animation:herePulseC 1.6s ease-in-out infinite!important}
 #game.papermenu #map .mcard.here:active>i{transform:translate(-50%,-44%)}
@@ -5556,7 +5560,7 @@ function psLayout() { // the story set in lines on the page once, with a big dro
     x.font = `italic ${fs}px ${PS_SERIF}`; lines = []; let line = '', start = 1, lineNo = 0; const words = body.split(' ');
     const maxW = k => w - (k < 2 ? cap() + fs * .16 : 0) - 8;
     for (const wd of words) { const tryL = line ? line + ' ' + wd : wd; if (x.measureText(tryL).width > maxW(lineNo) && line) { lines.push({ s: line, at: start }); start += line.length + 1; line = wd; lineNo++; } else line = tryL; }
-    lines.push({ s: line, at: start }); if (lines.length * fs * 1.28 <= h - fs * 1.1) break; fs = Math.round(fs * .93);
+    lines.push({ s: line, at: start }); { const L = lines.length, last = lines[L - 1], prev = lines[L - 2]; if (L > 1 && !last.s.includes(' ') && prev.s.includes(' ')) { const cut = prev.s.lastIndexOf(' '), mv = prev.s.slice(cut + 1), ns = mv + ' ' + last.s; if (x.measureText(ns).width <= maxW(L - 1)) { prev.s = prev.s.slice(0, cut); last.s = ns; last.at = prev.at + prev.s.length + 1; } } } /* (v202as49: never one word alone on the last line: the word before it comes down too) */ if (lines.length * fs * 1.28 <= h - fs * 1.1) break; fs = Math.round(fs * .93);
   }
   PS.lay = { fs, lines, cap: cap(), all };
 }
@@ -8052,8 +8056,10 @@ function paResult(won) {
       el.innerHTML = `<em>${boonPic(b)}</em><b>${b.name}</b><span>${b.c === 'send' && !palReady() ? b.d.replace(/^Rowan/, 'The Champion').replace('Rowan', 'the Champion') : b.c === 'send' && squireRides() ? b.d.replace('Rowan', 'Your squire') : b.d}</span>`;
       el.onclick = () => { if (G.rbDone) return; G.rbDone = true; boonTake(save, q.n, b.id); save.boonDue = null; persist(); audio(); smp('boon', .22, 0); buzz(30); el.classList.add('took'); for (const o of row.children) if (o !== el) o.classList.add('gone'); $('result').classList.remove('rbwait'); };
       row.appendChild(el); });
+    requestAnimationFrame(() => { const bs = [...row.querySelectorAll('.rb b')]; bs.forEach(fitName); const m = Math.min(...bs.map(b => parseFloat(getComputedStyle(b).fontSize))); bs.forEach(b => { b.style.fontSize = m + 'px'; }); }); // (v202as49) each name on one line, a little smaller when it must be
   }
 }
+function fitName(el) { el.style.fontSize = ''; let fs = parseFloat(getComputedStyle(el).fontSize); const room = el.parentElement.clientWidth - 4; while (el.scrollWidth > room && fs > 9.5) { fs -= .5; el.style.fontSize = fs + 'px'; } }
 function resFit() { // (v202as30) fit the whole results screen on a short phone: no scrolling to find the button
   const R = $('result'); if (!R.classList.contains('on') || !paperUI()) return; const S = R.querySelector('.res-slip'); R.classList.remove('tight'); S.style.zoom = ''; S.style.removeProperty('--cw');
   const over = () => R.scrollHeight > R.clientHeight; if (!over()) return; R.classList.add('tight'); const w = S.offsetWidth;
@@ -8630,7 +8636,8 @@ function boonOffer(sv, n, rnd) { // three to choose from after winning level n: 
 function boonTake(sv, n, id) { const w = boonWorld(n + 1); if (!sv.boons || sv.boons.w !== w) sv.boons = { w, list: [] }; if (id && !sv.boons.list.includes(id)) sv.boons.list.push(id); }
 const BOON_VB = { 'i-crown': '0 0 40 24', 'i-horse': '0 0 48 44' }, BOON_CH = { eager: 1, horn: 1 }, boonNoArt = {};
 const boonSrc = b => (paperUI() ? 'models/paper/a/boon/' : 'models/boon/') + b.id + (BOON_CH[b.id] && !palReady() ? 'C' : '') + '.webp', boonIco = b => `<svg viewBox="${BOON_VB[b.ico] || '0 0 24 24'}"><use href="#${b.ico}"/></svg>`;
-const boonPic = b => boonNoArt[b.id] ? boonIco(b) : `<img src="${boonSrc(b)}" alt="" draggable="false" data-boon="${b.id}">`;
+const BICO_C = { gate: ['#e7b44a', '#9a6512'], army: ['#6bb57a', '#2d6a3a'], cannon: ['#e8875a', '#94401a'], send: ['#6b9be0', '#2c4f94'], camp: ['#9aa9c0', '#4a5874'] };
+const boonPic = b => paperUI() ? `<i class="bico" style="--m:url(models/paper/a/boon/ico/${b.id}.webp);--c1:${BICO_C[b.c][0]};--c2:${BICO_C[b.c][1]}"></i>` : boonNoArt[b.id] ? boonIco(b) : `<img src="${boonSrc(b)}" alt="" draggable="false" data-boon="${b.id}">`; // (v202as49) on paper each power-up is one bold cream symbol on a flat disc in its kind's colour (Sterling: the painted medallions were too busy; camp is slate, not purple, which is the skeletons' colour)
 document.addEventListener('error', e => { const k = e.target.dataset && e.target.dataset.art; if (k) { artNo[k] = 1; e.target.outerHTML = artFb[k] || ''; return; } const id = e.target.dataset && e.target.dataset.boon; if (id) { boonNoArt[id] = 1; e.target.outerHTML = boonIco(BOON_BY[id]); } }, true);
 function boonDue(n) { // won level n: what is on offer is kept, so closing the game doesn't lose or change it
   if (G.practice || n < 2 || n >= LAP_LEN && false) return false; boonTake(save, n, null); const ids = boonOffer(save, n, mulberry(n * 7919 + (save.wins || 0) * 31 + 5)); if (ids.length < 2) return false; save.boonDue = { n, ids }; for (const id of ids) new Image().src = boonSrc(BOON_BY[id]); return true;
@@ -9069,6 +9076,13 @@ async function practiceBoss(w) {
   if (PAPER === 'a') await paPre();
   if (!G.practice) G.practiceKeep = JSON.stringify(save); G.practice = true; save.level = clamp(w, 1, 99) * WORLD_LEN; save.fails = 0; $('bossRow').hidden = true; startPlay();
 }
+// (v202as49) no orphan words anywhere: the last two words of any line of text of three words or more are tied together, so one word never sits on a line of its own (also text written later)
+(() => { const NB = '\u00a0', SKIP = /^(SCRIPT|STYLE|TEXTAREA|INPUT|CANVAS|svg|text|textPath)$/;
+  const fix = n => { const t = n.nodeValue; if (!t || t.length < 12 || t.indexOf(' ') < 0) return; const p = n.parentNode; if (!p || SKIP.test(p.nodeName) || (p.closest && p.closest('svg,.bt-t'))) return;
+    if (t.trim().split(/\s+/).length < 3) return; const m = /(\S+) +(\S+)(\s*)$/.exec(t); if (!m || m[1].length + m[2].length > 18) return; n.nodeValue = t.slice(0, m.index) + m[1] + NB + m[2] + m[3]; };
+  const walk = r => { if (r.nodeType === 3) return fix(r); if (r.nodeType !== 1 || SKIP.test(r.nodeName)) return; const w = document.createTreeWalker(r, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) fix(n); };
+  walk(document.body); new MutationObserver(ms => { for (const m of ms) { if (m.type === 'characterData') fix(m.target); else m.addedNodes.forEach(walk); } }).observe(document.body, { subtree: true, childList: true, characterData: true });
+})();
 const fontsReady = document.fonts && document.fonts.load
   ? Promise.race([Promise.all([document.fonts.load('40px "Lilita One"'), document.fonts.load('600 16px Fredoka')]).catch(() => {}), new Promise(r => setTimeout(r, 1800))])
   : Promise.resolve();
