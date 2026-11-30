@@ -510,7 +510,7 @@ svg.ico.sm{width:18px;height:18px}
 #game.papermenu #menuArt{display:none}
 #game.papermenu #menu{background:#f8e5c2 var(--ptgrain)!important}
 #game.papermenu .dock{background:none}
-#game.papermenu #menu::before{content:'';position:absolute;left:50%;bottom:17%;width:min(86%,460px);aspect-ratio:1000/753;transform:translateX(-50%);background:url(models/paper/a/title_vignette.webp) center bottom/contain no-repeat;z-index:-1;pointer-events:none}
+#game.papermenu #menu::before{content:'';position:absolute;left:50%;bottom:17%;width:min(86%,460px);aspect-ratio:1000/753;transform:translateX(-50%);background:url(models/paper/a/title_vignette.webp) center bottom/contain no-repeat;z-index:-1;pointer-events:none}#game.papermenu #menu[data-w='1']::before{background-image:url(models/paper/a/w2/title.webp)}#game.papermenu #menu[data-w='2']::before{background-image:url(models/paper/a/w3/title.webp)}#game.papermenu #menu[data-w='3']::before{background-image:url(models/paper/a/w4/title.webp)}#game.papermenu #menu[data-w='4']::before{background-image:url(models/paper/a/w5/title.webp)} /* (v202as63) the title page shows the land you are in: your camp before Sek-Ra's, Hrimgar's, Magmaw's and the Bone King's gate */
 #game.papermenu #menu::after,#game.paper #result::after{content:'';position:absolute;inset:0;z-index:-2;pointer-events:none;border-style:solid;border-width:var(--tpt,90px) var(--tps,80px);border-image:url(models/paper/a/title_frame.webp) 13% 21% 13% 21% fill;border-image-width:var(--tpt,90px) var(--tps,80px)}
 #game.papermenu .logo{filter:drop-shadow(0 4px 0 rgba(74,44,20,.35))}
 #game.papermenu .tag{color:#4d2c63;text-shadow:none} /* (v202as44: the bosses wear the logo's purple, on the trail's last stop and the Boss pill, and the tagline is in its ink: the logo's purple was nowhere else on the page) */
@@ -816,6 +816,7 @@ svg.ico.sm{width:18px;height:18px}
 /* (v202as57) the world's name and the warlord's name on the red ribbon */
 #game #dirT b.rib,#game #toast b.rib{display:block!important;position:relative;width:min(88vw,370px);aspect-ratio:3/1;margin:0 auto;padding:0!important;border:0!important;border-radius:0!important;clip-path:none!important;background:url(models/paper/a/ui/ribbon2.webp) center/100% 100% no-repeat!important;color:#fff4d8!important;-webkit-text-stroke:0!important;text-shadow:0 2px 0 #5a1010!important;font-family:var(--pk-fell)!important;font-weight:800!important;font-size:44px;letter-spacing:.2px;text-transform:none!important;white-space:nowrap;filter:drop-shadow(0 5px 4px rgba(40,10,5,.35))}
 #game #toast b.rib{margin-top:2px}
+#game #dirT b.cut,#game #toast b.cut{display:block!important;width:max-content;max-width:none;margin:2px auto 0;padding:0 8px!important;border:0!important;border-radius:0!important;clip-path:none!important;background:none!important;font-family:var(--disp)!important;font-weight:400!important;font-size:64px;line-height:1.08;letter-spacing:.05em;text-transform:none!important;white-space:nowrap;color:var(--ink,#7a1f14)!important;-webkit-text-stroke:10px #fffaea!important;paint-order:stroke fill;text-shadow:none!important;filter:drop-shadow(2.5px 0 0 #4a2c14) drop-shadow(-2.5px 0 0 #4a2c14) drop-shadow(0 2.5px 0 #4a2c14) drop-shadow(0 -2.5px 0 #4a2c14)} /* (the soft shadow under them is the toast's / title's own drop-shadow) (v202as63) world and warlord names: big cut-out letters in the owner's ink, cream rim, brown edge */
 #game #dirT{bottom:9%}
 
 .paper #cine .cine-skip{top:calc(env(safe-area-inset-top) + 12px);bottom:auto;right:12px;padding:6px 14px;border-radius:999px;border:2px solid #8a5a2a;background:linear-gradient(170deg,#fffaea,#f1e0b8);box-shadow:0 3px 0 #8a5a2a;font-family:var(--disp);font-size:15px;letter-spacing:0;color:#4a2c14} /* (v202as34: the same Skip as the book's) */
@@ -1140,7 +1141,7 @@ svg.ico.sm{width:18px;height:18px}
       </g>
     </svg>
     <img class="logo-pa" src="models/paper/a/ui/logo.webp" alt="Skullstorm" draggable="false">
-    <div class="tag">Grow your army. Storm the castle.</div>
+    <div class="tag">Grow your army. Storm the gates.</div>
     <div class="lvl" id="menuLvl">Level 1</div>
     <div class="worldname" id="menuWorld"></div>
     <div class="trail" id="trail"></div><div id="boonMenu"></div>
@@ -7948,7 +7949,7 @@ function showMenu() {
   if (G.practice) { if (G.practiceKeep) save = JSON.parse(G.practiceKeep); G.practice = false; G.practiceKeep = null; save.sfx = !muted; save.mus = MUS.on; }
   openLv(false); if (G.lvPick) { G.lvPick = false; setTimeout(() => { if (G.mode === 'menu' && $('upSheet').hidden) openLv(true); }, 900); } /* (back from a test level: the list again, for the next one) */
   $('rewDot').classList.toggle('on', rewardsReady()); // back from a boss practice: your real progress returns
-  gameEl.classList.toggle('papermenu', G.worldOverride == null); /* (v202as: the Endless Road too) */ ptSizes();
+  gameEl.classList.toggle('papermenu', G.worldOverride == null); /* (v202as: the Endless Road too) */ { const tw = G.worldOverride != null ? G.worldOverride : worldOf(save.level); new Image().src = titleArt(tw); $('menu').dataset.w = tw; } ptSizes();
   { const pm = gameEl.classList.contains('papermenu'), up = $('upToggle'), pills = $('mapBtn').parentNode, dot = $('rewDot').classList.contains('on'); // (v201) the title page: Upgrades joins the pills, painted icons in place of emoji
     if (pm && up.parentNode !== pills) pills.insertBefore(up, $('rewardsBtn')); else if (!pm && up.parentNode === pills) $('boonMenu').after(up);
     $('mapBtn').innerHTML = pm ? '<img class="pi" src="models/paper/a/ui/scroll.webp" alt="">Map' : '🗺️ Map'; $('rewardsBtn').innerHTML = (pm ? '<img class="pi" src="models/paper/a/art/r_chest.webp" alt="">Rewards' : '🎁 Rewards') + '<i id="rewDot"></i>'; $('rewDot').classList.toggle('on', dot); }
@@ -7969,7 +7970,7 @@ function toastMsg(a, b, o = {}) {
   if (o.live) { TQ.unshift(q); if (G.toastT > .4 && G.toastT < 1.9) { G.toastT = .4; $('toast').classList.remove('on'); } } else TQ.push(q);
 }
 function showToast(q) {
-  $('toastN').textContent = q.a; $('toastName').textContent = q.b; $('toast').classList.toggle('tip', !q.name); $('toast').classList.add('on'); G.toastT = 3; { const nb = $('toastName'); if (q.name && q.b && paperUI()) ribTitle(nb, q.b); else { nb.classList.remove('rib'); delete nb.dataset.band; } }
+  $('toastN').textContent = q.a; $('toastName').textContent = q.b; $('toast').classList.toggle('tip', !q.name); $('toast').classList.add('on'); G.toastT = 3; { const nb = $('toastName'); if (q.name && q.b && paperUI()) cutTitle(nb, q.b); else { nb.classList.remove('rib', 'cut'); delete nb.dataset.band; nb.style.fontSize = ''; } }
   if (q.on) q.on(); if (q.snd) smp('tip', .12, 0);
 }
 function clearToasts() { TQ.length = 0; G.toastT = 0; $('toast').classList.remove('on'); }
@@ -7986,7 +7987,7 @@ function startPlay() { G.tipLv = -1; // (a retry gets its tip again)
   audio(); $('menu').classList.remove('on'); gameEl.classList.remove('overlay');
   setupLevel(save.level); G.mode = 'play'; G.hintT = save.level <= 2 ? 6 : 0; G.introT = G.sim ? 0 : INTRO_T; G.grandT = 0; { const w0 = [G.waveT, G.kingT, G.chT]; G.waveT += G.introT; G.kingT += G.introT; G.chT += G.introT; G.film = () => { [G.waveT, G.kingT, G.chT] = w0; G.introT = 0; }; } /* (the first brute charge came during the opening swoop) */
   G.sqLater = 0; maybeStory(); const film = G.oneTake ? false : arrival(); if (!film && G.sqLater) maybeStory(); if (film || G.chapterTitle || G.oneTake) G.film(); G.film = null; /* (v202k: after the opening the camera is already in place: no second swoop) */
-  $('lvlPill').textContent = G.cfg.boss ? 'Boss · ' + (save.level > LAP_LEN ? 'Road ' + roadN(save.level) : save.level) : lvName(save.level); $('lvlPill').classList.toggle('boss', G.cfg.boss);
+  $('lvlPill').textContent = G.cfg.boss ? bossName(save.level) : lvName(save.level); /* (v202as63: the boss's own name on the pill, not 'Boss · 30', Sterling) */ $('lvlPill').classList.toggle('boss', G.cfg.boss);
   if (G.worldOverride != null) toastMsg('PREVIEW', WORLDS[worldIdx].name, { name: true, fly: true });
   else if (!film && !G.oneTake && PAPER === 'a' && save.level <= WORLD_LEN * PA_WORLDS && ((save.level - 1) % WORLD_LEN === 0 || G.chapterTitle)) { const cw = Math.floor((save.level - 1) / WORLD_LEN), first = (save.level - 1) % WORLD_LEN === 0; toastMsg('CHAPTER ' + ['I', 'II', 'III', 'IV', 'V'][cw], first ? WORLDS[cw].name : WORLDS[cw].name + ' · ' + lvName(save.level), { name: true, fly: true }); G.chapterTitle = false; } /* (v201: the storybook's chapter ribbon; v202ak: each paper world its own chapter) */
   else if (!film && !G.oneTake && (save.level - 1) % (save.level > LAP_LEN ? 5 : WORLD_LEN) === 0) toastMsg(save.level > LAP_LEN ? 'THE ENDLESS ROAD' : 'WORLD ' + (Math.floor((save.level - 1) / WORLD_LEN) + 1), WORLDS[worldIdx].name, { name: true, fly: true });
@@ -8202,7 +8203,7 @@ function pauseBoonsFill() { // (v202as23) the power-ups you hold: a grid of icon
 function pauseGame() {
   cannonEngine(false); if (MELEE.gain && actx) MELEE.gain.gain.setTargetAtTime(0, actx.currentTime, .05); // the battle layer hushes with the game
   if (G.mode !== 'play' || G.paused || G.cine || G.fin || DIR.s) return; // (the intro and the finale replay can't be paused: they're short and skippable, and pausing them left them stuck)
-  G.paused = true; G.firing = false; $('pauseSub').textContent = G.cfg.boss ? 'Boss · ' + (G.level > LAP_LEN ? 'Road ' + roadN(G.level) : G.level) : lvName(G.level); pauseBoonsFill();
+  G.paused = true; G.firing = false; $('pauseSub').textContent = G.cfg.boss ? bossName(G.level) : lvName(G.level); pauseBoonsFill();
   $('pause').classList.add('on'); gameEl.classList.add('overlay'); if (actx && actx.state === 'running') actx.suspend(); pauseFit();
 }
 function pauseFit() { // (v202as31) the whole pause card on screen, no scrolling (see resFit)
@@ -8528,8 +8529,13 @@ const dP = p => typeof p === 'function' ? p() : p;
 function stageClear(on) { for (const g of G.gates) g.mesh.visible = !on; if (laneWalls) laneWalls.visible = !on; sawGroup.visible = aim.visible = !on; } // the boards, the dividers and the saws leave the picture
 function sayCap(t, who = 'The Bone King') { const e = $('sayCap'); if (!e) return; if (!t) { e.classList.remove('on'); return; } e.querySelector('i').textContent = who; e.querySelector('b').textContent = t; e.classList.add('on'); }
 const RIB_BAND = '.235 .765 .45 .306 .297 .94', ribCase = t => t.toLowerCase().replace(/(^|[\s-])\S/g, m => m.toUpperCase()), nmS = (t, lead) => { const q = ribCase(t); return lead ? q : q.replace(/^The /, 'the '); }; /* (v202as62) a name inside a sentence: Grimbald, the Carver (they were printed in capitals mid-sentence) */
+const WORLD_INK = ['#3f7a2c', '#b0700a', '#2a6fb4', '#c44c18', '#6c34b0'];
+const titleArt = w => 'models/paper/a/' + (w > 0 && w < 5 ? PA_WD[w] + 'title' : 'title_vignette') + '.webp';
+const bossName = n => nmS(wlName(WARLORDS[worldOf(n) % WARLORDS.length]), 1); /* the warlord at the end of level n's land */
+function inkOf(t) { const T = String(t).toUpperCase(); let i = WARLORDS.findIndex(d => d.name === T); if (i < 0) i = CAPTAINS.findIndex(d => d.name === T); if (i >= 0 && WARLORDS[i]) { const c = (WARLORDS[i].col || '').toLowerCase(); return SAY_INK[c] || c; } i = WORLDS.findIndex(w => w.name.toUpperCase() === T); return i >= 0 ? WORLD_INK[i % WORLD_INK.length] : /THRONE|CITADEL|BONE/.test(T) ? '#6c34b0' : '#7a1f14'; }
+function cutTitle(q, t) { /* (v202as63) a world's or a warlord's name as cut-out letters, shrunk to fit one line */ q.classList.remove('rib'); delete q.dataset.band; q.classList.add('cut'); q.textContent = ribCase(t); q.style.setProperty('--ink', inkOf(t)); q.style.fontSize = '64px'; const w = q.offsetWidth || String(t).length * 35, room = (gameEl.clientWidth || innerWidth) * .94; if (w > room) q.style.fontSize = Math.max(30, Math.floor(64 * room / w)) + 'px'; }
 function ribTitle(q, t) { q.classList.add('rib'); q.dataset.band = RIB_BAND; q.style.fontSize = ''; q.textContent = ribCase(t); bendTitle(q); } // (v202as57) a title on the game's red ribbon, its words curved along it, like Victory!, Paused and The Realm
-function dirTitle(a, b) { const e = $('dirT'); if (!a) { e.classList.remove('on'); return; } e.querySelector('i').textContent = b || ''; const q = e.querySelector('b'); if (paperUI()) { e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); ribTitle(q, a); return; } q.textContent = a; q.style.fontSize = '9vw'; q.style.fontSize = 'min(' + Math.min(17, (paperUI() ? 100 : 112) / Math.max(6, paperUI() ? a.length : a.length > 11 ? Math.max(...a.split(' ').map(w => w.length), Math.ceil(a.length / 2)) : a.length)).toFixed(1) + 'cqw,96px)'; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); }
+function dirTitle(a, b) { const e = $('dirT'); if (!a) { e.classList.remove('on'); return; } e.querySelector('i').textContent = b || ''; const q = e.querySelector('b'); if (paperUI()) { e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); cutTitle(q, a); return; } q.textContent = a; q.style.fontSize = '9vw'; q.style.fontSize = 'min(' + Math.min(17, (paperUI() ? 100 : 112) / Math.max(6, paperUI() ? a.length : a.length > 11 ? Math.max(...a.split(' ').map(w => w.length), Math.ceil(a.length / 2)) : a.length)).toFixed(1) + 'cqw,96px)'; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); }
 function dirStart(s) {
   if (DIR.s) dirStop(true); Object.assign(DIR, { s, t: 0, ev: {}, speed: 1, fov0: camera.fov, held: G.firing, q: null }); G.firing = false; G.toastKeep = 0;
   gameEl.classList.add('cinema'); const c = $('cine'); c.classList.add('on', 'dir'); c.classList.toggle('short', s.len < 2.6); endCap(''); sayCap(''); dirTitle(); if (!s.keepStage) stageClear(true);
@@ -8871,8 +8877,8 @@ const DK_TALE = [ // v202g: a few pages of the tale before the dive, each drawn 
     pop: [{ s: 'p1_c0', h: 82, x: 50, y: 44, idle: 'plSway', dur: 2.2 }, { s: 'p1_back', w: 50, x: 50, y: 30 }] },
 ]; // v202u: each page is a pop-up: its scenery folds up off the paper, then each figure springs up (or rises from behind it) and keeps moving
    // (v202as22: ONE page now; the rest of the tale is told on the 3D page after the dive, see oneTake and OT_LINES)
-const DK_VO = [[0, 5.4], [6.0, 7.3], [13.95, 6.7], [21.05, 5.5]], VO_RATE = 1.05; // the storyteller's four lines in one file (snd/vo.mp3): start and length of each (v202as22: new script)
-const OT_LINES = ['One by one, the realm’s great heroes fell to its spell… and their castles became his.', 'One camp still stands. One cannon. A handful of brave soldiers… and you.', 'Grimbald holds the Meadow road. Raise your army. Tear his castle down!'];
+const DK_VO = [[0, 5.3], [5.95, 7.05], [13.7, 6.75], [21.1, 5.06]] /* (v202as63: new take, line 4 says gate) */, VO_RATE = 1.05; // the storyteller's four lines in one file (snd/vo.mp3): start and length of each (v202as22: new script)
+const OT_LINES = ['One by one, the realm’s great heroes fell to its spell… and their castles became his.', 'One camp still stands. One cannon. A handful of brave soldiers… and you.', 'Grimbald holds the Meadow road. Raise your army. Tear his gate down!'];
 const dkPop = p => { const cast = p.pop.filter(L => !/_back$/.test(L.s)); return p.pop.map(L => { const d = /_back$/.test(L.s) ? 0 : .38 + cast.indexOf(L) * .14, sw = L.w || L.h * .42; return `<span class="psh" style="left:${L.x}%;bottom:${L.y - 1.5}%;width:${(sw * .95).toFixed(1)}%;--d:${d.toFixed(2)}s"></span><span class="pw ${L.w ? 'wd' : 'ht'}" style="left:${L.x}%;bottom:${L.y}%;${L.w ? 'width:' + L.w : 'height:' + L.h}%;--a:-90deg;--d:${d.toFixed(2)}s"><img src="models/paper/a/open/${L.s}.webp" alt="" draggable="false" style="${L.idle ? '--idle:' + L.idle + ';--dur:' + L.dur + 's' : ''}"></span>`; }).join(''); }; // v202z: the scenery unfolds first, then each figure pops up in turn; every piece casts a soft shadow on the page
 function dkBuild() {
   const d = document.createElement('div'); d.id = 'dk'; d.style.setProperty('--ad', (-performance.now() / 1000).toFixed(2) + 's'); // (v202as35: its animations take up the loading screen's, which began with the page)
@@ -9116,7 +9122,7 @@ function boot() {
     if (!l) { startCine(); return; }
     const book = true; { paPre(); if (!PA.g) { paSetWorld(paWOf(save.level)); paBuild(); paExtras(); } }
     const w1 = book && save.level <= WORLD_LEN; // (v201) World 1: the desk and the book
-    Promise.all([w1 ? paWait() : null, book ? imgWait((w1 ? ['models/paper/a/open/cover2.webp'] : ['models/paper/a/cover_frame.webp', 'models/paper/a/cover_emblem.webp']).concat(['models/paper/a/title_frame.webp', 'models/paper/a/title_vignette.webp']).concat(w1 ? ['models/paper/a/ui/logo.webp', 'models/paper/a/open/p1_back.webp', 'models/paper/a/open/p1_c0.webp'] : [])) : null]).then(() => { // (the paper pieces and the cover are in hand before the tap)
+    Promise.all([w1 ? paWait() : null, book ? imgWait((w1 ? ['models/paper/a/open/cover2.webp'] : ['models/paper/a/cover_frame.webp', 'models/paper/a/cover_emblem.webp']).concat(['models/paper/a/title_frame.webp', titleArt(worldOf(save.level))]).concat(w1 ? ['models/paper/a/ui/logo.webp', 'models/paper/a/open/p1_back.webp', 'models/paper/a/open/p1_c0.webp'] : [])) : null]).then(() => { // (the paper pieces and the cover are in hand before the tap)
       if (w1) { ptSizes(); const d = dkBuild(); d.classList.add('in'); { const pg = puSnapshot(); if (pg) { const e = d.querySelector('.dk-p2'), im = document.createElement('img'); im.className = 'dk-snap'; im.alt = ''; im.src = pg; e.prepend(im); } /* (v202as43: an image laid out at the size it ends the dive at and shrunk into the book, not the page's background: the browser drew a background at book size and stretched it 2.2x in the dive, so the battlefield jumped into HD when it took over) */ } d.addEventListener('animationend', e => { if (e.target === d) l.remove(); }); setTimeout(() => l.remove(), 1600); /* (v202as34: once the book has faded in, never before: the level showed through) */ d.addEventListener('click', () => { audio(); if (!DK.on) { d.classList.remove('in'); dkOpen(!save.openSeen); } else if (DK.s && (DK.s.ph === 'type' || DK.s.ph === 'hold')) DK.next(); else if (DK.s && DK.s.ph === 'dive') dkSkip(); }); setTimeout(() => { if (DK.el === d && !DK.on) { d.classList.remove('in'); dkOpen(!save.openSeen); } }, 1300); /* v202h: the book opens by itself (a tap still turns the pages) */ return; }
       ptSizes(); l.classList.add('tapgo'); if (book) { l.classList.add('book'); l.innerHTML = '<div class="bk-emb"></div><b>SKULL<i>STORM</i></b><span>Tap to open</span>'; }
       l.addEventListener('click', () => { audio(); pageTurn(() => { l.remove(); startCine(); }); }, { once: true }); /* the cover turns onto the opening */ // (click, not pointerdown: an iPhone only lets sound start on the finger's way up)
