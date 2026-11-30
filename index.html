@@ -112,14 +112,21 @@ svg.ico.sm{width:18px;height:18px}
 .uptoggle svg{width:22px;height:22px}.uptoggle i{font-style:normal;font-size:14px;opacity:.85;transition:transform .2s}
 .uptoggle span{min-width:24px;height:24px;border-radius:12px;background:var(--gold);color:var(--navy);font-size:15px;display:grid;place-items:center;padding:0 7px;animation:rpulse 1.4s ease-in-out infinite}.uptoggle span:empty{display:none}
 @keyframes rpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
-#upSheet{position:absolute;inset:0;z-index:9;display:flex;flex-direction:column;justify-content:flex-end;background:rgba(6,8,24,.62);pointer-events:auto}
-#upSheet[hidden]{display:none}
-#upSheet .sheet-card{width:100%;max-width:460px;margin:0 auto;max-height:84%;display:flex;flex-direction:column;background:linear-gradient(180deg,#2c2262,#171236);border:2px solid #e4bf69;border-bottom:0;border-radius:22px 22px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.45);padding:12px 14px calc(env(safe-area-inset-bottom) + 16px);animation:sheetUp .22s cubic-bezier(.2,.9,.3,1)}
+#upSheet,#lvSheet{position:absolute;inset:0;z-index:9;display:flex;flex-direction:column;justify-content:flex-end;background:rgba(6,8,24,.62);pointer-events:auto}
+#upSheet[hidden],#lvSheet[hidden]{display:none}
+#upSheet .sheet-card,#lvSheet .sheet-card{width:100%;max-width:460px;margin:0 auto;max-height:84%;display:flex;flex-direction:column;background:linear-gradient(180deg,#2c2262,#171236);border:2px solid #e4bf69;border-bottom:0;border-radius:22px 22px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.45);padding:12px 14px calc(env(safe-area-inset-bottom) + 16px);animation:sheetUp .22s cubic-bezier(.2,.9,.3,1)}
 @keyframes sheetUp{from{transform:translateY(30%);opacity:.3}}
 .sheet-head{display:flex;align-items:center;gap:10px;padding:0 2px 12px}
 .sheet-head b{flex:1;font-family:var(--disp);font-weight:400;font-size:25px;letter-spacing:.6px;color:#ffe9a8}
 .sheet-x{width:44px;height:44px;flex:none;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(10,18,44,.6);display:grid;place-items:center;padding:0;cursor:pointer}
 .sheet-x svg{width:18px;height:18px}
+.lv-list{position:relative;overflow-y:auto;overscroll-behavior:contain;padding:2px 2px 6px}
+.lv-w{margin:0 0 12px}.lv-w h4{margin:0 0 6px;font-family:var(--pk-fell);font-weight:600;font-size:16px;color:var(--pk-red);text-wrap:balance}
+.lv-row{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.lv-row button{height:42px;border-radius:12px;border:2px solid #8a5a2a;background:#fffaea;color:var(--pk-ink);font-family:'Lilita One',sans-serif;font-size:18px;box-shadow:0 3px 0 #8a5a2a;cursor:pointer;padding:0}
+.lv-row button:active{transform:translateY(2px);box-shadow:0 1px 0 #8a5a2a}
+.lv-row button.boss{background:linear-gradient(180deg,#9a5cc8,#5a2a86);color:#fffaea;border-color:#3e1b60;box-shadow:0 3px 0 #3e1b60}
+.lv-row button.cur{outline:3px solid #c9553a;outline-offset:2px}
 #upSheet .grid{margin-top:0;max-width:none;overflow-y:auto;overscroll-behavior:contain;padding:2px 2px 6px}
 #audBtns button{position:relative}#audBtns button::after,#gearBtn::after{content:"";position:absolute;inset:-5px;border-radius:50%} /* 48px to the finger, 38 to the eye */
 #quitBtn{margin-top:8px;padding:12px 26px;font-size:16px;color:rgba(255,255,255,.82);text-decoration:none}
@@ -521,7 +528,7 @@ svg.ico.sm{width:18px;height:18px}
 #game.papermenu .uptoggle svg,#game.papermenu.overlay #audBtns svg,#game.papermenu #gearBtn svg{filter:brightness(.2) sepia(1) saturate(2.4)}
 #game.papermenu .btn.big,#game.papermenu #map .btn.big,#game.papermenu #rewards .btn.big{color:#fffaea!important;border:3px solid #fffaea!important;box-shadow:0 0 0 2.5px #6b4426,0 7px 0 2.5px #6b4426,0 12px 18px rgba(40,20,5,.35)!important;text-shadow:-2px -2px 0 #4a2c14,2px -2px 0 #4a2c14,-2px 2px 0 #4a2c14,2px 2px 0 #4a2c14,0 3px 0 #4a2c14!important;background:var(--ptgrain),linear-gradient(180deg,#86b4e6,#4d7ec2)!important;background-blend-mode:multiply,normal!important}
 #game.papermenu .sheet-card{background:var(--ptgrain),linear-gradient(180deg,#fbf1dc,#efdcb6);background-blend-mode:multiply,normal;border-color:#6b4426}
-#game.papermenu .sheet-head b{color:#7a1f14}#game.papermenu #upSheet{background:rgba(46,26,10,.5)}
+#game.papermenu .sheet-head b{color:#7a1f14}#game.papermenu #upSheet,#game.papermenu #lvSheet{background:rgba(46,26,10,.5)}
 #game.papermenu .up{box-shadow:0 4px 0 rgba(90,55,20,.45);border-color:#c9a77a}
 #game.papermenu #map,#game.papermenu #rewards{background:#f8e5c2 var(--ptgrain)!important}
 #game.papermenu .map-title{color:#7a1f14;text-shadow:none}
@@ -1139,11 +1146,12 @@ svg.ico.sm{width:18px;height:18px}
     <div class="trail" id="trail"></div><div id="boonMenu"></div>
     <button class="uptoggle" id="upToggle" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24"><use href="#i-bolt"/></svg>Upgrades<span id="upReady"></span></button>
     <div id="upSheet" role="dialog" aria-label="Upgrades" hidden><div class="sheet-card"><div class="sheet-head"><b>Upgrades</b><span class="pill"><svg class="ico sm"><use href="#i-coin"/></svg><span id="upCoinN">0</span></span><button class="sheet-x" id="upClose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></button></div><div class="grid" id="upgrades"></div></div></div>
+    <div id="lvSheet" role="dialog" aria-label="Test a level" hidden><div class="sheet-card"><div class="sheet-head"><b>Test a level</b><button class="sheet-x" id="lvClose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></button></div><div class="lv-list" id="lvList"></div></div></div>
     <div class="spacer"></div>
     <div class="dock"><div class="menu-pills"><button class="pill-btn" id="mapBtn">🗺️ Map</button><button class="pill-btn" id="rewardsBtn">🎁 Rewards<i id="rewDot"></i></button></div><button class="btn green big" id="playBtn">PLAY</button>
     <div id="artMsg" style="font-size:11px;opacity:.75;color:#fff;text-align:center;min-height:13px"></div></div>
     <button id="gearBtn" aria-label="More options" aria-expanded="false"><svg viewBox="0 0 24 24"><use href="#i-gear"/></svg></button>
-    <div id="moreMenu" hidden><button class="link" id="introBtn">Watch intro</button><button class="link" id="finaleBtn">Watch finale</button><button class="link" id="hatBtn" hidden>Hat</button><button class="link" id="bossBtn">Boss fights</button><div class="links" id="bossRow" hidden><button class="link" data-w="1">Grimbald</button><button class="link" data-w="2">Sek-Ra</button><button class="link" data-w="3">Hrimgar</button><button class="link" data-w="4">Magmaw</button><button class="link" data-w="5">The Bone King</button></div><button class="link" id="worldBtn">Preview next world</button><button class="link" id="resetBtn">Reset progress</button></div>
+    <div id="moreMenu" hidden><button class="link" id="introBtn">Watch intro</button><button class="link" id="finaleBtn">Watch finale</button><button class="link" id="hatBtn" hidden>Hat</button><button class="link" id="bossBtn">Boss fights</button><div class="links" id="bossRow" hidden><button class="link" data-w="1">Grimbald</button><button class="link" data-w="2">Sek-Ra</button><button class="link" data-w="3">Hrimgar</button><button class="link" data-w="4">Magmaw</button><button class="link" data-w="5">The Bone King</button></div><button class="link" id="lvBtn" hidden>Test a level</button><button class="link" id="worldBtn">Preview next world</button><button class="link" id="resetBtn">Reset progress</button></div>
   </div>
 
   <div class="screen" id="result"><div class="res-rays"></div><!-- the turning rays (styled, but this element had never been added) -->
@@ -7939,6 +7947,7 @@ function showMenu() {
   if (!G.menuIntroDone) { G.menuIntroDone = true; $('menu').classList.add('intro'); setTimeout(() => $('menu').classList.remove('intro'), 1500); } // the first open of a session: the logo drops in, the rest rises after it
   closeMore(); openUp(false); if (G.palCardDue) { G.palCardDue = false; setTimeout(showPalUnlock, 700); } // the Paladin card held back while a battle ran
   if (G.practice) { if (G.practiceKeep) save = JSON.parse(G.practiceKeep); G.practice = false; G.practiceKeep = null; }
+  openLv(false); if (G.lvPick) { G.lvPick = false; setTimeout(() => { if (G.mode === 'menu' && $('upSheet').hidden) openLv(true); }, 900); } /* (back from a test level: the list again, for the next one) */
   $('rewDot').classList.toggle('on', rewardsReady()); // back from a boss practice: your real progress returns
   gameEl.classList.toggle('papermenu', G.worldOverride == null); /* (v202as: the Endless Road too) */ ptSizes();
   { const pm = gameEl.classList.contains('papermenu'), up = $('upToggle'), pills = $('mapBtn').parentNode, dot = $('rewDot').classList.contains('on'); // (v201) the title page: Upgrades joins the pills, painted icons in place of emoji
@@ -8342,8 +8351,32 @@ $('rewardsBtn').onclick = () => { rwGained = 0; rwBefore = save.coins; renderRew
 $('rwBack').onclick = () => { $('chestFx').hidden = true; swapOut($('rewards'), $('menu'), showMenu); };
 // the Paladin's coat: recolours his warhorse (coat, legs and the spirit-flame mane)
 function applySkin() { if (!horse || !horse.mats) return; const s = SKINS.find(q => q.id === (save.skin || 'snow')) || SKINS[0]; horse.mats.coat.color.copy(C(s.coat)); if (palArt) horse.mats.coat.color.multiplyScalar(s.id === 'gold' ? .62 : .86); /* (the sculpted coat takes the light more brightly than the old one) */ horse.mats.coatD.color.copy(C(s.dark)); horse.mats.spirit.color.copy(C(s.spirit)); }
-function lockSpoilers() { const tro = save.trophies || {}, seen = w => tro[w] || save.level > w * WORLD_LEN + WORLD_LEN; let any = false; document.querySelectorAll('#bossRow [data-w]').forEach(b => { b.hidden = !seen(+b.dataset.w - 1); any = any || !b.hidden; }); $('bossBtn').hidden = !any; if (!any) $('bossRow').hidden = true; $('finaleBtn').hidden = !(tro[4] || save.level > LAP_LEN); }
+function lockSpoilers() { const tro = save.trophies || {}, seen = w => tro[w] || save.level > w * WORLD_LEN + WORLD_LEN; let any = false; document.querySelectorAll('#bossRow [data-w]').forEach(b => { b.hidden = !seen(+b.dataset.w - 1); any = any || !b.hidden; }); $('bossBtn').hidden = !any; if (!any) $('bossRow').hidden = true; $('finaleBtn').hidden = !(tro[4] || save.level > LAP_LEN); $('lvBtn').hidden = !devOn(); }
 $('bossBtn').onclick = () => { $('bossRow').hidden = !$('bossRow').hidden; };
+/* (v202as60) Test a level: any level, played as a first-timer sees it (tales, entrances, story), on a copy of the save that is thrown away on the way back to the menu. Shown once ?dev is opened on a device (?dev=0 hides it again); ?level=N starts one straight away */
+
+{ const q = new URLSearchParams(location.search); if (q.has('dev')) try { if (q.get('dev') === '0') localStorage.removeItem('skullstorm.dev'); else localStorage.setItem('skullstorm.dev', '1'); } catch (e) {} }
+function devOn() { try { return localStorage.getItem('skullstorm.dev') === '1' || new URLSearchParams(location.search).has('level'); } catch (e) { return false; } };
+function openLv(on) {
+  $('lvSheet').hidden = !on; if (!on) return;
+  const L = $('lvList'), cur = save.level; L.textContent = '';
+  const group = (title, from, to) => { const w = document.createElement('div'), h = document.createElement('h4'), r = document.createElement('div'); w.className = 'lv-w'; h.textContent = title; r.className = 'lv-row';
+    for (let n = from; n <= to; n++) { const b = document.createElement('button'); b.textContent = n; b.dataset.n = n; if (n <= LAP_LEN && isBoss(n)) b.className = 'boss'; if (n === cur) b.classList.add('cur'); r.appendChild(b); }
+    w.append(h, r); L.appendChild(w); };
+  for (let w = 0; w < PA_WORLDS; w++) group(WORLDS[w % WORLDS.length].name, w * WORLD_LEN + 1, (w + 1) * WORLD_LEN);
+  group('The Endless Road', LAP_LEN + 1, LAP_LEN + 10);
+  const at = L.querySelector('.cur'); L.scrollTop = at ? Math.max(0, at.offsetTop - L.clientHeight / 2) : 0; /* (not scrollIntoView: that scrolled the whole page too) */
+}
+async function practiceLevel(n, turn) {
+  n = clamp(n | 0, 1, LAP_LEN + 99); if (PAPER === 'a') await paPre();
+  if (!G.practice) G.practiceKeep = JSON.stringify(save); G.practice = true; G.demo = true; G.lvPick = true;
+  save.level = n; save.fails = 0; delete save.boonDue; if (n > CAP_AT) save.palOK = true;
+  if (turn) pageTurn(startPlay); else startPlay();
+}
+$('lvBtn').onclick = () => { smp('tap', .45, .03, 0, .94); closeMore(); openLv(true); };
+$('lvClose').onclick = () => { smp('tap', .45, .03, 0, .94); openLv(false); };
+$('lvSheet').addEventListener('click', e => { if (e.target === e.currentTarget) { smp('tap', .45, .03, 0, .94); openLv(false); return; } const b = e.target.closest('[data-n]'); if (!b) return; smp('tap', .45, .03, 0, .94); openLv(false); practiceLevel(+b.dataset.n, true); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('lvSheet').hidden) openLv(false); });
 $('introBtn').onclick = () => {
   closeMore(); audio(); pageTurn(() => startCine(true));
 }; /* replays the opening cinematic */
@@ -8971,7 +9004,7 @@ function arrival() { // (v202as) each warlord his own entrance on his gate (Rowa
   shots.push({ t: [T0, T0 + L], raw: true, pos: [[0, 12, -25], [0, 18, -9], () => [CAM.x, CAM.y, CAM.z]], at: [[0, 5, -47], () => [LOOK.x, LOOK.y, LOOK.z]], fov: [46, () => 0], grade: gr, gk: .3, vig: .45 });
   at(T0 + .12, () => { dirTitle(name[0], name[1]); brass(196, .5, .05); brass(294, .9, .05, .14); swell(L * .8, .05, 1800, 260); }); at(T0 + L * .62, () => dirTitle()); at(T0 + L * .7, () => { for (const g of G.gates) { g.mesh.visible = true; g.pulse = 1; } if (laneWalls) laneWalls.visible = true; sawGroup.visible = true; tone(660, .08, 'triangle', .04, 1.4); });
   const s = { len: T0 + L, freeze: true, noAnts: false, shots, fadeIn: true, start: () => hold(s.len * .8), tick: t => { if (tick && t < T0) tick(t); if (V === 'hall') s.foeZ = t < T0 ? -33 : undefined; /* (no skeletons in the lens as it glides up the hall) */ for (const e of ev) if (!e[2] && t >= e[0]) { e[2] = 1; e[1](); } } };
-  const tidy = () => { PA.poseHold = null; PA.gbOff = null; endCap(''); sayCap(''); dirTitle(); if (G.sqLater) setTimeout(maybeStory, 0); }; // (then the squire's card, on the road's first level)
+  const tidy = () => { PA.poseHold = null; PA.gbOff = null; endCap(''); sayCap(''); dirTitle(); if (G.sqLater) setTimeout(() => { if (G.mode !== 'menu') maybeStory(); }, 0); }; /* (not when the entrance was cut short by leaving for the menu) */ // (then the squire's card, on the road's first level)
   s.done = () => { tidy(); save.scenes[key] = 1; persist(); }; s.abort = tidy; dirStart(s); return true;
 }
 // ---- a captain marches out: a second and a half
@@ -9091,7 +9124,8 @@ function boot() {
     }); return;
   }
   showMenu(); prewarm(); render(); requestAnimationFrame(frame); setTimeout(smpPrep, 400); const l = $('loading'); if (l) l.remove(); practiceBoss(); sceneLink();
-  if (PAPER_FLAG && !G.practice && !/[?&]boss=/.test(location.search)) { G.practiceKeep = JSON.stringify(save); G.practice = true; save.level = +(location.search.match(/[?&]lv=(\d+)/) || [])[1] || 2; save.fails = 0; (PAPER === 'a' ? paPre() : Promise.resolve()).then(() => startPlay()); }
+  { const lv = new URLSearchParams(location.search).get('level'); if (lv && !G.practice) practiceLevel(+lv || 1); }
+  if (PAPER_FLAG && !G.practice && !/[?&](boss|level)=/.test(location.search)) { G.practiceKeep = JSON.stringify(save); G.practice = true; save.level = +(location.search.match(/[?&]lv=(\d+)/) || [])[1] || 2; save.fails = 0; (PAPER === 'a' ? paPre() : Promise.resolve()).then(() => startPlay()); }
   if (!PAPER_FLAG) { paPre(); setTimeout(() => { if (!PA.g) { paSetWorld(paWOf(save.level)); paBuild(); paExtras(); } }, 1200); } // World 1 is paper: its pieces are in hand before the first battle // the paper test: level 2, as a practice round
 }
 // boss practice: Boss fights on the menu (or ?boss=1..4 in the address) drops straight into that world's warlord fight. Nothing is
