@@ -456,8 +456,8 @@ svg.ico.sm{width:18px;height:18px}
 .paper .bar i{filter:saturate(.6) brightness(1.04)} .paper .bar i::after{display:none}
 .paper #giant{border-color:#6b4426!important;background:conic-gradient(#e3a536 calc(var(--p,0)*1%),#e9dcc0 0)!important;box-shadow:0 4px 0 rgba(90,55,20,.4)!important}
 .paper #giant .in{background:radial-gradient(circle at 35% 25%,#93b9e6,#4570b0)!important;box-shadow:0 0 0 2px #6b4426}
-.paper .float{-webkit-text-stroke:6px #fffaea;text-shadow:2px 2px 0 #4a2c14,-2px 2px 0 #4a2c14,2px -2px 0 #4a2c14,-2px -2px 0 #4a2c14,0 5px 0 rgba(74,44,20,.45)}
-.paper .float.gate{-webkit-text-stroke:5px #fffaea;text-shadow:2px 2px 0 #4a2c14,-2px 2px 0 #4a2c14,2px -2px 0 #4a2c14,-2px -2px 0 #4a2c14,0 4px 0 rgba(74,44,20,.4)}
+.paper .float{letter-spacing:3px;-webkit-text-stroke:6px #fffaea;text-shadow:2px 2px 0 #4a2c14,-2px 2px 0 #4a2c14,2px -2px 0 #4a2c14,-2px -2px 0 #4a2c14,0 5px 0 rgba(74,44,20,.45)}
+.paper .float.gate{letter-spacing:2px;-webkit-text-stroke:5px #fffaea;text-shadow:2px 2px 0 #4a2c14,-2px 2px 0 #4a2c14,2px -2px 0 #4a2c14,-2px -2px 0 #4a2c14,0 4px 0 rgba(74,44,20,.4)}
 .paper #toast{filter:drop-shadow(0 4px 0 rgba(74,44,20,.35))}
 .paper #toast small{color:#fffaea;-webkit-text-stroke:5px #4a2c14;paint-order:stroke fill;text-shadow:0 3px 0 #4a2c14}
 .paper #toast:not(.tip) b{display:inline-block;margin-top:6px;padding:5px 38px 8px;color:#7a1f14;-webkit-text-stroke:0;text-shadow:none;background:var(--grain),linear-gradient(180deg,#fffaea,#efdcb2);background-blend-mode:multiply,normal;border-top:3px solid #6b4426;border-bottom:3px solid #6b4426;clip-path:polygon(0 0,100% 0,93% 50%,100% 100%,0 100%,7% 50%)}
@@ -604,7 +604,7 @@ svg.ico.sm{width:18px;height:18px}
 #game.papermenu .logo{display:none}#game.papermenu .logo-pa{display:block}
 #game.papermenu .tag{font-family:var(--pk-fell);font-style:italic;font-size:17px}
 #game.papermenu .menu-pills .uptoggle{margin:0;font-size:17px;padding:7px 14px}
-#game.papermenu #boonMenu{position:absolute;right:12px;top:calc(env(safe-area-inset-top) + 54px);margin:0;flex-direction:column;gap:6px;z-index:2} /* (v201b: the held boons were sitting on the castle in the painting) */
+#game.papermenu #boonMenu{position:absolute;right:12px;top:calc(env(safe-area-inset-top) + 54px);margin:0;flex-direction:column;gap:6px;z-index:2}#game.papermenu #boonMenu:has(em:nth-child(7)){gap:4px}#game.papermenu #boonMenu:has(em:nth-child(7)) em{width:24px;height:24px;border-radius:7px}/* (v202as62: seven or more held power-ups ran down over the level trail; they shrink to stay above it) */ /* (v201b: the held boons were sitting on the castle in the painting) */
 .pill-btn img.pi,.uptoggle img.pi{width:22px;height:22px;object-fit:contain;vertical-align:-5px;margin-right:5px}
 /* the Realm: a painted map page; lands you haven't reached stay sepia */
 #game.papermenu #map{background:#3a2412 url(models/paper/a/ui/map.webp) center/cover no-repeat!important;justify-content:flex-start}
@@ -1089,7 +1089,7 @@ svg.ico.sm{width:18px;height:18px}
 
       <span class="pill"><svg class="ico sm"><use href="#i-coin"/></svg><span id="coinN">0</span></span>
     </div>
-    <div class="bar" id="fortBar"><i id="fortFill"></i><span id="fortTxt">Bone Castle</span></div>
+    <div class="bar" id="fortBar"><i id="fortFill"></i><span id="fortTxt">Gate</span></div>
     <span class="pill" id="parPill"><b>★</b><span id="parTxt">0:30</span></span>
     <div class="badge" id="fortBadge"><svg viewBox="0 0 48 52"><use href="#i-king"/></svg></div>
     <div class="bar" id="nestBar"><i id="nestFill"></i><span id="nestTxt">Your Camp</span></div>
@@ -1246,9 +1246,9 @@ const paperUI = () => { const g = document.getElementById('game'); return !!g &&
 const PA_ART = new Set(['u_rate', 'u_tough', 'u_giant', 'u_giantC', 'u_nest', 'u_twin', 'u_bomb', 'u_lucky', 'u_turret', 'u_arsenal', 'r_chest', 'h_gold', 'h_night', 'h_snow', 's_rowan', 's_crown']); // painted again in the storybook style (v201)
 const artDir = k => paperUI() && PA_ART.has(k) ? 'models/paper/a/art/' : 'models/art/';
 const artNo = {}, artFb = {}, art = (k, fb) => { artFb[k] = fb; return artNo[k] ? fb : `<img class="pic" src="${artDir(k)}${k}.webp" alt="" draggable="false" data-art="${k}">`; };
-const artWarm = k => { if (!artNo[k]) new Image().src = 'models/art/' + k + '.webp'; };
+const artWarm = k => { if (artNo[k]) return; const wi = STORY_ART.indexOf(k); new Image().src = paperUI() && wi >= 0 ? 'models/paper/a/' + PA_WD[wi] + 'gb_roar.webp' : paperUI() && k === 's_demoted' ? 'models/paper/a/w5/gb_daze.webp' : artDir(k) + k + '.webp'; }; /* (v202as62: the same file storyPic will ask for; it warmed the old folder) */
 const UPG = [
-  { id: 'rate',   ico: 'i-bolt',   c: '#ffe27a', name: 'Fire Rate', base: 30, desc: (l, m) => m ? 'Your cannon fires at full speed' : gain(1 / fireInterval(l), 1 / fireInterval(l + 1)) + ' soldiers per second' },
+  { id: 'rate',   ico: 'i-bolt',   c: '#ffe27a', name: 'Fire Rate', base: 30, max: 11, desc: (l, m) => m ? 'Your cannon fires at full speed' : gain(1 / fireInterval(l), 1 / fireInterval(l + 1)) + ' soldiers per second' },
   { id: 'tough',  ico: 'i-drop',   c: '#bfefff', name: 'Armor',        base: 40, desc: (l, m) => m ? 'Your soldiers are as tough as they get' : 'Soldiers ' + gain(antHp(l), antHp(l + 1)) + ' tougher' },
   { id: 'giant',  ico: 'i-crown',  c: '#ffd9a0', get name() { return palReady() ? 'Paladin' : 'Champion'; }, base: 50, desc: (l, m) => !palReady() ? (m ? 'Your Champion is at full strength' : 'Champion ' + gain(giantHp(l), giantHp(l + 1)) + ' tougher and comes sooner') : m ? 'Your Paladin is at full strength' : 'Paladin hits ' + gain(giantHp(l), giantHp(l + 1)) + ' harder and rides sooner' }, // levels whichever hero SEND brings out
   { id: 'nest',   ico: 'i-shield', c: '#c9f5c0', name: 'Camp Walls',   base: 35, desc: (l, m) => m ? 'Your camp walls are at full strength' : 'Camp walls ' + gain(nestHp(l), nestHp(l + 1)) + ' sturdier' },
@@ -2527,7 +2527,7 @@ const tornBanTex = canvasTex(64, 160, (x, w, h) => { // the same standard after 
 // gate stands in its place on the same footprint, so the palace front no longer follows you down the road. Until a world's
 // gate is in, the old front stands (tinted, as before).
 const FORT_TH = ['meadow', 'dunes', 'frost', 'ember'], FORT_FIRE = ['#ffb24a', '#ffc84a', '#8ff0ff', '#ff7a1a'];
-const gateName = () => { const d = WARLORDS[HOLD.i]; if (!d || HOLD.i === ROWAN || !FORT_TH[worldIdx]) return 'Bone Castle · '; const n = d.name.toLowerCase().replace(/(^|-)\w/g, c => c.toUpperCase()); return n + '’s Gate · '; };
+const gateName = () => { const d = WARLORDS[HOLD.i]; if (!d || HOLD.i !== ROWAN && !FORT_TH[worldIdx]) return 'Bone King’s Gate · '; /* (v202as62: was 'Bone Castle'; every level's building is a gate) */ const n = d.name.toLowerCase().replace(/(^|-)\w/g, c => c.toUpperCase()); return n + '’s Gate · '; };
 // what each warlord has hung on the gate (sculpted as one half, in his world's own set)
 const fortDress = new THREE.Group();
 
@@ -4005,9 +4005,9 @@ function holdRetreat() { // beaten on an ordinary level he doesn't wait to be bl
   toastMsg(...retreatLine(), { now: true });
 }
 function retreatLine() { // (v202as23) it was "X FALLS BACK / To his next gate" on every ordinary level: now it varies, and counts down to his castle
-  const n = G.level, nm = wlName(WARLORDS[HOLD.i]), k = (n - 1) % WORLD_LEN, left = WORLD_LEN - 1 - (k + 1), v = n * 7 % 5;
+  const n = G.level, nm = wlName(WARLORDS[HOLD.i]), k = (n - 1) % WORLD_LEN, left = WORLD_LEN - (k + 1), v = n * 7 % 5; /* (v202as62: his last gate, the boss level, counts too) */
   const head = [nm + ' FALLS BACK', nm + ' RETREATS', nm + ' FLEES', nm + ' RUNS FOR IT', 'ONE GATE DOWN'][v];
-  if (HOLD.i === ROWAN) return [head, ['To his next wall', 'He will be waiting further on', 'The road goes on'][n % 3]];
+  if (HOLD.i === ROWAN) return [head, ['To his next gate', 'He will be waiting further on', 'The road goes on'][n % 3]];
   if (n > LAP_LEN || HOLD.i >= 4) return [head, ['Up the road to his next gate', 'He will be waiting further on', 'Onward, after him!'][n % 3]];
   return [head, left > 1 ? left + ' gates left' : left === 1 ? '1 gate left' : 'No gates left']; /* (v202as58) every level is one of his gates, as the bar over it says: there is no castle further on, only him at the end of his road */
 }
@@ -4052,7 +4052,7 @@ const RX_MOVES = {
   5: [{ d: 1.9, arms: 1, pose: t => { const e = rxE(t, 0, .35, 1.4, 1.9); return { upperarmr: [0, 1.9 * e, -.2 * e], head: [-.06 * e, -.12 * e, 0], chest: [-.04 * e, -.06 * e, 0] }; } }] // Rowan, on the Endless Road
 };
 function rxUndo() { for (const [o, q] of RX.base) o.quaternion.copy(q); RX.base.clear(); }
-function rxReset() { rxUndo(); RX.mv = null; RX.kt = 9; RX.w = RX.heat = RX.lean = RX.crown = RX.crownTo = RX.flare = RX.flareTo = RX.glow = RX.glowTo = 0; RX.cool = 2.5; RX.prev = -1; if (RX.eyes) for (const e of RX.eyes) e.visible = false; const b = HOLD.b; if (b) rxGlow(b, 0); }
+function rxReset() { rxUndo(); RX.mv = null; RX.kt = 9; RX.w = RX.heat = RX.lean = RX.crown = RX.crownTo = RX.flare = RX.flareTo = RX.glow = RX.glowTo = 0; RX.cool = 2.5; RX.prev = -1; RX.next = 0; if (RX.eyes) for (const e of RX.eyes) e.visible = false; const b = HOLD.b; if (b) rxGlow(b, 0); }
 function rxGlow(b, k) { for (const m of b.mats || []) if (m.emissiveMap && m.emissiveIntensity !== undefined) { if (m.userData.rx0 === undefined) m.userData.rx0 = m.emissiveIntensity; m.emissiveIntensity = m.userData.rx0 * (1 + k); } }
 const _rxq = new THREE.Quaternion(), _rxe = new THREE.Euler();
 function rxApply(dt, root, who, fig) { // after his own animation: what he does about the attack
@@ -4101,7 +4101,7 @@ function buildLine() {
 }
 function campShow() { const hall = inHall(); if (hall) buildLine(); LINE.on = hall && !!LINE.g; campWall.visible = nest.visible = !LINE.on; if (LINE.g) LINE.g.visible = LINE.on; towerShow(); }
 function towerShow() { // your Guard Tower is no tower in there: its archer stands on one of the King's own columns, broken short
-  const on = save.up.turret > 0, A = LMART[LM_SETS[4]]; turret.visible = on && !LINE.on;
+  const on = save.up.turret > 0, A = LMART[LM_SETS[4]]; turret.visible = on && (!LINE.on || !A); /* (v202as62: the sculpted column is never loaded now, so in his hall the paper tower stands as it does everywhere else; it was hidden and its arrows flew out of empty air) */
   if (LINE.on && !LINE.perch && A) { const p = LINE.perch = new THREE.Group(); LINE.g.add(p); p.position.set(TOWER_X + .3, 0, TOWER_Z); lmMesh(LM_SETS[4], 'column', p, 0, 0, 0, { s: [.82, LINE.ph, .82] }); }
   if (LINE.perch) LINE.perch.visible = on;
 }
@@ -4723,7 +4723,7 @@ const VOICE = {
   speak4: [['i', .15, 150, .03], ['o', .17, 160, .03], ['a', .18, 150, .05], ['u', .55, 112, 0, 'o']],
 };
 // what he shouts as his castle falls (one per level, in turn), his jeers when a spell lands, and the warlords' jeers
-const KING_CRIES = [['ARGHHH!', 'roar'], ['NOOOO!', 'no'], ['MY CASTLE!', 'roar'], ['CURSES!', 'no'], ['NOT AGAIN!', 'no'], ['MY TREASURE!', 'roar'], ['IMPOSSIBLE!', 'no'], ["I'LL BE BACK!", 'laugh']]; // the bubble says the words; the voice stays wordless (roar, wail, laugh), which synthesis does well
+const KING_CRIES = [['ARGHHH!', 'roar'], ['NOOOO!', 'no'], ['MY GATE!', 'roar'], ['CURSES!', 'no'], ['NOT AGAIN!', 'no'], ['MY TREASURE!', 'roar'], ['IMPOSSIBLE!', 'no'], ["I'LL BE BACK!", 'laugh']]; // the bubble says the words; the voice stays wordless (roar, wail, laugh), which synthesis does well
 const KING_TAUNTS = [['HA HA!', 'laugh'], ['TOO EASY!', 'scoff'], ['IS THAT ALL?', 'chuckle'], ['HE HE HE!', 'cackle'], ['FEEBLE!', 'growl'], ['BOW TO ME!', 'scoff'], ['HO HO HO!', 'chuckle'], ['WEAKLINGS!', 'growl']]; // never the same laugh twice in a row
 const WL_TAUNTS = ['PATHETIC!', 'WEAK!', 'KNEEL!', 'IS THAT ALL?', 'CRUSH THEM!'];
 // the warlords' own, on their walls: cries as a gate falls, jeers when a throw lands, a last line as each of them dies. k: how deep the voice
@@ -4773,7 +4773,7 @@ let roarS = null;
 const BSAY = { roar: ['roar', 1, 1], laugh: ['laugh', 1, 1], cackle: ['laugh', .9, 1.14], chuckle: ['laugh', .7, .9, 1.2], scoff: ['laugh', 1, 1.04, .62], growl: ['growl', 1, 1], no: ['cry', 1, 1] };
 const BSAY_V = {roar0: .42, roar1: .60, roar3: .64, roar4: .53, roar2: .41, roar5: .60, laugh0: .74, laugh2: .55, laugh4: .59, laugh5: .79, cry0: .40, cry2: .49, cry3: .61, cry5: .46, laugh1: .56, growl1: .43, cry1: .50, growl0: .47, growl2: .49, laugh3: .70, growl3: .51, growl4: .76, cry4: .48, growl5: .85}; // evened out: the recordings came at very different strengths
 function bossSay(kind, who, vol) {
-  const q = BSAY[kind]; if (!q) return false; smpDecode(); const k = q[0] + who, b = SMP[k]; if (!b) return false; if (vol >= .45) meleeDuck(.9);
+  const q = BSAY[kind]; if (!q || !actx || muted) return false; smpDecode(); const k = q[0] + who, b = SMP[k]; if (!b) return false; if (vol >= .45) meleeDuck(.9);
   const t = actx.currentTime, s = actx.createBufferSource(), g = actx.createGain(), r = q[2] * (1 + (rand() - .5) * .06), v = vol * q[1] * (BSAY_V[k] || .8), len = Math.min(b.duration / r, q[3] || 9);
   if (roarS && roarS.end > t) { roarS.g.gain.cancelScheduledValues(t); roarS.g.gain.setTargetAtTime(0, t, .06); roarS.s.stop(t + .4); }
   s.buffer = b; s.playbackRate.value = r; g.gain.setValueAtTime(v, t); if (q[3] && len >= q[3]) g.gain.setTargetAtTime(0, t + len - .16, .05);
@@ -4976,7 +4976,7 @@ const SHIFT_T = 4.2;
 function shiftTick(g, dt, play) {
   const m = g.mesh.userData, flip = g.flip || 0; if (flip > 0) { g.flip = Math.max(0, flip - dt * 2.6); const u = 1 - g.flip; m.panel.rotation.y = Math.PI * u; if (u >= .5 && !g.swapped) { g.swapped = true; m.panel.material.map = g.k > 1 ? m.good : m.poor; } if (g.flip <= 0) { m.panel.rotation.y = 0; g.swapped = false; } }
   if (!play || g.lead === false) return; const o = g.lead ? g.twin : (g.twin = G.gates.find(q => q.shift && q !== g && q.z === g.z)); if (!o) return; if (!g.lead) { g.lead = true; o.lead = false; }
-  g.beat = (g.beat ?? SHIFT_T) - dt; const u = clamp(g.beat / SHIFT_T, 0, 1); if (m.sign) { m.sign.visible = true; m.signFill.scale.x = Math.max(.001, u); const w = g.beat < .8 ? 1 + .12 * Math.abs(Math.sin(g.beat * 16)) : 1; m.sign.scale.setScalar(w); m.signFill.material.color.copy(C(g.beat < .8 ? '#ffd84a' : '#c8a0ff')); }
+  g.beat = (g.beat ?? SHIFT_T) - dt; const u = clamp(g.beat / SHIFT_T, 0, 1); const sm = m.sign ? m : o.mesh.userData; /* (v202as62: the sign hangs on the right-hand gate, which is the lead only half the time: on the other levels no countdown showed) */ if (sm.sign) { sm.sign.visible = true; sm.signFill.scale.x = Math.max(.001, u); const w = g.beat < .8 ? 1 + .12 * Math.abs(Math.sin(g.beat * 16)) : 1; sm.sign.scale.setScalar(w); sm.signFill.material.color.copy(C(g.beat < .8 ? '#ffd84a' : '#c8a0ff')); }
   if (g.beat <= 0) { g.beat = SHIFT_T; [g.k, o.k] = [o.k, g.k]; [g.bad, o.bad] = [o.bad, g.bad]; g.flip = o.flip = 1; if (!G.sim) { smp('flip', .53, .03); for (const q of [g, o]) burst(q.cx, 1.1, q.z, ['#c8a0ff', '#ffffff'], 10, 3.4, { vy: 3, life: .5, g: 6, sz: 1.3, kind: PK.SPARK }); } }
 }
 function makeGateMesh(g) {
@@ -5284,7 +5284,7 @@ function paTick(dt) { // the paper pieces that move
     if (hk > 0 && !PA.popped) { PA.popped = true; psLoad('pop').then(() => psSnd('pop', .55)); } }
   if (PA.camp) { const lt = G.mode === 'lost' || G.mode === 'resultLose' ? (PA.lostT = (PA.lostT || 0) + dt) : (PA.lostT = 0), k = Math.min(1, lt / .9); for (const c of PA.camp) c.rotation.x = -.32 + k * k * (Math.PI / 2 + .3); } // tipped over toward the reader
 }
-function paTex(n) { if (PA.w && PA_WKEYS[PA.w] && PA_WKEYS[PA.w].has(n)) n = PA_WD[PA.w] + n; else if (PA.w === 5 && PA_WKEYS[4].has(n)) n = PA_WD[4] + n; /* (v202ak) this world's own picture */ if (PA.tex[n]) return PA.tex[n]; const url = 'models/paper/' + (PAPER || 'a') + '/' + n + '.webp', t = PA.tex[n] = new THREE.TextureLoader().load(url, undefined, undefined, function retry() { /* (v202s: a picture that failed to arrive is asked for again, or its cut-out would stay invisible all game) */ const k = (t.userData.tries = (t.userData.tries || 0) + 1); if (k > 4) return; setTimeout(() => { const i = new Image(); i.onload = () => { t.image = i; t.needsUpdate = true; }; i.onerror = retry; i.src = url + '?r=' + k + '-' + Date.now(); }, 400 * k); }); t.encoding = THREE.sRGBEncoding; t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); return t; }
+function paTex(n) { if (PA.w && PA_WKEYS[PA.w] && PA_WKEYS[PA.w].has(n)) n = PA_WD[PA.w] + n; else if (PA.w === 5 && PA_WKEYS[4].has(n)) n = PA_WD[4] + n; /* (v202ak) this world's own picture */ if (PA.tex[n]) return PA.tex[n]; const url = 'models/paper/' + (PAPER || 'a') + '/' + n + '.webp', t = PA.tex[n] = new THREE.TextureLoader().load(url, undefined, undefined, function retry() { /* (v202s: a picture that failed to arrive is asked for again, or its cut-out would stay invisible all game) */ const T = PA.tries || (PA.tries = {}), k = (T[n] = (T[n] || 0) + 1); if (k > 4) return; setTimeout(() => { const i = new Image(); i.onload = () => { t.image = i; t.needsUpdate = true; }; i.onerror = retry; i.src = url + '?r=' + k + '-' + Date.now(); }, 400 * k); }); t.encoding = THREE.sRGBEncoding; t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); return t; }
 function paCard(n, h, x, z, o = {}) { // a cut-out h tall standing on the page at (x, z), its top leaning back toward the reader
   const u = o.u || [0, 1], v = o.v || [0, 1], w = h * PA_DIM[n] * (u[1] - u[0]) / (v[1] - v[0]), geo = new THREE.PlaneGeometry(w, h).translate(0, h / 2, 0);
   if (o.u || o.v) { const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, u[0] + uv.getX(i) * (u[1] - u[0]), v[0] + uv.getY(i) * (v[1] - v[0])); } // just part of the picture
@@ -5353,7 +5353,7 @@ function paSaws() { // (v202ar) the bone saw's blade as a paper cut-out (it spin
   for (const sw of saws) { if (sw.pa) continue; sw.pa = true; for (const c of sw.g.children) if (c !== sw.blade) c.visible = false; for (const c of sw.blade.children) c.visible = false;
     const h = 2.3, m = new THREE.Mesh(new THREE.PlaneGeometry(h * PFX_DIM.sawblade, h), new THREE.MeshBasicMaterial({ map: paTex('fx/sawblade'), alphaTest: .5, alphaToCoverage: true, side: THREE.DoubleSide, toneMapped: false, fog: false })); sw.blade.add(m);
     if (sw.slot && !sw.slot.userData.pa) { const S = sw.slot; S.userData.pa = true; const L = Math.min(2 * LANE - .5, (sw.range || 2) * 2 + 1.7) + .5; /* (the track's own length, as sawSlot has it) */ for (const c of S.children) c.visible = false; // (v202as) the slot: a groove inked on the page
-      const t = PA.groove || (PA.groove = canvasTex(512, 64, (x, w, hh) => { x.fillStyle = '#e7d8b8'; x.beginPath(); x.roundRect(4, 8, w - 8, hh - 16, 22); x.fill(); x.fillStyle = '#7b5634'; x.beginPath(); x.roundRect(14, 20, w - 28, hh - 40, 12); x.fill(); x.lineWidth = 4; x.strokeStyle = '#4a2c14'; x.beginPath(); x.roundRect(4, 8, w - 8, hh - 16, 22); x.stroke(); x.beginPath(); x.roundRect(14, 20, w - 28, hh - 40, 12); x.stroke(); x.fillStyle = '#4a2c14'; for (let k = 40; k < w - 30; k += 56) { x.beginPath(); x.arc(k, 14, 3, 0, 7); x.arc(k, hh - 14, 3, 0, 7); x.fill(); } }));
+      const t = PA.groove || (PA.groove = canvasTex(512, 64, (x, w, hh) => { x.fillStyle = '#e7d8b8'; rrect(x, 4, 8, w - 8, hh - 16, 22); x.fill(); x.fillStyle = '#7b5634'; rrect(x, 14, 20, w - 28, hh - 40, 12); x.fill(); x.lineWidth = 4; x.strokeStyle = '#4a2c14'; rrect(x, 4, 8, w - 8, hh - 16, 22); x.stroke(); rrect(x, 14, 20, w - 28, hh - 40, 12); x.stroke(); x.fillStyle = '#4a2c14'; for (let k = 40; k < w - 30; k += 56) { x.beginPath(); x.arc(k, 14, 3, 0, 7); x.arc(k, hh - 14, 3, 0, 7); x.fill(); } }));
       const g = new THREE.Mesh(new THREE.PlaneGeometry(L, .62), new THREE.MeshBasicMaterial({ map: t, alphaTest: .5, depthWrite: false, toneMapped: false, fog: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 })); g.rotation.x = -Math.PI / 2; g.position.y = .035; S.add(g); } } // (drawn with the page, under the gate signs)
 }
 function paTower() { // the Guard Tower as a paper cut-out standing where the 3D one did
@@ -5376,7 +5376,7 @@ function paPaladin() { // Rowan the Paladin as a paper puppet: two gallop stride
 function paStand(n, h, parent, x = 0, z = 0, lean = .25) { const w = h * (PFX_DIM[n] || PA_DIM[n] || 1), m = new THREE.Mesh(new THREE.PlaneGeometry(w, h).translate(0, h / 2, 0), new THREE.MeshBasicMaterial({ map: paTex(n in PFX_DIM ? 'fx/' + n : n), alphaTest: .5, alphaToCoverage: true, side: THREE.DoubleSide, toneMapped: false, fog: false })); m.position.set(x, 0, z); m.rotation.x = -lean; parent.add(m); return m; } // (v202ar)
 function paKerbs() { // (v202ar) the lane walls as painted kerbs on the page: a row of cut-stone blocks inked flat, in place of the 3D ones
   const w = G.walls; if (!laneWalls || !w || laneWalls.userData.pa) return; laneWalls.userData.pa = true; for (const c of laneWalls.children) c.visible = false;
-  const t = PA.kerb || (PA.kerb = canvasTex(64, 512, (x, cw, ch) => { const n = 9, bh = ch / n; for (let i = 0; i < n; i++) { const y = i * bh + 2; x.fillStyle = i % 2 ? '#d9cdb4' : '#e6dbc3'; x.beginPath(); x.roundRect(5, y, cw - 10, bh - 4, 6); x.fill(); x.lineWidth = 3; x.strokeStyle = '#5a3c22'; x.stroke(); x.fillStyle = 'rgba(90,60,34,.18)'; x.fillRect(8, y + bh - 12, cw - 16, 5); } }));
+  const t = PA.kerb || (PA.kerb = canvasTex(64, 512, (x, cw, ch) => { const n = 9, bh = ch / n; for (let i = 0; i < n; i++) { const y = i * bh + 2; x.fillStyle = i % 2 ? '#d9cdb4' : '#e6dbc3'; rrect(x, 5, y, cw - 10, bh - 4, 6); x.fill(); x.lineWidth = 3; x.strokeStyle = '#5a3c22'; x.stroke(); x.fillStyle = 'rgba(90,60,34,.18)'; x.fillRect(8, y + bh - 12, cw - 16, 5); } }));
   for (const sx of [-1, 1]) { const L = w.z0 - w.z1, m = new THREE.Mesh(new THREE.PlaneGeometry(.5, L), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false, fog: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 })); m.rotation.x = -Math.PI / 2; m.position.set(sx * w.x, .03, (w.z0 + w.z1) / 2); m.renderOrder = 1; laneWalls.add(m); }
 }
 function paHide() { world.visible = campWall.visible = hoard.visible = nest.visible = false; if (PAPER === 'a') { paKerbs(); paSaws(); paTower(); paPaladin(); } if (PA.can && PA.can.visible !== PA.on) PA.can.visible = PA.on; /* (v202t: the cannon card is always shown while the paper world is: a rebuilt card used to start hidden and stay so) */ for (const o of fort.children) if (o.visible && !paKeep(o)) o.visible = false;
@@ -5511,7 +5511,7 @@ function psFont() { // the storybook's own typeface (Fraunces, soft: v202f), fet
 }
 const PS_SERIF = 'Fraunces, Georgia, "Times New Roman", serif';
 function psStart(key = 0, snap0, cont) { gameEl.classList.add('pson'); // (v202as53) cont: the next page of the same tale, the book already open: no battlefield page, the pop-up rises at once
-  const TL = PS.T = PS_TALES[key]; PS.key = key; PS.on = true; PS.ready = false; PS.t = 0; PS.once = {}; Object.assign(PS, { lay: null, nch: -1, dn: false, t0: null, full: false, shown: 0, torn: false, turnAt: 0, bits: null, cont: !!cont, flip: null, leaf: null }); if (cont) PS.t = 1; clearToasts(); endCap(''); ['turn', 'pop', TL.snd, TL.next && PS_TALES[TL.next].snd].filter(Boolean).forEach(psLoad); // (the next page's voice is fetched while this one is read) psFont();
+  const TL = PS.T = PS_TALES[key]; PS.key = key; PS.on = true; PS.ready = false; PS.t = 0; PS.once = {}; Object.assign(PS, { lay: null, nch: -1, dn: false, t0: null, full: false, shown: 0, torn: false, turnAt: 0, bits: null, cont: !!cont, flip: null, leaf: null }); if (cont) PS.t = 1; clearToasts(); endCap(''); ['turn', 'pop', TL.snd, TL.next && PS_TALES[TL.next].snd].filter(Boolean).forEach(psLoad); psFont(); // (the next page's voice is fetched while this one is read)
   for (const f of floats) { f.t = 0; if (f.el) f.el.style.opacity = '0'; } // (v201: his last words were still fading and showed through the story page)
   const cv = renderer.domElement; let snap = snap0; if (!snap && cont) { snap = document.createElement('canvas'); snap.width = snap.height = 2; } if (!snap) { render(); snap = document.createElement('canvas'); snap.width = cv.width; snap.height = cv.height; snap.getContext('2d').drawImage(cv, 0, 0); } // the battlefield as it is now (or the last page, when the tale runs on)
   const sc = PS.scene = new THREE.Scene(), asp = cv.width / cv.height, fov = 40, H = 10, W = H * asp, D = H / 2 / Math.tan(fov * Math.PI / 360), SP = -.5, HU = 5 + SP, HL = 5 - SP;
@@ -5786,7 +5786,7 @@ function explode(x, z) {
     if (beetles.hp[j] <= 0) continue; const dx = beetles.x[j] - x, dz = beetles.z[j] - z; if (dx * dx + dz * dz > R * R) continue;
     beetles.hp[j] -= beetles.big[j] ? dmg * 3 : dmg; beetles.flash[j] = 1; // kegs wreck brutes
     if (beetles.hp[j] <= 0.001 && beetles.tier[j] === F_BOMB) { foeBomb(j); continue; }
-    if (beetles.hp[j] <= 0.001) { G.kills = (G.kills || 0) + 1; beetles.hp[j] = 0; burst(beetles.x[j], .4, beetles.z[j], FOE_FX, 2); splat(beetles.x[j], beetles.z[j], FOE, .8 + rand() * .5); if (rand() < .2) dropBones(beetles.x[j], beetles.z[j], beetles.big[j]); }
+    if (beetles.hp[j] <= 0.001) killFoe(j);
   }
   burst(x, .6, z, ['#ffb02a', '#ffe680', '#ffffff'], 22, 7, { vy: 6, life: .6, g: 14, sz: 2.2, kind: PK.SPARK }); smoke(x, .8, z, '#5a5060', 2.4, .9); splat(x, z, '#ff9a2a', R * 1.4);
   const b = blasts[blastNext]; blastNext = (blastNext + 1) % blasts.length; b.position.set(x, .1, z); b.userData.t = 0; b.userData.r = R; b.visible = true;
@@ -5817,7 +5817,7 @@ function towerFire(i, tl, dt) {
   if (!i) turretHead.rotation.y = Math.atan2(-(beetles.x[picked[0]] - tx), -(beetles.z[picked[0]] - tz));
   picked.forEach((best, m) => { if (SH.n >= SCAP) return;
     const bx = beetles.x[best], bz = beetles.z[best], d = Math.hypot(bx - tx, bz - tz), k = SH.n++, T = Math.max(.2, d / 16), big = great && !m;
-    SH.x0[k] = tx; SH.y0[k] = LINE.on ? LINE.py + .6 : TOWER_TOP; SH.z0[k] = tz; SH.tx[k] = bx; SH.ty[k] = .35; SH.tz[k] = bz + beetles.sp[best] * T;
+    SH.x0[k] = tx; SH.y0[k] = LINE.on && LINE.perch ? LINE.py + .6 : TOWER_TOP; SH.z0[k] = tz; SH.tx[k] = bx; SH.ty[k] = .35; SH.tz[k] = bz + beetles.sp[best] * T;
     SH.t[k] = 0; SH.T[k] = T; SH.h[k] = d * .12; SH.kind[k] = big ? 2 : fire ? 1 : 0; SH.dmg[k] = turretDmg(tl) * (beetles.pass[best] === 2 ? 3 : 1) * (big ? 6 : 1); SH.splash[k] = big ? 1.4 : fire ? .9 : 0; SH.fort[k] = 0; });
   sfx('bow', 45, bowTwang); if (great) tone(110, .25, 'sawtooth', .04, .5);
 }
@@ -5979,7 +5979,7 @@ function drawShotsPaper() {
   const A = pfx('arrow', SCAP, .95), F = pfx('fireball', 300, .58), B = pfx('ball', 200, .5); let na = 0, nf = 0, nb = 0;
   for (let k = 0; k < SH.n; k++) { shotPos(k, _sp); const kind = SH.kind[k]; shotPos(k, _sp2, .02);
     if (kind === 0 && na < SCAP) pfxSet(A, na++, _sp, pfxAngle(_sp, _sp2) - Math.PI / 4, 1);
-    else if (kind === 1 && nf < 40) pfxSet(F, nf++, _sp, pfxAngle(_sp, _sp2), 1 + Math.sin(G.t * 30 + k) * .06);
+    else if (kind === 1 && nf < 300) pfxSet(F, nf++, _sp, pfxAngle(_sp, _sp2), 1 + Math.sin(G.t * 30 + k) * .06);
     else if (kind === 2 && nb < 200) pfxSet(B, nb++, _sp, 0, 1); }
   A.count = na; F.count = nf; B.count = nb; pfxEnd(A, F, B);
   arrowMesh.count = arrowTrail.count = fireGlow.count = fireCore.count = ballMesh.count = ballGlow.count = 0;
@@ -6061,13 +6061,13 @@ function kingAttack(dt) {
   if (G.level < 4 || !kingRig) return;
   if (G.mode === 'play' && !G.rage && G.fortHp > 0 && G.fortHp < G.fortMax * .5) {
     G.rage = true; G.kingT = Math.min(G.kingT, 1.2); rageGlow.visible = true; G.shake = Math.max(G.shake, .4); buzz([40, 30, 60]);
-    if (!G.cfg.boss && !isCaptain(G.level) && !(save.enrTold || {})[worldOf(G.level)]) toastMsg('ENRAGED!', HOLD.i < 0 ? 'The Bone King casts his spells faster' : wlName(WARLORDS[HOLD.i], Math.floor((G.level - 1) / LAP_LEN)) + ' strikes faster', { live: true, ok: () => G.mode === 'play', on: () => { (save.enrTold = save.enrTold || {})[worldOf(G.level)] = 1; persist(); } }); // (v202as23: once a world; it said so on every level) // (on a boss level his warlord is about to walk out, and the King holds his fire)
+    if (!G.cfg.boss && !isCaptain(G.level) && !(save.enrTold || {})[worldOf(G.level)]) toastMsg('ENRAGED!', HOLD.i < 0 ? 'The Bone King casts his spells faster' : nmS(wlName(WARLORDS[HOLD.i], Math.floor((G.level - 1) / LAP_LEN)), 1) + ' strikes faster', { live: true, ok: () => G.mode === 'play', on: () => { (save.enrTold = save.enrTold || {})[worldOf(G.level)] = 1; persist(); } }); // (v202as23: once a world; it said so on every level) // (on a boss level his warlord is about to walk out, and the King holds his fire)
     rageGlow.material.color.copy(C(HOLD.i < 0 ? '#b030ff' : WARLORDS[HOLD.i].col));
     smp('rage', .23, .02); // recorded: a bonfire flaring up
     holdAct('flinch');
   }
   if (rageGlow.visible) { rageGlow.material.opacity = (.35 + .25 * Math.sin(G.t * 6)) * (G.boomed ? 0 : 1); rageGlow.position.set(0, (inHall() ? 7.4 : 6.2) + fort.position.y, inHall() ? -39.75 + KPOS.z - .4 : -42); }
-  if (G.mode === "play" && !G.kneel && (G.kingT -= dt) <= 0 && ants.n > 12 && !WL.alive && !CAP.alive) { // he holds his fire while a warlord or a captain fights
+  if (G.mode === "play" && !G.kneel && (G.kingT -= dt) <= 0 && ants.n > 12 && !WL.alive && !CAP.alive && (HOLD.b || king.visible)) { // he holds his fire while a warlord or a captain fights
     G.kingT = kingGap() * (.85 + rand() * .3); holdHead(_kv); _kv.x += 1.2; _kv.y -= .4; _kv.z += 1;
     if (hurlShot(HOLD.i, _kv, G.cfg.boss ? 1.05 : 1.3, G.cfg.boss ? 2.1 : 1.6)) holdAct('strike');
   }
@@ -6413,7 +6413,7 @@ const tgRings = [0, 1, 2].map(() => { // up to three red rings at once (the Bone
   const mark = new THREE.Sprite(new THREE.SpriteMaterial({ map: warnTex, depthTest: false, transparent: true, toneMapped: false })); mark.scale.setScalar(1.4); mark.renderOrder = 7; mark.visible = false; scene.add(mark);
   return { ring, fill, mark };
 }), tgRing = tgRings[0];
-function hideTelegraphs() { for (const s of tgStrips) s.fill.visible = s.frame.visible = s.mark.visible = false; for (const r of tgRings) r.ring.visible = r.fill.visible = r.mark.visible = false; WL.tg = []; }
+function hideTelegraphs() { for (const s of tgStrips) s.fill.visible = s.frame.visible = s.mark.visible = false; for (const r of tgRings) r.ring.visible = r.fill.visible = r.mark.visible = false; WL.tg = []; if (P2.fis && !P2.fis.on) P2.fis = null; /* (a split that never opened must not block the next one) */ }
 // strike effects: ice spikes bursting up along a spear's path, and an expanding ring of fire
 const iceM = new THREE.MeshStandardMaterial({ color: C('#dff8ff'), emissive: C('#59ccff'), emissiveIntensity: .55, roughness: .2, transparent: true, opacity: .92 });
 const spikes = Array.from({ length: 36 }, () => { const m = mesh(new THREE.ConeGeometry(.24, 1.2, 6), iceM, 0, 0, 0, scene, false); m.geometry.translate(0, .6, 0); m.visible = false; return { m, t: 0 }; });
@@ -6425,7 +6425,7 @@ const wardTex = canvasTex(256, 128, (x, w, h) => { x.strokeStyle = 'rgba(230,170
 const ward = mesh(new THREE.PlaneGeometry(12, 6.5), new THREE.MeshBasicMaterial({ map: wardTex, color: C('#c060ff'), transparent: true, opacity: .4, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }), 0, 3.1, FORT_Z + 1.1, scene, false);
 ward.visible = false;
 function resetWarlord() {
-  WL.on = WL.alive = WL.ward = WL.done = false; WL.kingDue = 0; WL.phase = 0; p2Clear(); hideTelegraphs(); ward.visible = false; // (kingDue too: quitting just after Magmaw fell brought the Bone King into the next level)
+  WL.on = WL.alive = WL.ward = WL.done = false; WL.state = ''; WL.kingDue = 0; WL.phase = 0; p2Clear(); hideTelegraphs(); ward.visible = false; // (kingDue too: quitting just after Magmaw fell brought the Bone King into the next level)
   if (WL.b) { WL.b.g.visible = false; WL.b.mixer.stopAllAction(); ghost(WL.b, false); } WL.queue = null; WL.shade = false; G.kneel = false; $('giant').classList.remove('last'); if (HOLD.b) HOLD.b.g.visible = false; if (HOLD.fly) { HOLD.fly.b.g.visible = false; HOLD.fly = null; } WL.b = null; WL.cur = null;
   for (const s of spikes) { s.m.visible = false; s.t = 0; } fireRing.visible = false;
 }
@@ -6467,11 +6467,11 @@ function startWarlord(force) {
     const j = addUnit(beetles, clamp(ox, -LANE + .4, LANE - .4), WL.z + oz, big ? cfg.stagHp * 1.5 : cfg.beetleHp * 2.5, big ? 2.2 : 1, WL.sp, 0, big);
     if (j >= 0) beetles.kind[j] = 0;
   }
-  if (!G.sim && !G.cine) { if (!DIR.s) toastMsg(WL.def.title.toUpperCase(), wlName(), { live: true, name: true }); if (!save.wardTip && WL.def.move !== 'barrage') toastMsg((inHall() ? 'WALL' : 'GATE') + ' SHIELDED!', 'Defeat ' + wlName() + ' to break the shield', { ok: () => WL.alive, on: () => { save.wardTip = 1; persist(); } }); kingVoice("roar", .8); tone(70, 1, 'sawtooth', .08, .5); noise(.9, .14, 'lowpass', 700, 120); if (G.level > LAP_LEN && WL.def.move === 'barrage') { const f = popText(['I WORK FOR HIM NOW?!', 'MY OWN THRONE. MY OWN!', 'DEMOTED! ME!', 'HE KEEPS IT POLISHED...'][Math.floor(roadN(G.level) / 50) % 4], 0, 8.4, FORT_Z, '#e070ff'); if (f) f.hold = 1.6; } }
+  if (!G.sim && !G.cine) { if (!DIR.s) toastMsg(WL.def.title.toUpperCase(), wlName(), { live: true, name: true }); if (!save.wardTip && WL.def.move !== 'barrage') toastMsg((inHall() ? 'WALL' : 'GATE') + ' SHIELDED!', 'Defeat ' + nmS(wlName()) + ' to break the shield', { ok: () => WL.alive, on: () => { save.wardTip = 1; persist(); } }); kingVoice("roar", .8); tone(70, 1, 'sawtooth', .08, .5); noise(.9, .14, 'lowpass', 700, 120); if (G.level > LAP_LEN && WL.def.move === 'barrage') { const f = popText(['I WORK FOR HIM NOW?!', 'MY OWN THRONE. MY OWN!', 'DEMOTED! ME!', 'HE KEEPS IT POLISHED...'][Math.floor(roadN(G.level) / 50) % 4], 0, 8.4, FORT_Z, '#e070ff'); if (f) f.hold = 1.6; } }
 }
 function hurtWarlord(d) {
   if (!WL.alive) return; if (WL.phase && WL.state === 'recover') d *= 2; if (G.bn.breaker) d *= 1.3; if (G.hornT > 0) d *= 1.35; WL.hp -= d; WL.flash = 1;
-  if (!WL.rage && WL.hp < WL.max * .5) { WL.rage = true; WL.sp *= WL.shade ? 1.3 : 1.15; if (!WL.shade) { WL.hp = Math.max(WL.hp, WL.max * .42); phaseTwo(); } /* (one huge blow can't skip the second half) */ }
+  if (!WL.rage && WL.hp < WL.max * .5) { WL.rage = true; WL.sp *= WL.shade ? 1.3 : 1.15; if (!WL.shade) { WL.hp = Math.max(WL.hp, WL.max * .42); if (WL.state === 'wind') hideTelegraphs(); if (WL.state === 'leap') { WL.y = 0; WL.z = Math.max(WL.z, FORT_Z + 1.5); } phaseTwo(); } /* (one huge blow can't skip the second half) */ }
   if (WL.hp <= 0) slayWarlord();
 }
 function slayWarlord() {
@@ -6492,7 +6492,7 @@ function slayWarlord() {
   if (!thenKing && !kingDies) popText('−' + Math.round(G.fortMax * WL_FALL), 0, 4.5, FORT_Z + 1.5, '#ffd23f');
   if (!G.sim && thenKing) { if (WL.queue[0] === 4) { toastMsg('THE SHADES ARE GONE', 'Now the Bone King himself comes for you', { now: true }); tone(55, 1.4, 'sawtooth', .09, .5); } else tone(220, .5, 'sine', .08, .5); }
   else if (!G.sim && kingDies) { G.kingFell = true; [392, 523, 659, 784, 1046].forEach((f, k) => setTimeout(() => tone(f, .3, 'triangle', .14), k * 120)); }
-  else if (!G.sim) { const L = WALL_SAY[WARLORDS.indexOf(WL.def)]; if (L && !WL.lap) { const f = popText(L.last, WL.x, 5.6, WL.z, '#ffffff'); if (f) f.hold = 1.6; } { const slainT = () => { if (G.mode === 'play' && !PS.on) toastMsg(wlName() + ' SLAIN!', 'The shield is down. Finish the ' + TGT() + '!', { now: true }); }; if (PA.on && PAPER === 'a') setTimeout(slainT, 2300); else slainT(); } smp('shieldDown', .36, 0); tone(60, .9, 'sine', .3, .3); }
+  else if (!G.sim) { const L = WALL_SAY[WARLORDS.indexOf(WL.def)]; if (L && !WL.lap) { const f = popText(L.last, WL.x, 5.6, WL.z, '#ffffff'); if (f) f.hold = 1.6; } { const d0 = WL.died, slainT = () => { if (G.mode === 'play' && !PS.on && WL.done && WL.died === d0) toastMsg(wlName() + ' SLAIN!', 'The shield is down. Finish the ' + TGT() + '!', { now: true }); }; if (PA.on && PAPER === 'a') setTimeout(slainT, 2300); else slainT(); } smp('shieldDown', .36, 0); tone(60, .9, 'sine', .3, .3); }
 }
 function beginAttack() {
   if (WL.phase === 2 && (WL.n2 = (WL.n2 || 0) + 1) % 2 === 1 && !(p2Who() === 1 && P2.tomb.length) && !(p2Who() === 3 && P2.fis) && p2Who() < 5) return beginAttack2(); WL.a2 = false;
@@ -6567,7 +6567,7 @@ function updateWarlord(dt, play) {
   else if (play) {
     const st = WL.state;
     if (st === 'leap') { const u = Math.min(1, WL.st / 1.1); WL.z += dt * (WL.lv || 3); WL.y = 7 * (1 - u) * (1 - u) + 2.4 * Math.sin(Math.PI * u); if (u >= 1) { WL.y = 0; WL.state = 'roar'; WL.st = 0; wlAct('roar'); G.shake = Math.max(G.shake, 1.4); buzz([90, 40, 160]); burst(WL.x, .5, WL.z, ['#e2d6c4', '#b9ad9c', WL.def.col], 50, 9, { vy: 8, life: 1.1, g: 16, sz: 2.4, kind: PK.ROCK }); splat(WL.x, WL.z, '#2a1a30', 4); tone(45, 1, 'sine', .3, .4); } }
-    else if (st === 'kneel') { poseFig(b, POSE.kneel); G.firing = false; if (rand() < .3) burst(WL.x + (rand() - .5) * 2, 1 + rand() * 3, WL.z + .5, ['#c050ff', '#ffffff'], 1, 1, { vy: 1.4, life: .7, g: 0, sz: 1.5, kind: PK.SPARK }); if (WL.st > 16 && !G.pal) { G.charge = sendCharge(); sendGiant(); } } // he waits for SEND (and after a while it is sent for you)
+    else if (st === 'kneel') { poseFig(b, POSE.kneel); G.firing = false; if (rand() < .3) burst(WL.x + (rand() - .5) * 2, 1 + rand() * 3, WL.z + .5, ['#c050ff', '#ffffff'], 1, 1, { vy: 1.4, life: .7, g: 0, sz: 1.5, kind: PK.SPARK }); if (WL.st > 16 && !G.pal && !DIR.s) { G.charge = sendCharge(); sendGiant(); } } // he waits for SEND (and after a while it is sent for you)
     else if (st === 'enter') { WL.z += dt * 2.4; if (WL.st > (WL.shade ? .7 : 1.5)) { WL.state = 'roar'; WL.st = 0; wlAct('roar'); burst(WL.x, 4, WL.z, [WL.def.col, '#ffffff'], 18, 5, { vy: 5, life: .7, g: 4, sz: 2, kind: PK.SPARK }); } }
     else if (st === 'roar') { if (WL.st > (WL.shade ? .5 : 1.3)) { WL.state = 'walk'; WL.st = 0; wlAct('walk'); } }
     else if (st === 'walk') {
@@ -6626,7 +6626,7 @@ function buildCaptain(w) { // one of the four figures in the set, hung on the sa
   return (B[w] = { g, root, mixer, acts, m });
 }
 const CAP_S = 1.95;
-function resetCaptain() { if (CAP.b) { CAP.b.g.visible = false; CAP.b.mixer.stopAllAction(); CAP.b = null; } if (isCaptain(G.level) && !G.sim && crowdReady) loadCaptainArt(); else if (capArt && !G.sim) for (const t of capArt.tex) t.dispose();  CAP.on = CAP.alive = CAP.done = false; capPool.visible = false; }
+function resetCaptain() { if (CAP.b) { CAP.b.g.visible = false; CAP.b.mixer.stopAllAction(); CAP.b = null; } if (isCaptain(G.level) && !G.sim && crowdReady) loadCaptainArt(); else if (capArt && !G.sim) for (const t of capArt.tex) t.dispose();  CAP.on = CAP.alive = CAP.done = CAP.slain = false; capPool.visible = false; }
 function startCaptain() {
   const w = worldOf(G.level), cfg = G.cfg, soft = (G.level <= WORLD_LEN ? .75 : 1) * Math.max(.55, 1 - .15 * (G.level === save.level ? save.fails || 0 : 0));
   Object.assign(CAP, { on: true, alive: true, def: CAPTAINS[w], x: 0, z: FORT_Z + .6, t: 2.6, w, face: 0 });
@@ -6640,7 +6640,7 @@ function startCaptain() {
   if (capEntrance(boom)) return; boom(); capAnnounce();
 }
 function capAnnounce() { const w = CAP.w;
-  if (!G.sim) { toastMsg(wlName(WARLORDS[w], 0) + "'S CAPTAIN", CAP.def.name, { live: true, name: true }); if (!save.wardTip) toastMsg((inHall() ? 'WALL' : 'GATE') + ' SHIELDED!', 'Beat ' + CAP.def.name + ' to break the shield', { ok: () => CAP.alive, on: () => { save.wardTip = 1; persist(); } }); holdHead(_kv); popText('CRUSH THEM!', _kv.x, _kv.y + 1.5, _kv.z + 1, wallSay().col); kingVoice('roar', .8); }
+  if (!G.sim) { toastMsg(wlName(WARLORDS[w], 0) + "'S CAPTAIN", CAP.def.name, { live: true, name: true }); if (!save.wardTip) toastMsg((inHall() ? 'WALL' : 'GATE') + ' SHIELDED!', 'Beat ' + nmS(CAP.def.name) + ' to break the shield', { ok: () => CAP.alive, on: () => { save.wardTip = 1; persist(); } }); holdHead(_kv); popText('CRUSH THEM!', _kv.x, _kv.y + 1.5, _kv.z + 1, wallSay().col); kingVoice('roar', .8); }
 }
 /* (v202as24/26) each captain's entrance: the battle holds still and the camera glides from the battle view to the castle gate, he makes
    his own entrance, raises his weapon, his name goes up and his shield rises; the camera glides back to exactly the battle view and the
@@ -6708,7 +6708,7 @@ function capEntrance(boom) {
       if (once('calm', T.out - .1)) { CAP.pose = 'walk'; dirTitle(); }
       if (once('word', T.out + .4)) { holdHead(_kv); popText('CRUSH THEM!', _kv.x, _kv.y + 1.5, _kv.z + 1, wallSay().col); }
     },
-    done: () => { reset(); if (!save.wardTip) toastMsg((inHall() ? 'WALL' : 'GATE') + ' SHIELDED!', 'Beat ' + CAP.def.name + ' to break the shield', { ok: () => CAP.alive, on: () => { save.wardTip = 1; persist(); } }); },
+    done: () => { reset(); if (!save.wardTip) toastMsg((inHall() ? 'WALL' : 'GATE') + ' SHIELDED!', 'Beat ' + nmS(CAP.def.name) + ' to break the shield', { ok: () => CAP.alive, on: () => { save.wardTip = 1; persist(); } }); },
     abort: reset };
   dirStart(s); return true;
 }
@@ -6716,7 +6716,7 @@ let CAP_HPK = 10, CAP_WARD = .45, CAP_TURN = 1.7;
 function captainDown(x, z, through) { // he falls, or breaks into your camp: either way his shield goes with him
   if (!CAP.alive) return; CAP.alive = false; CAP.done = true; WL.ward = false; ward.visible = false; capPool.visible = false;
   if (CAP.b) { const b = CAP.b; CAP.dead = .001; b.mixer.stopAllAction(); if (through) b.g.visible = false; else if (b.acts.die) b.acts.die.reset().setEffectiveWeight(1).play(); }
-  if (through) return;
+  if (through) return; CAP.slain = true;
   G.shake = Math.max(G.shake, 1); buzz([60, 30, 120]); const col = WARLORDS[CAP.w].col;
   burst(x, 1.8, z, [col, FOE_FX, '#ffffff', FOE], 50, 9, { vy: 8, life: 1.1, g: 13, sz: 2.2, kind: PK.ROCK }); burst(x, 2, z, ['#ffc62b', '#ffd84a'], 26, 6, { vy: 9, life: 1.4, g: 16, sz: 2, kind: PK.COIN }); splat(x, z, FOE, 4);
   if (!G.sim) { toastMsg(CAP.def.name + ' BEATEN!', 'The shield is down. Finish the ' + TGT() + '!', { now: true }); smp('shieldDown', .36, 0); }
@@ -6778,7 +6778,7 @@ function sandFade(k) { for (const g of G.gates) { if (g.add) gateCharge(g, k); e
 function resetHazards() {
   HZ.w = worldOf(G.level); HZ.on = (G.level - 1) % WORLD_LEN >= 2 && HZ.w < HALLW && !G.noHaz; HZ.st = 'idle'; HZ.t = 5 + rand() * 2; HZ.k = 0; HZ.told = false;
   for (const s of streaks) s.m.visible = false; windArrow.visible = false; hazeTo(0);
-  for (const g of geysers) { g.t = -1; g.ring.visible = g.pool.visible = g.jet.visible = false; }
+  for (const g of geysers) { g.t = -1; g.ring.visible = g.pool.visible = g.jet.visible = false; if (g.pc) g.pc.visible = false; }
   HZ.patches = []; icePatches.forEach(m => { m.visible = false; });
   if (HZ.on && HZ.w === 2) { // the ice is laid when the level starts: two or three patches in the open road, never under a gate
     const spots = [() => ({ x: (rand() - .5) * 4, z: -19.25, rx: 1.4 + rand() * .3, rz: .75 }), // between the end of the lanes and the last row
@@ -7324,7 +7324,7 @@ const SAY_INK = { '#ff9a8a': '#b42a1e', '#ffe08a': '#b0700a', '#bff2ff': '#2a6fb
 function popText(txt, x, y, z, col, owner) {
   if (owner && owner.f && owner.f.owner === owner && owner.f.t > .15) { const f = owner.f; f.el.textContent = txt; f.t = .7; f.y = y; { const b = f.el.classList.contains('bump'); f.el.classList.toggle('bump', !b); f.el.classList.toggle('bump2', b); } /* restart the bump by swapping twin animations (no forced layout) */ return f; }
   let f = floats.find(q => q.t <= 0); if (!f) { if (floats.length >= 5) return; const el = GHUD ? GHUD.stub() : document.createElement('div'); if (!GHUD) { el.className = 'float'; $('floats').appendChild(el); } f = { el }; floats.push(f); }
-  f.el.textContent = txt; f.el.style.color = PA.on && PAPER === 'a' ? (/^#fff(fff)?$/i.test(col || '') ? '#8a2a1a' : SAY_INK[(col || '').toLowerCase()] || col) : col; /* (v202as57) on paper a warlord's shout is in a deep shade of his colour: the pale night-UI tints vanished into the cream rim and the cream castles */ f.el.classList.toggle('gate', !!owner); if (!owner) for (let k = 0; k < 3; k++) { const o = floats.find(q => q !== f && q.t > .2 && !q.owner && Math.abs(q.x - x) < 3 && Math.abs(q.z - z) < 3.5 && Math.abs(q.y - y) < 1.15); if (!o) break; y = o.y + 1.2; } /* (v202as59) two shouts at once stack instead of printing over each other (OPEN! landed on WEAK!) */ f.x = x; f.y = y; f.z = z; f.t = .7; f.hold = 0; f.owner = owner || null; if (owner) owner.f = f; return f;
+  f.el.textContent = txt; f.el.style.color = PA.on && PAPER === 'a' ? (/^#fff(fff)?$/i.test(col || '') ? '#8a2a1a' : SAY_INK[(col || '').toLowerCase()] || col) : col; /* (v202as57) on paper a warlord's shout is in a deep shade of his colour: the pale night-UI tints vanished into the cream rim and the cream castles */ f.el.classList.toggle('gate', !!owner); if (!owner) for (let k = 0; k < 3; k++) { const o = floats.find(q => q !== f && q.t > .2 && !q.owner && Math.abs(q.x - x) < 3 && Math.abs(q.z - z) < 3.5 && Math.abs(q.y - y) < 1.85); if (!o) break; y = o.y + 1.9; } /* (v202as62: 1.2 apart still overlapped up at the gate, where a world unit is few pixels) */ /* (v202as59) two shouts at once stack instead of printing over each other (OPEN! landed on WEAK!) */ f.x = x; f.y = y; f.z = z; f.t = .7; f.hold = 0; f.owner = owner || null; if (owner) owner.f = f; return f;
 }
 const STAG_TINT = new THREE.Color(.78, .62, .7), WHITE = new THREE.Color(1, 1, 1);
 const hopOf = (p, i) => Math.abs(Math.sin(G.t * (p.big[i] ? 5.5 : 9) + p.ph[i]));
@@ -7691,7 +7691,7 @@ const GHUD = (() => {
     label: { px: 16, ls: .6, os: 1.1, back: (c, t) => { if (HUDP.ink) { c.lineJoin = 'round'; c.lineWidth = 4.5; c.strokeStyle = c.fillStyle = HUDP.ink; c.strokeText(t, 0, 0); c.fillText(t, 0, 2); } else { c.fillStyle = 'rgba(8,14,40,.55)'; c.fillText(t, 0, 2); } }, pad: 4 },
     num: { px: 20, ls: .5, pad: 2, os: 1.1 }, par: { px: 15, ls: .4, pad: 2, os: 1.1 }, pct: { px: 13, ls: .5, pad: 2, os: 1.1 }, // (v202af os 1.1: drawn at about the size it is shown. At 1.4 the GPU shrank it ~1.3x with no mipmaps and Fraunces' serifs came out stair-stepped)
     star: { px: 15, ls: .4, pad: 2, back: (c, t) => { c.strokeStyle = '#6a4300'; c.lineWidth = 1; c.strokeText(t, 0, 0); }, over: 1 },
-    float: { px: 34, ls: .5, pad: 10, os: 1.1, back: (c, t) => { c.lineJoin = 'round'; if (HUDP.k) { c.lineWidth = 11; c.strokeStyle = 'rgba(74,44,20,.4)'; c.strokeText(t, 0, 4); c.strokeStyle = '#4a2c14'; c.strokeText(t, 0, 0); c.lineWidth = 6.5; c.strokeStyle = '#fffaea'; c.strokeText(t, 0, 0); return; } c.lineWidth = 6; c.fillStyle = c.strokeStyle = 'rgba(8,14,40,1)'; c.globalAlpha = .4; c.strokeText(t, 0, 4); c.globalAlpha = 1; c.strokeStyle = '#fff'; c.strokeText(t, 0, 0); } }
+    float: { px: 34, ls: 3, /* (v202as62: was .5; with the thick cream and brown outlines the letters ran into each other, Sterling) */ pad: 10, os: 1.1, back: (c, t) => { c.lineJoin = 'round'; if (HUDP.k) { c.lineWidth = 11; c.strokeStyle = 'rgba(74,44,20,.4)'; c.strokeText(t, 0, 4); c.strokeStyle = '#4a2c14'; c.strokeText(t, 0, 0); c.lineWidth = 6.5; c.strokeStyle = '#fffaea'; c.strokeText(t, 0, 0); return; } c.lineWidth = 6; c.fillStyle = c.strokeStyle = 'rgba(8,14,40,1)'; c.globalAlpha = .4; c.strokeText(t, 0, 4); c.globalAlpha = 1; c.strokeStyle = '#fff'; c.strokeText(t, 0, 0); } }
   };
   const glyph = (st, ch, back) => { const k = st + (back ? '<' : '>') + ch; if (cells[k] !== undefined) return cells[k]; const d = ST[st]; X.font = fnt(d.px); const w = Math.max(1, X.measureText(ch).width), asc = d.px, h = d.px * 1.3;
     return cell(k, w, h, d.pad, c => { c.font = fnt(d.px); c.textBaseline = 'alphabetic'; c.translate(0, asc); if (back) d.back(c, ch); else { c.fillStyle = '#fff'; c.fillText(ch, 0, 0); } }, d.os || 1); };
@@ -7722,7 +7722,7 @@ const GHUD = (() => {
     }
     cell('gplate', 56, 18, 2, c => { c.fillStyle = 'rgba(40,20,5,.35)'; rr(c, 0, 2, 56, 16, 8); c.fill(); const g = c.createLinearGradient(0, 0, 0, 16); g.addColorStop(0, '#7a4e2a'); g.addColorStop(1, '#4a2c14'); c.fillStyle = g; rr(c, 0, 0, 56, 16, 8); c.fill(); c.strokeStyle = '#e3c48a'; c.lineWidth = 1.5; rr(c, .75, .75, 54.5, 14.5, 7.25); c.stroke(); }); // the nameplate SEND sits on
     cell('gglow', 140, 140, 0, c => { const g = c.createRadialGradient(70, 70, 36, 70, 70, 70); g.addColorStop(0, 'rgba(255,198,43,.7)'); g.addColorStop(.26, 'rgba(255,198,43,.62)'); g.addColorStop(.3, 'rgba(255,198,43,.4)'); g.addColorStop(.6, 'rgba(255,198,43,.15)'); g.addColorStop(1, 'rgba(255,198,43,0)'); c.fillStyle = g; c.fillRect(0, 0, 140, 140); });
-    for (const ch of new Set('Your CampBoneCastleWallof0123456789·ABCDEFGHIJKLMNOPRSTUVWXYZ-')) { glyph('label', ch, 1); glyph('label', ch, 0); }
+    for (const ch of new Set('Your CampLineBone King’s GateWallof0123456789·ABCDEFGHIJKLMNOPRSTUVWXYZ-')) { glyph('label', ch, 1); glyph('label', ch, 0); }
     for (const ch of '0123456789') { glyph('num', ch, 0); glyph('par', ch, 0); glyph('pct', ch, 0); } glyph('par', ':', 0); for (const ch of '%SEND!') glyph('pct', ch, 0); glyph('star', '★', 1); glyph('star', '★', 0);
     for (const ch of '0123456789+−×÷-!.ABCDEFGHIKLMNOPRSTUWY') { glyph('float', ch, 1); glyph('float', ch, 0); }
     renderer.initTexture(tex); live = true; cv.width = cv.height = 4; // (its drawing board is let go of)
@@ -7747,7 +7747,7 @@ const GHUD = (() => {
   function text(st, t, x, cy, al = 0, tint = W1, a = 1) { if (!t) return 0; const d = ST[st], L = lay(st, t), X0 = x - (L.w - d.ls) * al, top = cy + (L.asc - L.desc) / 2 - d.px; if (d.back && !d.over) for (let i = 0; i < t.length; i++) if (t[i] !== ' ') put(glyph(st, t[i], 1), X0 + L.xs[i], top, a); for (let i = 0; i < t.length; i++) if (t[i] !== ' ') put(glyph(st, t[i], 0), X0 + L.xs[i], top, a, tint); if (d.over) for (let i = 0; i < t.length; i++) put(glyph(st, t[i], 1), X0 + L.xs[i], top, a); return L.w; }
   const cols = {}; const rgb = s => cols[s] || (cols[s] = (() => { const c = document.createElement('canvas').getContext('2d'); c.fillStyle = s || '#fff'; const m = c.fillStyle; return [1, 3, 5].map(i => parseInt(m.slice(i, i + 2), 16) / 255); })());
   const GOLD = rgb('#f7c95b'), PSTAR = rgb('#ffd23f'), PHOT = rgb('#ffd9a0');
-  function measure() { const key = VIEW.w + 'x' + VIEW.h + '@' + pixelRatio; if (box && boxAt === key) return true; const g = gameEl.getBoundingClientRect(), r = id => { const q = $(id).getBoundingClientRect(); return { x: q.left - g.left, y: q.top - g.top, w: $(id).offsetWidth, h: $(id).offsetHeight }; }; const fort = r('fortBar'); if (!fort.w) return false; const gi = $('giant'); box = { fort, nest: r('nestBar'), par: r('parPill'), giant: { x: gi.offsetLeft, y: gi.offsetTop, w: gi.offsetWidth }, crowdH: $('crowd').offsetHeight || 34 }; box.par.x = $('parPill').offsetLeft; box.par.y = $('parPill').offsetTop; boxAt = key; const sk = [box.fort.w, box.nest.w, box.par.h, box.crowdH, Math.max(2, pixelRatio), HUDP.k].join(); if (sk !== sheetOf) { sheetOf = sk; build(); } return true; } // (only a new width or sharpness needs a new sheet, not Chrome's toolbar sliding away)
+  function measure() { const key = VIEW.w + 'x' + VIEW.h + '@' + pixelRatio; if (box && boxAt === key) return true; const g = gameEl.getBoundingClientRect(), r = id => { const q = $(id).getBoundingClientRect(); return { x: q.left - g.left, y: q.top - g.top, w: $(id).offsetWidth, h: $(id).offsetHeight }; }; const fort = r('fortBar'); if (!fort.w) return false; const gi = $('giant'); box = { fort, nest: r('nestBar'), par: r('parPill'), giant: { x: gi.offsetLeft, y: gi.offsetTop, w: gi.offsetWidth }, crowdH: $('crowd').offsetHeight || 34 }; box.par.x = $('parPill').offsetLeft; box.par.y = $('parPill').offsetTop; boxAt = key; const sk = [box.fort.w, box.nest.w, box.par.h, box.crowdH, Math.max(2, pixelRatio), HUDP.k, squireRides()].join(); if (sk !== sheetOf) { sheetOf = sk; build(); } return true; } // (only a new width or sharpness needs a new sheet, not Chrome's toolbar sliding away)
   const back = t => { const s = 1.70158 + 1; return 1 + s * Math.pow(t - 1, 3) + 1.70158 * Math.pow(t - 1, 2); }; // an overshoot, like the page's own pops
   function bar(k, b, fill, f, label, ft = W1) { const w = box[b].w, x = box[b].x, y = box[b].y, f2 = clamp(f, 0, 1); put(cells['tr' + k], x, y); if (f2 > 0) { const c = cells['fi' + k], p = c.pad / (c.w + c.pad * 2), pb = HUDP.k && icons.bar, fx = pb ? .4 : 3, fy = pb ? 3.8 : 3; put(c, x + fx, y + fy, 1, W1, 0, p + (1 - 2 * p) * f2 + (f2 >= 1 ? p : 0)); const hw = (w - 22) * f2; if (hw > 6) stretch(cells.hi, x + 3 + 8 * f2, y + fy + 3, hw, .38); } put(cells['fr' + b], x, y, 1, ft); text('label', label, x + 3 + 10 + (w - 16) / 2, y + 15, .5); }
   let lastT = 0;
@@ -7945,14 +7945,14 @@ function showMenu() {
   storyWarm();
   if (!G.menuIntroDone) { G.menuIntroDone = true; $('menu').classList.add('intro'); setTimeout(() => $('menu').classList.remove('intro'), 1500); } // the first open of a session: the logo drops in, the rest rises after it
   closeMore(); openUp(false); if (G.palCardDue) { G.palCardDue = false; setTimeout(showPalUnlock, 700); } // the Paladin card held back while a battle ran
-  if (G.practice) { if (G.practiceKeep) save = JSON.parse(G.practiceKeep); G.practice = false; G.practiceKeep = null; }
+  if (G.practice) { if (G.practiceKeep) save = JSON.parse(G.practiceKeep); G.practice = false; G.practiceKeep = null; save.sfx = !muted; save.mus = MUS.on; }
   openLv(false); if (G.lvPick) { G.lvPick = false; setTimeout(() => { if (G.mode === 'menu' && $('upSheet').hidden) openLv(true); }, 900); } /* (back from a test level: the list again, for the next one) */
   $('rewDot').classList.toggle('on', rewardsReady()); // back from a boss practice: your real progress returns
   gameEl.classList.toggle('papermenu', G.worldOverride == null); /* (v202as: the Endless Road too) */ ptSizes();
   { const pm = gameEl.classList.contains('papermenu'), up = $('upToggle'), pills = $('mapBtn').parentNode, dot = $('rewDot').classList.contains('on'); // (v201) the title page: Upgrades joins the pills, painted icons in place of emoji
     if (pm && up.parentNode !== pills) pills.insertBefore(up, $('rewardsBtn')); else if (!pm && up.parentNode === pills) $('boonMenu').after(up);
     $('mapBtn').innerHTML = pm ? '<img class="pi" src="models/paper/a/ui/scroll.webp" alt="">Map' : '🗺️ Map'; $('rewardsBtn').innerHTML = (pm ? '<img class="pi" src="models/paper/a/art/r_chest.webp" alt="">Rewards' : '🎁 Rewards') + '<i id="rewDot"></i>'; $('rewDot').classList.toggle('on', dot); }
-  G.menuSetup = true; setupLevel(save.level); G.menuSetup = false; G.mode = 'menu'; renderUpgrades(); menuArt(G.worldOverride != null ? G.worldOverride : worldOf(save.level)); if (crowdReady && save.level >= 4) loadPaladinArt();
+  G.menuSetup = true; setupLevel(save.level); G.menuSetup = false; G.mode = 'menu'; renderUpgrades(); if (G.worldOverride != null) menuArt(G.worldOverride); /* (v202as62: the old painting is only shown by Preview next world; the title page fetched 200 KB of it and never showed it) */ if (crowdReady && save.level >= 4) loadPaladinArt();
   $('menu').classList.add('on'); $('result').classList.remove('on'); $('boon').classList.remove('on'); gameEl.classList.add('overlay'); gameEl.classList.remove('lostwash'); POST.mat.uniforms.uWash.value = 0;
   { const L = boonList().map(id => BOON_BY[id]).filter(Boolean); $('boonMenu').innerHTML = L.map(b => `<em style="--r:${BOON_CAT[b.c][1]}" title="${b.name}">${boonPic(b)}</em>`).join(''); }
   if (save.boonDue && save.boonDue.n === save.level - 1) showBoons(() => showMenu()); // (the game was closed before the choice was made)
@@ -7990,7 +7990,7 @@ function startPlay() { G.tipLv = -1; // (a retry gets its tip again)
   if (G.worldOverride != null) toastMsg('PREVIEW', WORLDS[worldIdx].name, { name: true, fly: true });
   else if (!film && !G.oneTake && PAPER === 'a' && save.level <= WORLD_LEN * PA_WORLDS && ((save.level - 1) % WORLD_LEN === 0 || G.chapterTitle)) { const cw = Math.floor((save.level - 1) / WORLD_LEN), first = (save.level - 1) % WORLD_LEN === 0; toastMsg('CHAPTER ' + ['I', 'II', 'III', 'IV', 'V'][cw], first ? WORLDS[cw].name : WORLDS[cw].name + ' · ' + lvName(save.level), { name: true, fly: true }); G.chapterTitle = false; } /* (v201: the storybook's chapter ribbon; v202ak: each paper world its own chapter) */
   else if (!film && !G.oneTake && (save.level - 1) % (save.level > LAP_LEN ? 5 : WORLD_LEN) === 0) toastMsg(save.level > LAP_LEN ? 'THE ENDLESS ROAD' : 'WORLD ' + (Math.floor((save.level - 1) / WORLD_LEN) + 1), WORLDS[worldIdx].name, { name: true, fly: true });
-  if (G.cfg.boss && !$('story').classList.contains('on')) { const wd = WARLORDS[worldOf(save.level) % WARLORDS.length]; toastMsg('BOSS LEVEL', wlName(wd, Math.floor((save.level - 1) / LAP_LEN)) + (worldOf(save.level) === HALLW ? ' is waiting' : ' has nowhere left to run'), { snd: 1 }); } // (his story card says it the first time)
+  if (G.cfg.boss && !$('story').classList.contains('on')) { const wd = WARLORDS[worldOf(save.level) % WARLORDS.length]; toastMsg('BOSS LEVEL', nmS(wlName(wd, Math.floor((save.level - 1) / LAP_LEN)), 1) + (worldOf(save.level) === HALLW ? ' is waiting' : ' has nowhere left to run'), { snd: 1 }); } // (his story card says it the first time)
   if (!film && !G.practice && G.worldOverride == null && save.level <= LAP_LEN) { const w = worldOf(save.level), k = (save.level - 1) % WORLD_LEN; if (save.level === 1) { if (!G.oneTake) toastMsg(WARLORDS[0].title.toUpperCase(), 'GRIMBALD', { name: true }); } else if (k === 0 && w) toastMsg('THE BONE KING', ROAR[w].toUpperCase(), { fly: true }); else if (save.level === 46) toastMsg('YOU ARE INSIDE', 'THE THRONE ROOM', { name: true }); }
   if (!film && !G.practice && G.worldOverride == null && save.level === LAP_LEN + 1) toastMsg('NOW ON THE WALL', 'ROWAN', { name: true });
   const t = TIERS.find(q => q.unlock === save.level); if (t) toastMsg('NEW GATE: ' + t.gate, t.tip, { tip: 2, snd: 1 });
@@ -8002,7 +8002,7 @@ function startPlay() { G.tipLv = -1; // (a retry gets its tip again)
 // where the Bone King's speech goes: over his head on the walls, or over the King on the road once he has leapt down
 const kingSays = (txt, col) => { let f; if (WL.b && WL.def && (WL.on && WL.alive || WL.def.move === 'barrage' && G.kingFell)) f = popText(txt, WL.x, 5.2, WL.z, col); else if (HOLD.b || king.visible) { holdHead(_kv); f = popText(txt, _kv.x, _kv.y + 1.6, _kv.z + 1, col); } return f; };
 function win() {
-  clearToasts(); if (G.kingFell) toastMsg('THE BONE KING FALLS!', onRoadLv(G.level) ? 'Again. He is not happy about it' : 'His castle crumbles with him', { now: true }); for (const f of floats) f.t = Math.min(f.t, .2); // clear banners and numbers: the explosion gets the stage
+  clearToasts(); if (G.kingFell) toastMsg('THE BONE KING FALLS!', onRoadLv(G.level) ? 'Again. He is not happy about it' : 'His hall falls with him', { now: true }); for (const f of floats) f.t = Math.min(f.t, .2); // clear banners and numbers: the explosion gets the stage
   G.mode = 'won'; G.endT = PA.on && PAPER === 'a' ? 4.4 : 2.9; G.winT = 0; /* (v201: World 1 holds on the falling castle and the treasure before the scroll) */ G.firing = false; G.shake = 0.5; buzz(40); gameEl.classList.add('cine');
   for (let j = 0; j < beetles.n; j++) { if (j < 60) { burst(beetles.x[j], .4, beetles.z[j], FOE_FX, 3); splat(beetles.x[j], beetles.z[j], FOE, .9); } beetles.hp[j] = 0; }
   tone(180, BOOM_AT + .15, 'sawtooth', .03, 5); // rising whine while the king swells
@@ -8062,7 +8062,7 @@ function showResult(won) {
   if (won) for (let k = 0; k < G.stars; k++) setTimeout(() => { st[k].classList.add('on'); smp('star', .27, 0, 0, Math.pow(1.12, k)); buzz(12); }, 450 + k * 280); // stars pop in one by one
   if (won) burst(0, 10, -22, CONFETTI, 120, 9, { vy: 5, life: 3, g: 4, sz: 1.8, kind: PK.PAPER }); // let off over the road, not in the camera's face
   clearInterval(G.countIv); clearTimeout(G.countTo);
-  const target = G.reward; let k = 0;
+  if (G.practice) G.reward = 0; $('resCoins').style.visibility = G.practice ? 'hidden' : ''; /* (v202as62: a practice round pays nothing, so it shows no coins and no coin ad) */ const target = G.reward; let k = 0;
   G.countTo = setTimeout(() => { G.countIv = setInterval(() => {
     k++; $('resN').textContent = '+' + Math.round(target * k / 18);
     if (k % 3 === 0) tone(880 + k * 30, .04, 'triangle', .025);
@@ -8071,8 +8071,8 @@ function showResult(won) {
   const left = Math.round(100 * clamp(G.fortHp / G.fortMax, 0, 1)), close = !won && (left <= 25 || (WL.on && WL.alive && WL.hp / WL.max <= .25));
   if (close) { $('resTitle').textContent = 'SO CLOSE!'; $('resTitle').style.color = 'var(--gold)'; }
   $('result').classList.toggle('win', won);
-  $('resSub').textContent = won ? (isFinale() ? `${lvName(G.level)} · Rowan wears the crown` : G.cfg.boss ? `${lvName(G.level)} · ${WL.done && WL.def ? wlName() + ' slain' : 'Boss defeated'} · double coins!` : isGold(G.level) ? `${lvName(G.level)} · gold rush · double coins!` : isCaptain(G.level) && CAP.done ? `${lvName(G.level)} · ${CAP.def.name} beaten` : `${lvName(G.level)} · ${(inHall() ? HALL_WIN : WIN_LINES)[G.level % 4]}`)
-    : G.smashed ? `${lvName(G.level)} · ${wlName()} smashed your ${inHall() ? 'line' : 'camp'}` : close ? `${lvName(G.level)} · so close, the ${TGT()} nearly fell!` : `${lvName(G.level)} · ${(inHall() ? LOSE_HALL : LOSE_LINES)[(G.level + (save.fails || 0)) % 3]}`;
+  $('resSub').textContent = won ? (isFinale() ? `${lvName(G.level)} · Rowan wears the crown` : G.cfg.boss ? `${lvName(G.level)} · ${WL.done && WL.def ? nmS(wlName(), 1) + ' slain' : 'Boss defeated'} · double coins!` : isGold(G.level) ? `${lvName(G.level)} · gold rush · double coins!` : isCaptain(G.level) && CAP.slain ? `${lvName(G.level)} · ${nmS(CAP.def.name, 1)} beaten` : `${lvName(G.level)} · ${(inHall() ? HALL_WIN : WIN_LINES)[G.level % 4]}`)
+    : G.smashed ? `${lvName(G.level)} · ${nmS(wlName(), 1)} smashed your ${inHall() ? 'line' : 'camp'}` : close ? `${lvName(G.level)} · so close, the ${TGT()} nearly fell!` : `${lvName(G.level)} · ${(inHall() ? LOSE_HALL : LOSE_LINES)[(G.level + (save.fails || 0)) % 3]}`;
   $('resHintIco').setAttribute('href', '#i-star'); { const p = G.cfg.par, par = `${Math.floor(p / 60)}:${String(p % 60).padStart(2, '0')}`; let tip = won && isFinale() ? 'The Endless Road is open' : won && G.stars < 3 ? (late => late && G.stars < 2 ? `More stars: win within ${par} and keep half your ${inHall() ? "line" : "camp"}` : late ? `3rd star: win within ${par} (you took ${Math.floor((G.clk || 0) / 60)}:${String(Math.floor(G.clk || 0) % 60).padStart(2, "0")})` : 'Missed star: keep half your ' + (inHall() ? 'line' : 'camp'))((G.clk || 0) > p) : '';
     if (!won) { // the cheapest upgrade they can buy with what they have plus this round's coins, or a tactic if nothing is affordable
       const have = save.coins + (G.reward || 0), lv = u => save.up[u.id] || 0;
@@ -8080,10 +8080,10 @@ function showResult(won) {
       tip = can.length ? 'Upgrade ready: ' + can[0].name : (q => q[(G.level + (save.fails || 0)) % q.length])(loseTips()); $('resHintIco').setAttribute('href', can.length ? '#' + can[0].ico : '#i-bolt'); /* the upgrade's own icon */
       const wl = WL.on && WL.alive, done = wl ? 1 - WL.hp / WL.max : 1 - left / 100;
       $('resProgFill').style.width = Math.round(clamp(done, 0, 1) * 100) + '%';
-      $('resProgTxt').textContent = wl ? wlName() + ' had ' + Math.max(1, Math.round(100 * WL.hp / WL.max)) + '% left' : left >= 100 ? (inHall() ? 'The wall of bone stands untouched' : 'His gate stands untouched') : 'You knocked down ' + (100 - left) + '% of ' + (inHall() ? 'the wall of bone' : 'his gate'); }
+      $('resProgTxt').textContent = wl ? nmS(wlName(), 1) + ' had ' + Math.max(1, Math.round(100 * WL.hp / WL.max)) + '% left' : left >= 100 ? (inHall() ? 'The wall of bone stands untouched' : 'His gate stands untouched') : 'You knocked down ' + (100 - left) + '% of ' + (inHall() ? 'the wall of bone' : 'his gate'); }
     $('result').classList.toggle('lose', !won); $('resHintTxt').textContent = tip; $('resHint').classList.toggle('on', !!tip); } // the star they missed, or what to do next, on its own pill
   $('resN').textContent = '+0';
-  $('x3Btn').style.display = won ? '' : 'none'; G.adMul = G.cfg.boss ? 3 : 2; $('x3Btn').textContent = '▶ ×' + G.adMul + ' coins · watch ad'; // double on normal levels, triple on a boss
+  $('x3Btn').style.display = won && !G.practice ? '' : 'none'; G.adMul = G.cfg.boss ? 3 : 2; $('x3Btn').textContent = '▶ ×' + G.adMul + ' coins · watch ad'; // double on normal levels, triple on a boss
   $('contBtn').style.display = !won && !G.continued ? '' : 'none'; // one second chance per level
   $('collectBtn').textContent = won ? 'Collect' : 'Upgrade & retry';
   G.rbNeed = G.rbDone = false; $('resBoons').hidden = true; $('result').classList.remove('rbwait');
@@ -8097,7 +8097,7 @@ function paResult(won) {
   if (!$('resStars').querySelector('img')) [...$('resStars').querySelectorAll('svg')].forEach((s, i) => { const im = document.createElement('img'); im.src = 'models/paper/a/ui/' + (i === 1 ? 'seal' : 'seal_s') + '.webp'; im.alt = ''; im.draggable = false; im.className = 'seal'; im.onload = resFit; s.after(im); }); // (each seal follows its star's "on")
   $('resTitle').textContent = won ? 'Victory!' : $('resTitle').textContent === 'SO CLOSE!' ? 'So close!' : 'Overrun!';
   bendTitle($('resTitle'));
-  $('collectBtn').textContent = won ? (G.level % WORLD_LEN !== 0 && G.level < WORLD_LEN * PA_WORLDS && !G.practice ? 'Next page ›' : 'Collect') : 'Upgrade & retry';
+  $('collectBtn').textContent = won ? (G.level % WORLD_LEN !== 0 && G.level < WORLD_LEN * PA_WORLDS && !G.practice && (palReady() || G.level !== CAP_AT) ? 'Next page ›' : G.practice ? 'Done' : 'Collect') : G.practice ? 'Done' : 'Upgrade & retry';
   if (won && !G.practice && boonDue(G.level)) { // a boon is on offer: three painted cards on the scroll; nothing moves on until one is taken
     const q = save.boonDue; G.rbNeed = true; $('result').classList.add('rbwait'); $('resBoons').hidden = false; const row = $('rbRow'); row.innerHTML = '';
     q.ids.map(id => BOON_BY[id]).forEach((b, k) => { const el = document.createElement('button'); el.className = 'rb'; el.style.animationDelay = (.9 + k * .12) + 's';
@@ -8117,7 +8117,7 @@ addEventListener('resize', () => resFit());
 // second chance after a loss: the vat is refilled, the enemies at the gate are wiped, and the battle picks up where it was
 function keepFighting() {
   G.continued = true; $('result').classList.remove('on'); gameEl.classList.remove('overlay', 'lostwash'); POST.mat.uniforms.uWash.value = 0;
-  for (let j = 0; j < beetles.n; j++) { if (j < 50) burst(beetles.x[j], .4, beetles.z[j], FOE_FX, 2); beetles.hp[j] = 0; }
+  for (let j = 0; j < beetles.n; j++) { if (beetles.tier[j] === F_CAP && CAP.alive && beetles.hp[j] > 0) { beetles.z[j] = Math.min(beetles.z[j], GATE_Z - 9); continue; } /* (the captain is driven back like a warlord, not struck down for free) */ if (j < 50) burst(beetles.x[j], .4, beetles.z[j], FOE_FX, 2); beetles.hp[j] = 0; }
   G.nestHp = G.nestMax; G.waveT = 2.5; G.waveQ = 0; G.mode = 'play'; G.shake = .4;
   if (WL.alive) { hideTelegraphs(); WL.z = Math.min(WL.z, GATE_Z - 9); WL.y = 0; WL.state = 'walk'; WL.st = 0; WL.atkT = 3; wlAct('walk'); } // a warlord who smashed the camp is driven back up the road (he stood frozen behind the cannon, out of reach, and the castle stayed warded)
   G.firedSent = G.fired; G.killsSent = G.kills || 0; // (missions were credited for this run when it was lost)
@@ -8202,7 +8202,7 @@ function pauseBoonsFill() { // (v202as23) the power-ups you hold: a grid of icon
 function pauseGame() {
   cannonEngine(false); if (MELEE.gain && actx) MELEE.gain.gain.setTargetAtTime(0, actx.currentTime, .05); // the battle layer hushes with the game
   if (G.mode !== 'play' || G.paused || G.cine || G.fin || DIR.s) return; // (the intro and the finale replay can't be paused: they're short and skippable, and pausing them left them stuck)
-  G.paused = true; G.firing = false; $('pauseSub').textContent = (G.cfg.boss ? 'Boss · ' : 'Level ') + G.level; pauseBoonsFill();
+  G.paused = true; G.firing = false; $('pauseSub').textContent = G.cfg.boss ? 'Boss · ' + (G.level > LAP_LEN ? 'Road ' + roadN(G.level) : G.level) : lvName(G.level); pauseBoonsFill();
   $('pause').classList.add('on'); gameEl.classList.add('overlay'); if (actx && actx.state === 'running') actx.suspend(); pauseFit();
 }
 function pauseFit() { // (v202as31) the whole pause card on screen, no scrolling (see resFit)
@@ -8267,7 +8267,7 @@ function renderMap() {
 const mapTone = () => { const m = $('map'), p = $('mapPath'); if (!m.classList.contains('on')) return; const L = [...p.querySelectorAll('.mcard.locked')].pop(); m.style.setProperty('--lk', (L ? p.offsetTop + L.offsetTop + L.offsetHeight : 0) + 'px'); }; addEventListener('resize', mapTone);
 function swapIn(el, after) { psLoad('turn').then(() => psSnd('turn', .18)); el.classList.add('on', 'sw-in'); setTimeout(() => { el.classList.remove('sw-in'); if (after) after(); }, 280); } // v202g: a menu slides up over the one it opens from (the page turn is for the story moving on)
 function swapOut(el, under, after) { psLoad('turn').then(() => psSnd('turn', .14)); if (under) under.classList.add('on'); el.classList.add('sw-out'); setTimeout(() => { el.classList.remove('on', 'sw-out'); if (after) after(); }, 230); }
-$('mapBtn').onclick = () => { renderMap(); swapIn($('map'), () => $('menu').classList.remove('on')); mapTone(); bendTitle($('map').querySelector('.map-title')); };
+$('mapBtn').onclick = () => { renderMap(); swapIn($('map'), () => { if ($('map').classList.contains('on') && !$('map').classList.contains('sw-out')) $('menu').classList.remove('on'); }); mapTone(); bendTitle($('map').querySelector('.map-title')); };
 $('mapClose').onclick = () => swapOut($('map'), $('menu'));
 $('mapPath').onclick = e => { if (!e.target.closest('.mcard.here') || PT.on) return; audio(); pageTurn(() => { $('map').classList.remove('on'); startPlay(); }); }; // v202h: the world you are on is a door: tap it to play its next level
 // the painting on the story card; the drawn emblem stays until it is here
@@ -8290,7 +8290,7 @@ function showPalUnlock() {
   loadPaladinArt();
   $('storyEmb').setAttribute('href', '#i-horse'); $('storyEmb').parentNode.setAttribute('viewBox', '0 0 48 44');
   storyPic('s_rowan'); $('storyName').textContent = 'ROWAN'; $('storyTitle').textContent = 'the Paladin joins your army';
-  $('storyTxt').textContent = paperUI() ? 'At the river ford a knight in white rode out of the trees. "Grimbald was my captain once," said Sir Rowan. "Help me set him free." Fill the meter and tap SEND to ride with him.' : 'Grimbald\'s captain is beaten, and Sir Rowan rides out on his white warhorse. Fill the meter and tap SEND: he tramples the horde and smashes the castle. New coats for his horse wait in the Stable.';
+  $('storyTxt').textContent = paperUI() ? 'At the river ford a knight in white rode out of the trees. "Grimbald was my captain once," said Sir Rowan. "Help me set him free." Fill the meter and tap SEND to ride with him.' : 'Grimbald\'s captain is beaten, and Sir Rowan rides out on his white warhorse. Fill the meter and tap SEND: he tramples the horde and smashes the gate. New coats for his horse wait in the Stable.';
   $('storyGo').textContent = 'Ride!'; G.unlockCard = true; $('story').classList.add('on'); gameEl.classList.add('overlay');
   audio(); smp('joins', .18, 0); buzz([30, 40, 60]);
 }
@@ -8369,7 +8369,7 @@ function openLv(on) {
 async function practiceLevel(n, turn) {
   n = clamp(n | 0, 1, LAP_LEN + 99); if (PAPER === 'a') await paPre();
   if (!G.practice) G.practiceKeep = JSON.stringify(save); G.practice = true; G.demo = true; G.lvPick = true;
-  save.level = n; save.fails = 0; delete save.boonDue; if (n > CAP_AT) save.palOK = true;
+  save.level = n; save.fails = 0; save.scenes = {}; delete save.boonDue; if (n > CAP_AT) save.palOK = true;
   if (turn) pageTurn(startPlay); else startPlay();
 }
 $('lvBtn').onclick = () => { smp('tap', .45, .03, 0, .94); closeMore(); openLv(true); };
@@ -8527,7 +8527,7 @@ const DIR = { s: null, t: 0, ev: {}, speed: 1, bars: 0, amt: 0, fade: 0, fadeTo:
 const dP = p => typeof p === 'function' ? p() : p;
 function stageClear(on) { for (const g of G.gates) g.mesh.visible = !on; if (laneWalls) laneWalls.visible = !on; sawGroup.visible = aim.visible = !on; } // the boards, the dividers and the saws leave the picture
 function sayCap(t, who = 'The Bone King') { const e = $('sayCap'); if (!e) return; if (!t) { e.classList.remove('on'); return; } e.querySelector('i').textContent = who; e.querySelector('b').textContent = t; e.classList.add('on'); }
-const RIB_BAND = '.235 .765 .45 .306 .297 .94', ribCase = t => t.toLowerCase().replace(/(^|[\s-])\S/g, m => m.toUpperCase());
+const RIB_BAND = '.235 .765 .45 .306 .297 .94', ribCase = t => t.toLowerCase().replace(/(^|[\s-])\S/g, m => m.toUpperCase()), nmS = (t, lead) => { const q = ribCase(t); return lead ? q : q.replace(/^The /, 'the '); }; /* (v202as62) a name inside a sentence: Grimbald, the Carver (they were printed in capitals mid-sentence) */
 function ribTitle(q, t) { q.classList.add('rib'); q.dataset.band = RIB_BAND; q.style.fontSize = ''; q.textContent = ribCase(t); bendTitle(q); } // (v202as57) a title on the game's red ribbon, its words curved along it, like Victory!, Paused and The Realm
 function dirTitle(a, b) { const e = $('dirT'); if (!a) { e.classList.remove('on'); return; } e.querySelector('i').textContent = b || ''; const q = e.querySelector('b'); if (paperUI()) { e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); ribTitle(q, a); return; } q.textContent = a; q.style.fontSize = '9vw'; q.style.fontSize = 'min(' + Math.min(17, (paperUI() ? 100 : 112) / Math.max(6, paperUI() ? a.length : a.length > 11 ? Math.max(...a.split(' ').map(w => w.length), Math.ceil(a.length / 2)) : a.length)).toFixed(1) + 'cqw,96px)'; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); }
 function dirStart(s) {
@@ -8733,7 +8733,7 @@ function bnThorn(x, z) { let n = 2; for (let j = 0; j < beetles.n && n > 0; j++)
    The crown, whoever wears it, his army on the march, Rowan, your cannon, the charge, and the logo slamming down. About fifteen
    seconds the first time, seven after that, once a day. It is the real game under the director's camera, so it always matches the
    art; it runs as a practice round and showMenu() puts the real save back. */
-const cineDue = () => save.introDay !== today() && !PAPER_FLAG && !/[?&]scene=/.test(location.search) && !new URLSearchParams(location.search).has('boss') && !/nointro|[?&]perf/.test(location.search);
+const cineDue = () => save.introDay !== today() && !PAPER_FLAG && !/[?&]scene=/.test(location.search) && !new URLSearchParams(location.search).has('boss') && !new URLSearchParams(location.search).has('level') && !/nointro|[?&]perf/.test(location.search);
 const cineEase = u => u * u * (3 - 2 * u);
 let cineEye0 = null; const KING_SINK = 6.2;
 function cineEyes(on) { // the eyes blaze magenta: emissive, so the bloom catches them (a brighter base colour alone just clamps)
@@ -8809,7 +8809,7 @@ function oneTake() {
       if (once('go', T.near + .4)) s.freeze = false; // the horde stirs as the camera pulls back
       if (once('board', T.back - 1.5)) { for (const g of G.gates) { g.mesh.visible = true; g.pulse = 1; } if (laneWalls) laneWalls.visible = true; sawGroup.visible = true; tone(660, .08, 'triangle', .04, 1); } // the gates set themselves out on the road
     },
-    done: fin, abort: () => { OPEN.vo.forEach(q => { try { q.stop(); } catch (e) {} }); OPEN.vo = []; fin(); } };
+    done: sk => { if (sk) OPEN.vo.forEach(q => { try { q.stop(); } catch (e) {} }); OPEN.vo = []; fin(); }, abort: () => { OPEN.vo.forEach(q => { try { q.stop(); } catch (e) {} }); OPEN.vo = []; fin(); } };
   dirStart(s);
 }
 function otWarm() { // (v202as22) the opening's own cut-outs, fetched while the book is read
@@ -8856,7 +8856,7 @@ function startCine(full) {
     } };
   if (desk) { s.fadeIn = false; s.noFoes = true; s.start0 = s.start; s.start = () => { s.start0(); puTick(0, 1.6); }; } // (the cut-outs begin with no height: from straight above, only the painted page shows)
   const back = () => { puReset(); G.foeRise = undefined; PA.poseHold = null; orbit(true); G.cine = null; G.firing = false; cineEyes(false); if (palRig) headTurn(0); if (HOLD.b) rxGlow(HOLD.b, 0); paladin.visible = false; paladin.scale.setScalar(PAL_S); paladin.rotation.y = Math.PI; for (const o of paladin.children) if (o.isSprite) o.visible = true; };
-  if (desk) { s.done = () => { back(); DIR.fade = 0; if (G.practice) { if (G.practiceKeep) save = JSON.parse(G.practiceKeep); G.practice = false; G.practiceKeep = null; } save.introDay = today(); save.openSeen = 1; persist(); G.chapterTitle = true; paNextLevel(); }; s.abort = back; dirStart(s); return; } // (v201: from the desk, straight into the bookmarked level)
+  if (desk) { s.done = () => { back(); DIR.fade = 0; if (G.practice) { if (G.practiceKeep) save = JSON.parse(G.practiceKeep); G.practice = false; G.practiceKeep = null; save.sfx = !muted; save.mus = MUS.on; } save.introDay = today(); save.openSeen = 1; persist(); G.chapterTitle = true; paNextLevel(); }; s.abort = back; dirStart(s); return; } // (v201: from the desk, straight into the bookmarked level)
   s.done = () => { back(); DIR.fade = 0; showMenu(); save.introDay = today(); save.openSeen = 1; persist(); /* the real save is back; the day is marked so it plays once */ $('menu').classList.add('slam'); setTimeout(() => $('menu').classList.remove('slam'), 1000); setTimeout(() => { tone(70, .5, 'sine', .22, .5); noise(.3, .1, 'lowpass', 1500, 200); }, 250); };
   s.abort = back; dirStart(s);
 }
@@ -9072,7 +9072,7 @@ function finishEnding() {
   if (!G.end) return; const replay = !!G.fin; clearEnding(); if (worldSt !== 0) applyWorld(HALLW, 0); king.visible = kingCrown.visible = false;
   if (replay) { endFinale(); return; }
   G.stars = 1 + (clamp(G.nestHp / G.nestMax, 0, 1) >= .5 ? 1 : 0) + ((G.clk || 0) <= G.cfg.par ? 1 : 0); G.fortHp = 0; G.boomed = false; G.winT = 0;
-  save.stars = save.stars || {}; save.stars[G.level] = Math.max(save.stars[G.level] || 0, G.stars); G.reward = Math.round((20 + 8 * eff(G.level) + 8 * G.stars) * 4); mission('win', 1); if (G.stars === 3) mission('stars3', 1); mission('fired', G.fired - (G.firedSent || 0)); mission('kills', (G.kills || 0) - (G.killsSent || 0)); persist(); // (the last level of the story pays double a boss)
+  save.stars = save.stars || {}; save.stars[G.level] = Math.max(save.stars[G.level] || 0, G.stars); G.reward = Math.round((20 + 8 * eff(G.level) + 8 * G.stars) * 4 * (G.bn.grave ? 1.25 : 1)); mission('win', 1); if (G.stars === 3) mission('stars3', 1); mission('fired', G.fired - (G.firedSent || 0)); mission('kills', (G.kills || 0) - (G.killsSent || 0)); persist(); // (the last level of the story pays double a boss)
   gameEl.classList.add('cine'); showResult(true);
 }
 /* ---------------- "Watch finale": the Bone King's last stand, replayed ----------------
@@ -9092,7 +9092,7 @@ function finTick(dt) {
   if (G.mode === 'play') { G.firing = true; G.lx = Math.sin(t * .8) * 2.2; }
   if (t > .8 && once('king0') && !WL.alive) startWarlord(4);
   if (WL.alive && WL.def.move === 'barrage' && WL.state === 'walk') F.kingT += dt; // ...the Bone King leaps down and fights
-  if (F.kingT > 3 && once('king')) { hurtWarlord(WL.hp + 1); F.kn = t; } // he kneels; the last blow is sent by itself
+  if (F.kingT > 3 && once('king')) { kneelKing(); F.kn = t; } // he kneels; the last blow is sent by itself
   if (F.kn && t > F.kn + 1.6 && once('send')) { G.charge = sendCharge(); G.pal = null; sendGiant(); if (!G.pal) lastBlow(); }
   if (!G.end && t > 40) endFinale();
 }
