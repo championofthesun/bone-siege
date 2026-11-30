@@ -801,6 +801,16 @@ svg.ico.sm{width:18px;height:18px}
 #game.ot #toast{visibility:visible!important;top:calc(env(safe-area-inset-top) + 9%)} /* (v202as34: Grimbald's name in the sky over his castle, not across his horns) */
 #game.ot #endCap{left:5%;right:5%;bottom:calc(env(safe-area-inset-bottom) + 4%);padding:13px 18px 15px;border-radius:16px;background:#faf3e3;box-shadow:0 0 0 2px #c99232,0 0 0 5px #faf3e3,0 0 0 6px #8a5a2a,0 8px 18px rgba(0,0,0,.45);font-family:var(--pk-fell);font-weight:400;font-size:clamp(16px,5vw,21px);line-height:1.35;color:#3a2410;-webkit-text-stroke:0;text-shadow:none;text-align:left;text-wrap:pretty;transform:translateY(8px);transition:opacity .35s,transform .35s} /* (v202as34) the tale's lines on the same parchment as the book's first page, below the picture, not white text over it */
 #game.ot #endCap.on{transform:none}
+/* (v202as57) the King's shout before a warlord's entrance: a small parchment card with his name on a purple tag, high on the screen, clear of the banner */
+#sayCap{position:absolute;left:7%;right:7%;top:calc(env(safe-area-inset-top) + 12%);z-index:3;text-align:center;pointer-events:none;opacity:0;transform:translateY(-8px) scale(.96);transition:opacity .28s,transform .34s cubic-bezier(.2,1.4,.4,1)}
+#sayCap.on{opacity:1;transform:none}
+#sayCap i{display:block;position:relative;z-index:1;width:max-content;margin:0 auto -11px;padding:3px 14px 4px;border-radius:999px;background:linear-gradient(180deg,#8a4fc0,#55287f);color:#fff4d8;font-family:var(--disp);font-style:normal;font-size:14px;letter-spacing:.06em;text-transform:uppercase;box-shadow:0 0 0 2px #fffaea,0 3px 0 2px rgba(50,20,70,.35)}
+#sayCap b{display:inline-block;max-width:100%;padding:17px 20px 13px;border-radius:12px;background:var(--grain),linear-gradient(180deg,#fffaea,#f1e2bf);background-blend-mode:multiply,normal;box-shadow:0 0 0 2px #c99232,0 0 0 4.5px #fffaea,0 0 0 5.5px #8a5a2a,0 8px 16px rgba(30,15,4,.4);font-family:var(--pk-fell);font-style:italic;font-weight:700;font-size:clamp(18px,5.4vw,24px);line-height:1.25;color:#3a2410;text-wrap:balance}
+/* (v202as57) the world's name and the warlord's name on the red ribbon */
+#game #dirT b.rib,#game #toast b.rib{display:block!important;position:relative;width:min(88vw,370px);aspect-ratio:3/1;margin:0 auto;padding:0!important;border:0!important;border-radius:0!important;clip-path:none!important;background:url(models/paper/a/ui/ribbon2.webp) center/100% 100% no-repeat!important;color:#fff4d8!important;-webkit-text-stroke:0!important;text-shadow:0 2px 0 #5a1010!important;font-family:var(--pk-fell)!important;font-weight:800!important;font-size:44px;letter-spacing:.2px;text-transform:none!important;white-space:nowrap;filter:drop-shadow(0 5px 4px rgba(40,10,5,.35))}
+#game #toast b.rib{margin-top:2px}
+#game #dirT{bottom:9%}
+
 .paper #cine .cine-skip{top:calc(env(safe-area-inset-top) + 12px);bottom:auto;right:12px;padding:6px 14px;border-radius:999px;border:2px solid #8a5a2a;background:linear-gradient(170deg,#fffaea,#f1e0b8);box-shadow:0 3px 0 #8a5a2a;font-family:var(--disp);font-size:15px;letter-spacing:0;color:#4a2c14} /* (v202as34: the same Skip as the book's) */
 #dk .dk-desk::after,#loading .dk-desk::after{content:'';position:absolute;left:50%;top:47%;width:62%;height:44%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(ellipse at 50% 50%,rgba(255,206,130,.32),rgba(255,180,90,.1) 45%,rgba(255,170,80,0) 70%);animation:dkCandle 3.2s ease-in-out infinite alternate;pointer-events:none} /* (v202as34) a warm pool of light where the book lies */
 #dk .dk-desk::after,#dk .dk-desk::before,#dk .dk-front::after{animation-delay:var(--ad,0s)}
@@ -1065,7 +1075,7 @@ svg.ico.sm{width:18px;height:18px}
 
   <div id="shk"><svg viewBox="0 0 64 26"><path d="M22 3 4 13l18 10zM42 3l18 10-18 10z" fill="#fff"/></svg>SHAKE IT LOOSE<span><b></b></span></div>
   <button id="psSkip" class="dk-skip" type="button">Skip ›</button>
-  <div id="cine"><div id="endFade"></div><b id="endCap"></b><div id="dirT"><i></i><b></b></div><div class="cine-flash"></div><span class="cine-skip">Skip ›</span></div>
+  <div id="cine"><div id="endFade"></div><b id="endCap"></b><div id="sayCap"><i>The Bone King</i><b></b></div><div id="dirT"><i></i><b></b></div><div class="cine-flash"></div><span class="cine-skip">Skip ›</span></div>
   <div id="hud">
     <div id="topbar">
       <span class="pill" id="lvlPill">Level 1</span>
@@ -5669,7 +5679,8 @@ function bendTitle(el) {
   if (keep && el.dataset.bw === w + 'x' + h + txt) return; el.dataset.bw = w + 'x' + h + txt;
   const cs = getComputedStyle(el); let fs = parseFloat(cs.fontSize); const x = BEND.cx || (BEND.cx = document.createElement('canvas').getContext('2d'));
   const G0 = (el.dataset.band || '').split(' ').map(Number), own = G0.length >= 5, bd = own ? G0 : [.14, .86, .464, .128, 1.005]; // (v202as) a ribbon's own band: its ends, the height of its middle line at the ends and the curve's pull, and the band's height
-  fs = Math.min(fs, h * bd[4] * (own ? bd[5] || .6 : .335)); // (the letters fill that much of the band's height, at most) x.font = `${cs.fontWeight} ${fs}px ${cs.fontFamily}`; const tw = x.measureText(txt).width + txt.length * (parseFloat(cs.letterSpacing) || 0), room = w * (bd[1] - bd[0]) * (own ? .88 : .806); if (tw > room) fs *= room / tw; // (v202k: the letters stay inside the red band, clear of its gold edges)
+  fs = Math.min(fs, h * bd[4] * (own ? bd[5] || .6 : .335)); /* (the letters fill that much of the band's height, at most; v202as57: the measuring below had been swallowed by this comment, so a long title was never shrunk and ran off the ribbon) */
+  x.font = `${cs.fontWeight} ${fs}px ${cs.fontFamily}`; const tw = x.measureText(txt).width + txt.length * (parseFloat(cs.letterSpacing) || 0), room = w * (bd[1] - bd[0]) * (own ? .88 : .806); if (tw > room) fs *= room / tw; // (v202k: the letters stay inside the red band, clear of its gold edges)
   const b = fs * .35, y0 = (h * bd[2] + b).toFixed(1), yc = (h * bd[3] + b).toFixed(1), id = 'btp' + (++BEND.n), esc = txt.replace(/&/g, '&amp;').replace(/</g, '&lt;');
   el.innerHTML = `<span class="bt-t">${esc}</span><svg class="bt" viewBox="0 0 ${w} ${h}" aria-hidden="true"><path id="${id}" d="M${(w * bd[0]).toFixed(1)} ${y0} Q${(w * (bd[0] + bd[1]) / 2).toFixed(1)} ${yc} ${(w * bd[1]).toFixed(1)} ${y0}" fill="none"/><text style="font-size:${fs.toFixed(1)}px;stroke-width:${(fs * .09).toFixed(1)}px"><textPath href="#${id}" startOffset="50%" text-anchor="middle">${esc}</textPath></text></svg>`;
 }
@@ -7302,10 +7313,11 @@ const _vel = new THREE.Vector3(), _zero = new THREE.Vector3(), _up = new THREE.V
 // floating numbers over the 3D scene (gate gains)
 const floats = [];
 // owner (a gate) keeps one label alive and updates it in place, so a busy gate shows one growing number instead of a stack
+const SAY_INK = { '#ff9a8a': '#b42a1e', '#ffe08a': '#b0700a', '#bff2ff': '#2a6fb4', '#ffc08a': '#c44c18', '#e0a0ff': '#6c34b0', '#e070ff': '#6c34b0' };
 function popText(txt, x, y, z, col, owner) {
   if (owner && owner.f && owner.f.owner === owner && owner.f.t > .15) { const f = owner.f; f.el.textContent = txt; f.t = .7; f.y = y; { const b = f.el.classList.contains('bump'); f.el.classList.toggle('bump', !b); f.el.classList.toggle('bump2', b); } /* restart the bump by swapping twin animations (no forced layout) */ return f; }
   let f = floats.find(q => q.t <= 0); if (!f) { if (floats.length >= 5) return; const el = GHUD ? GHUD.stub() : document.createElement('div'); if (!GHUD) { el.className = 'float'; $('floats').appendChild(el); } f = { el }; floats.push(f); }
-  f.el.textContent = txt; f.el.style.color = PA.on && PAPER === 'a' && /^#fff(fff)?$/i.test(col || '') ? '#8a2a1a' : col; f.el.classList.toggle('gate', !!owner); f.x = x; f.y = y; f.z = z; f.t = .7; f.hold = 0; f.owner = owner || null; if (owner) owner.f = f; return f;
+  f.el.textContent = txt; f.el.style.color = PA.on && PAPER === 'a' ? (/^#fff(fff)?$/i.test(col || '') ? '#8a2a1a' : SAY_INK[(col || '').toLowerCase()] || col) : col; /* (v202as57) on paper a warlord's shout is in a deep shade of his colour: the pale night-UI tints vanished into the cream rim and the cream castles */ f.el.classList.toggle('gate', !!owner); f.x = x; f.y = y; f.z = z; f.t = .7; f.hold = 0; f.owner = owner || null; if (owner) owner.f = f; return f;
 }
 const STAG_TINT = new THREE.Color(.78, .62, .7), WHITE = new THREE.Color(1, 1, 1);
 const hopOf = (p, i) => Math.abs(Math.sin(G.t * (p.big[i] ? 5.5 : 9) + p.ph[i]));
@@ -7949,7 +7961,7 @@ function toastMsg(a, b, o = {}) {
   if (o.live) { TQ.unshift(q); if (G.toastT > .4 && G.toastT < 1.9) { G.toastT = .4; $('toast').classList.remove('on'); } } else TQ.push(q);
 }
 function showToast(q) {
-  $('toastN').textContent = q.a; $('toastName').textContent = q.b; $('toast').classList.toggle('tip', !q.name); $('toast').classList.add('on'); G.toastT = 3;
+  $('toastN').textContent = q.a; $('toastName').textContent = q.b; $('toast').classList.toggle('tip', !q.name); $('toast').classList.add('on'); G.toastT = 3; { const nb = $('toastName'); if (q.name && q.b && paperUI()) ribTitle(nb, q.b); else { nb.classList.remove('rib'); delete nb.dataset.band; } }
   if (q.on) q.on(); if (q.snd) smp('tip', .12, 0);
 }
 function clearToasts() { TQ.length = 0; G.toastT = 0; $('toast').classList.remove('on'); }
@@ -8482,14 +8494,17 @@ const WGRADE = ['red', 'sand', 'ice', 'fire', 'storm'];
 const DIR = { s: null, t: 0, ev: {}, speed: 1, bars: 0, amt: 0, fade: 0, fadeTo: 0, fov0: 0, held: false, q: null };
 const dP = p => typeof p === 'function' ? p() : p;
 function stageClear(on) { for (const g of G.gates) g.mesh.visible = !on; if (laneWalls) laneWalls.visible = !on; sawGroup.visible = aim.visible = !on; } // the boards, the dividers and the saws leave the picture
-function dirTitle(a, b) { const e = $('dirT'); if (!a) { e.classList.remove('on'); return; } e.querySelector('i').textContent = b || ''; const q = e.querySelector('b'); q.textContent = a; q.style.fontSize = '9vw'; q.style.fontSize = 'min(' + Math.min(17, (paperUI() ? 100 : 112) / Math.max(6, paperUI() ? a.length : a.length > 11 ? Math.max(...a.split(' ').map(w => w.length), Math.ceil(a.length / 2)) : a.length)).toFixed(1) + 'cqw,96px)'; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); }
+function sayCap(t, who = 'The Bone King') { const e = $('sayCap'); if (!e) return; if (!t) { e.classList.remove('on'); return; } e.querySelector('i').textContent = who; e.querySelector('b').textContent = t; e.classList.add('on'); }
+const RIB_BAND = '.235 .765 .45 .306 .297 .94', ribCase = t => t.toLowerCase().replace(/(^|[\s-])\S/g, m => m.toUpperCase());
+function ribTitle(q, t) { q.classList.add('rib'); q.dataset.band = RIB_BAND; q.style.fontSize = ''; q.textContent = ribCase(t); bendTitle(q); } // (v202as57) a title on the game's red ribbon, its words curved along it, like Victory!, Paused and The Realm
+function dirTitle(a, b) { const e = $('dirT'); if (!a) { e.classList.remove('on'); return; } e.querySelector('i').textContent = b || ''; const q = e.querySelector('b'); if (paperUI()) { e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); ribTitle(q, a); return; } q.textContent = a; q.style.fontSize = '9vw'; q.style.fontSize = 'min(' + Math.min(17, (paperUI() ? 100 : 112) / Math.max(6, paperUI() ? a.length : a.length > 11 ? Math.max(...a.split(' ').map(w => w.length), Math.ceil(a.length / 2)) : a.length)).toFixed(1) + 'cqw,96px)'; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); }
 function dirStart(s) {
   if (DIR.s) dirStop(true); Object.assign(DIR, { s, t: 0, ev: {}, speed: 1, fov0: camera.fov, held: G.firing, q: null }); G.firing = false; G.toastKeep = 0;
-  gameEl.classList.add('cinema'); const c = $('cine'); c.classList.add('on', 'dir'); c.classList.toggle('short', s.len < 2.6); endCap(''); dirTitle(); if (!s.keepStage) stageClear(true);
+  gameEl.classList.add('cinema'); const c = $('cine'); c.classList.add('on', 'dir'); c.classList.toggle('short', s.len < 2.6); endCap(''); sayCap(''); dirTitle(); if (!s.keepStage) stageClear(true);
   s.pal = paladin.visible; if (s.noPal) paladin.visible = false; if (s.fadeIn) DIR.fade = 1; DIR.fadeTo = 0; if (s.start) s.start();
 }
 function dirStop(skipped) {
-  const s = DIR.s; if (!s) return; DIR.s = null; DIR.speed = 1; if (PA.heroes) PA.heroes.visible = false; DIR.fadeTo = 0; gameEl.classList.remove('cinema'); $('cine').classList.remove('on', 'dir', 'short', 'end'); endCap(''); dirTitle(); if (!s.keepStage) stageClear(false); if (s.noPal) paladin.visible = s.pal;
+  const s = DIR.s; if (!s) return; DIR.s = null; DIR.speed = 1; if (PA.heroes) PA.heroes.visible = false; DIR.fadeTo = 0; gameEl.classList.remove('cinema'); $('cine').classList.remove('on', 'dir', 'short', 'end'); endCap(''); sayCap(''); dirTitle(); if (!s.keepStage) stageClear(false); if (s.noPal) paladin.visible = s.pal;
   if (camera.fov !== DIR.fov0) { camera.fov = DIR.fov0; camera.updateProjectionMatrix(); } if (s.freeze) G.firing = DIR.held; if (s.done) s.done(skipped);
 }
 function dirAbort() { const s = DIR.s; if (!s) { DIR.fade = DIR.fadeTo = 0; return; } const d = s.done; s.done = null; dirStop(true); if (s.abort) s.abort(); DIR.fade = DIR.bars = DIR.amt = 0; s.done = d; } // the level is set up again under it
@@ -8926,7 +8941,7 @@ function arrival() { // (v202as) each warlord his own entrance on his gate (Rowa
   const V = n === 46 ? 'hall' : road ? 'rowan' : ['', 'sekra', 'hrimgar', 'magmaw', 'king'][w] || 'king', T0 = V === 'hall' ? 3.3 : 3;
   const gp = PA.gb && PA.gb.g.visible ? PA.gb.g.position.clone() : new THREE.Vector3(0, 2.2, -41.5), Z = gp.z, Yk = gp.y + (V === 'rowan' ? 2.7 : i === 4 ? 4.6 : 3.4), d = i === 4 ? 1.3 : 1;
   const line = road ? '' : n === 46 ? 'Out of my hall!' : ROAR[w], pose = p => { PA.poseHold = p; }, puff = (cols, cnt, kind, y = Yk - 1.5) => burst(gp.x, y, Z + 1, cols, cnt, 7, { sph: true, life: 1.1, g: 3, sz: 1.6, kind });
-  const roar = () => { pose('roar'); bossSay('roar', i, .9); hitBoom(.6); buzz(40); }, title = () => { if (wl) dirTitle(wlName(wl), n === LAP_LEN + 1 ? 'Now on the wall' : wl.title); };
+  const roar = () => { pose('roar'); bossSay('roar', i, .9); hitBoom(.6); buzz(40); }, title = () => { sayCap(''); if (wl) dirTitle(wlName(wl), n === LAP_LEN + 1 ? 'Now on the wall' : wl.title); };
   let tick = null; PA.gbOff = { y: 0 };
   if (V === 'sekra') { // he rises out of the sand behind his gate, and the camera rises with him
     shots.push({ t: [0, T0], pos: [[0, Yk - 1.8, Z + 9.5], [0, Yk + .5, Z + 11.5]], at: [[0, Yk - .9, Z], [0, Yk + .15, Z]], fov: [38, 31], grade: gr, vig: .7 });
@@ -8950,13 +8965,13 @@ function arrival() { // (v202as) each warlord his own entrance on his gate (Rowa
     shots.push({ t: [0, T0], pos: [[0, Yk + 1.8, Z + 6.5], [0, Yk + .5, Z + 9]], at: [[0, Yk + 1.7, Z], [0, Yk + .1, Z]], fov: [26, 31], grade: gr, vig: .75 });
     at(1.0, () => { puff(['#b400ff', '#e8c0ff', '#ffffff'], 24, PK.SPARK, Yk + 1); pose('wind'); title(); });
   }
-  if (line) at(V === 'hall' ? 1.25 : .3, () => { endCap('“' + line + '”'); kingVoice('roar', .95, 4); });
-  at(T0 - .25, () => { endCap(''); dirTitle(); PA.poseHold = null; PA.gbOff.y = 0; });
+  if (line) at(V === 'hall' ? 1.25 : .3, () => { sayCap(line); kingVoice('roar', .95, 4); }); /* (v202as57) on a speech card with his name, up out of the way: as a caption it stayed on screen under the warlord's banner */
+  at(T0 - .25, () => { endCap(''); sayCap(''); dirTitle(); PA.poseHold = null; PA.gbOff.y = 0; });
   const name = n === 46 ? ['The Throne Room', 'You are inside'] : road ? [WORLDS[worldIdx].name, 'The Endless Road'] : [WORLDS[worldIdx].name, 'Chapter ' + ['I', 'II', 'III', 'IV', 'V'][w]]; // (the book's chapters, as the ribbons have it)
   shots.push({ t: [T0, T0 + L], raw: true, pos: [[0, 12, -25], [0, 18, -9], () => [CAM.x, CAM.y, CAM.z]], at: [[0, 5, -47], () => [LOOK.x, LOOK.y, LOOK.z]], fov: [46, () => 0], grade: gr, gk: .3, vig: .45 });
   at(T0 + .12, () => { dirTitle(name[0], name[1]); brass(196, .5, .05); brass(294, .9, .05, .14); swell(L * .8, .05, 1800, 260); }); at(T0 + L * .62, () => dirTitle()); at(T0 + L * .7, () => { for (const g of G.gates) { g.mesh.visible = true; g.pulse = 1; } if (laneWalls) laneWalls.visible = true; sawGroup.visible = true; tone(660, .08, 'triangle', .04, 1.4); });
   const s = { len: T0 + L, freeze: true, noAnts: false, shots, fadeIn: true, start: () => hold(s.len * .8), tick: t => { if (tick && t < T0) tick(t); if (V === 'hall') s.foeZ = t < T0 ? -33 : undefined; /* (no skeletons in the lens as it glides up the hall) */ for (const e of ev) if (!e[2] && t >= e[0]) { e[2] = 1; e[1](); } } };
-  const tidy = () => { PA.poseHold = null; PA.gbOff = null; endCap(''); dirTitle(); if (G.sqLater) setTimeout(maybeStory, 0); }; // (then the squire's card, on the road's first level)
+  const tidy = () => { PA.poseHold = null; PA.gbOff = null; endCap(''); sayCap(''); dirTitle(); if (G.sqLater) setTimeout(maybeStory, 0); }; // (then the squire's card, on the road's first level)
   s.done = () => { tidy(); save.scenes[key] = 1; persist(); }; s.abort = tidy; dirStart(s); return true;
 }
 // ---- a captain marches out: a second and a half
@@ -9017,7 +9032,7 @@ function endCap(t, big, now) { const c = $('endCap'); clearTimeout(c._t); if (no
 function clearEnding() { // everything the ending put on stage or put away
   const E = G.end; if (!E) return; G.end = null;
   scene.remove(E.g);
-  $('cine').classList.remove('on', 'end', 'dir'); endCap(''); dirTitle(); gameEl.classList.remove('cinema');
+  $('cine').classList.remove('on', 'end', 'dir'); endCap(''); sayCap(''); dirTitle(); gameEl.classList.remove('cinema');
   if (laneWalls) laneWalls.visible = true; sawGroup.visible = fortDress.visible = aim.visible = launcher.visible = true; campShow(); paladin.visible = false; paladin.scale.setScalar(PAL_S); paladin.rotation.y = Math.PI; if (palRig) palRig.visible = true; for (const o of paladin.children) if (o.isSprite) o.visible = true;
   ants.n = beetles.n = P.n = 0; clearBones(); if (horse) { horse.body.position.y = horse.body.rotation.x = 0; for (const L of palLegs || []) L.hip.rotation.x = L.knee.rotation.x = 0; } resize(); // (v202as21: horseGait had been pruned, and this threw, so the ending never reached its results card)
 }
@@ -9110,6 +9125,7 @@ async function practiceBoss(w) {
   const walk = r => { if (r.nodeType === 3) return fix(r); if (r.nodeType !== 1 || SKIP.test(r.nodeName)) return; const w = document.createTreeWalker(r, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) fix(n); };
   walk(document.body); new MutationObserver(ms => { for (const m of ms) { if (m.type === 'characterData') fix(m.target); else m.addedNodes.forEach(walk); } }).observe(document.body, { subtree: true, childList: true, characterData: true });
 })();
+{ const im = new Image(); im.src = 'models/paper/a/ui/ribbon2.webp'; } // (v202as57) the title ribbon is ready before the first world or warlord banner needs it
 const fontsReady = document.fonts && document.fonts.load
   ? Promise.race([Promise.all([document.fonts.load('40px "Lilita One"'), document.fonts.load('600 16px Fredoka')]).catch(() => {}), new Promise(r => setTimeout(r, 1800))])
   : Promise.resolve();
