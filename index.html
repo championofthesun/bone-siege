@@ -8167,8 +8167,10 @@ function coinFly(from, gained) {
     }, 40 + i * 55 + 560);
   }
 }
-function showAd(label, secs, done) { G.adAt = performance.now();
-  if (window.nativeAds && window.nativeAds.ready()) return window.nativeAds.show(/Interstitial/.test(label) ? 'interstitial' : 'rewarded', done); // the app-store build plays real AdMob ads (native/www/ads.js)
+function showAd(label, secs, done, btn) { G.adAt = performance.now();
+  if (window.nativeAds) { const hush = on => { try { if (actx) on ? actx.suspend() : actx.resume(); } catch (e) {} }; hush(true); // the app-store build plays real AdMob ads (native/www/ads.js); the game is silent under them
+    return window.nativeAds.show(/Interstitial/.test(label) ? 'interstitial' : 'rewarded', () => { hush(false); done(); }, why => { hush(false); G.resBusy = false; /* (v202as67: no ad to show, or closed before the reward: the card's buttons work again) */
+      if (btn && why !== 'closed' && !btn.dataset.was) { btn.dataset.was = btn.textContent; btn.textContent = 'No ad right\u00a0now'; setTimeout(() => { if (btn.textContent.replace(/\u00a0/g, ' ') === 'No ad right now') btn.textContent = btn.dataset.was; delete btn.dataset.was; }, 2200); } }); }
   const el = $('ad'); $('adLabel').textContent = label; el.classList.add('on'); let n = secs; $('adN').textContent = n;
   const iv = setInterval(() => { n--; $('adN').textContent = n; if (n <= 0) { clearInterval(iv); el.classList.remove('on'); done(); } }, 1000);
 }
@@ -8185,8 +8187,8 @@ const resOnce = fn => () => { if (G.resBusy || performance.now() - (G.resT || 0)
   G.resBusy = true; if (document.activeElement) document.activeElement.blur(); fn(); };
 $('result').addEventListener('pointerdown', () => { G.resDown = performance.now(); }, true);
 $('collectBtn').onclick = resOnce(() => collect(1));
-$('x3Btn').onclick = resOnce(() => showAd('Rewarded video · player chose to watch', 3, () => collect(G.adMul || 2)));
-$('contBtn').onclick = resOnce(() => showAd('Rewarded video · player chose to watch', 3, () => pageTurn(keepFighting)));
+$('x3Btn').onclick = resOnce(() => showAd('Rewarded video · player chose to watch', 3, () => collect(G.adMul || 2), $('x3Btn')));
+$('contBtn').onclick = resOnce(() => showAd('Rewarded video · player chose to watch', 3, () => pageTurn(keepFighting), $('contBtn')));
 let resetArmed = 0;
 // one character set: Slime Knights vs Slime Goblins (applyStyle keeps the hook if more looks come back later)
 function applyStyle(name) {
