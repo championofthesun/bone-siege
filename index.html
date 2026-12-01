@@ -20,7 +20,7 @@
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;background:var(--bg);overflow:hidden;font-family:Fredoka,system-ui,sans-serif;color:var(--ink);user-select:none;-webkit-user-select:none;font-synthesis:none;-webkit-font-smoothing:antialiased} /* Lilita One has one weight only: never let the browser fake a bold by smearing it */
 body{display:flex;align-items:center;justify-content:center}
-#game{position:relative;width:min(100vw,calc(100vh * .56));width:min(100vw,calc(100dvh * .56));height:100%;overflow:hidden;background:#8fd3ff;touch-action:none}
+#game{position:relative;width:min(100vw,calc(100vh * .56));width:min(100vw,calc(100dvh * .56));height:100%;overflow:hidden;background:#8fd3ff;touch-action:none}@media (max-aspect-ratio:7/10){#game{width:100vw}} /* (v202as65: any upright phone fills its width, toolbars or not; only wider windows keep the 9:16 column) */
 #c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 svg.ico{width:24px;height:22px;flex:none;display:block}
 svg.ico.sm{width:18px;height:18px}
@@ -288,7 +288,7 @@ svg.ico.sm{width:18px;height:18px}
 .trail b.now{background:linear-gradient(#3d6fd6,#22479e);border-color:#fff;color:#fff;transform:scale(1.18);box-shadow:0 0 0 4px rgba(255,255,255,.25)}
 .trail b.boss{width:34px;height:34px;background:linear-gradient(#ff8aa2,#c4123b);border-color:#fff}
 .trail b.boss svg{width:22px;height:14px}
-.trail b.cap{width:30px;height:30px} /* the captain's level */
+.trail b.cap{width:30px;height:30px} /* the captain's level */ .trail b.cap s{margin-top:-1px!important}#game.papermenu .trail b.cap s{margin-top:3px!important} /* (v202as65: its stars on the same line as the rest) */
 .trail b.boss.done{background:linear-gradient(#ffe27a,#f09a0c)}
 .trail i{width:8px;height:4px;background:rgba(255,255,255,.3)}
 .trail b{position:relative}.trail b s{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:1px;font:700 9px/1 sans-serif;color:#ffd84a;letter-spacing:-1px;text-decoration:none;text-shadow:0 1px 0 rgba(0,0,0,.5);white-space:nowrap}
@@ -604,7 +604,7 @@ svg.ico.sm{width:18px;height:18px}
 #game.papermenu .logo{display:none}#game.papermenu .logo-pa{display:block}
 #game.papermenu .tag{font-family:var(--pk-fell);font-style:italic;font-size:17px}
 #game.papermenu .menu-pills .uptoggle{margin:0;font-size:17px;padding:7px 14px}
-#game.papermenu #boonMenu{position:absolute;right:12px;top:calc(env(safe-area-inset-top) + 54px);margin:0;flex-direction:column;gap:6px;z-index:2}#game.papermenu #boonMenu:has(em:nth-child(7)){gap:4px}#game.papermenu #boonMenu:has(em:nth-child(7)) em{width:24px;height:24px;border-radius:7px}/* (v202as62: seven or more held power-ups ran down over the level trail; they shrink to stay above it) */ /* (v201b: the held boons were sitting on the castle in the painting) */
+#game.papermenu #boonMenu{position:absolute;right:12px;top:calc(env(safe-area-inset-top) + 54px);margin:0;display:grid;grid-auto-flow:column;grid-template-rows:repeat(var(--br,10),var(--bs,30px));grid-auto-columns:var(--bs,30px);direction:rtl;gap:var(--bg,6px);z-index:2;pointer-events:none}#game.papermenu #boonMenu:empty{display:none}#game.papermenu #boonMenu em{width:var(--bs,30px);height:var(--bs,30px)}/* (v202as65: boonMenuFit() picks the size and the number of columns, so up to ten of them stay clear of the logo, the tagline and the level trail on any phone; v202as62 only shrank them from the seventh) */ /* (v201b: the held boons were sitting on the castle in the painting) */
 .pill-btn img.pi,.uptoggle img.pi{width:22px;height:22px;object-fit:contain;vertical-align:-5px;margin-right:5px}
 /* the Realm: a painted map page; lands you haven't reached stay sepia */
 #game.papermenu #map{background:#3a2412 url(models/paper/a/ui/map.webp) center/cover no-repeat!important;justify-content:flex-start}
@@ -871,7 +871,7 @@ svg.ico.sm{width:18px;height:18px}
 .pause-top>button{position:relative;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;cursor:pointer;padding:0;flex:none;background:linear-gradient(170deg,#fffaea,#f1e0b8);border:2px solid #6b4426;box-shadow:0 3px 0 rgba(90,55,20,.35)}
 .pause-top>button::after{content:"";position:absolute;inset:-5px;border-radius:50%}.pause-top>button.off{opacity:.55}
 .pause-top svg{width:20px;height:20px;pointer-events:none;filter:brightness(.2) sepia(1) saturate(2.4)}
-.paper #pauseBoons .pb-grid{display:flex!important;flex-wrap:wrap;justify-content:center}.paper #pauseBoons .pb-grid>.pb-i{width:calc((100% - (var(--pc,3) - 1) * 2px) / var(--pc,3));min-width:0} /* (rows of --pc, the last one centred) */
+.paper #pauseBoons .pb-grid{display:flex!important;flex-wrap:wrap;justify-content:center;align-items:flex-start!important}/* (v202as65: every picture on one line; a one-line name beside two-line names sat lower) */.paper #pauseBoons .pb-grid>.pb-i{width:calc((100% - (var(--pc,3) - 1) * 2px) / var(--pc,3));min-width:0} /* (rows of --pc, the last one centred) */
 #pause.tight .pause-card{gap:3px}#pause.tight .pause-card .stack{margin-top:8px;gap:9px}
 #pause.tight .pause-card .stack .btn.big{border-width:12px 28px!important}
 .paper #pause.tight #pauseBoons{margin:0 0 4px!important}.paper #pause.tight #pauseBoons .pb-grid{gap:5px 2px!important}
@@ -7897,7 +7897,7 @@ function renderUpgrades() {
   if (lockRow) box.appendChild(lockRow);
   setHud('upCoinN', save.coins);
   const ready = UPG.filter(u => { const l = save.up[u.id] || 0; return !(u.unlock && save.level < u.unlock) && !(u.max && l >= u.max) && save.coins >= upCost(u, l); }).length;
-  $('upReady').textContent = ready ? ready : '';
+  $('upReady').textContent = ready ? ready : ''; if (G.mode === 'menu') pillsFit();
   $('menuLvl').textContent = lvName(save.level);
   const wn = Math.floor((save.level - 1) / WORLD_LEN) + 1;
   $('menuWorld').textContent = G.worldOverride != null ? 'Previewing · ' + WORLDS[G.worldOverride].name : (save.level > LAP_LEN ? 'Endless Road · ' : 'World ' + wn + ' · ') + WORLDS[worldOf(save.level)].name;
@@ -7940,6 +7940,14 @@ function maTick(dt) { // the world's air over the painting (a 2D canvas: a few d
   if (k === 'mote') { MART.nextBolt -= dt; if (MART.nextBolt <= 0) { MART.bolt = 1; MART.nextBolt = 6 + Math.random() * 6; } if (MART.bolt > 0) { c.fillStyle = `rgba(200,170,255,${.22 * MART.bolt * MART.bolt})`; c.fillRect(0, 0, W, H * .55); MART.bolt = Math.max(0, MART.bolt - dt * 3); } } // far lightning
 }
 const maShowing = () => MART.on && G.mode === 'menu' && $('menu').classList.contains('on') && !DIR.s && !G.cine && !G.fin;
+function boonMenuFit() { // (v202as65) the held power-ups down the title page's right edge: as large as fits clear of everything else, a second column before they get tiny
+  const m = $('boonMenu'), n = m.children.length; if (!n || !gameEl.classList.contains('papermenu')) return; const M = $('menu'), R = gameEl.getBoundingClientRect().right - 12, T = m.getBoundingClientRect().top, box = (q, cut) => { const r = q && q.getBoundingClientRect(); if (!r || !r.width) return null; const c = r.width * (cut || 0); return { l: r.left + c, r: r.right - c, t: r.top, b: r.bottom }; };
+  const obs = [box(M.querySelector('.logo-pa'), .06), box(M.querySelector('.tag')), box($('menuLvl')), box($('menuWorld')), box($('trail'))].filter(Boolean), ok = (z, g, cols) => { const rows = Math.ceil(n / cols), l = R - cols * z - (cols - 1) * g - 5, b = T + rows * z + (rows - 1) * g + 5; return !obs.some(o => o.r > l && o.t < b && o.b > T); };
+  const tries = [[30, 6, 1], [26, 5, 1], [30, 6, 2], [26, 5, 2], [22, 4, 2], [22, 4, 3], [18, 3, 3]], [z, g, c] = tries.find(q => ok(...q)) || tries[tries.length - 1]; m.style.setProperty('--bs', z + 'px'); m.style.setProperty('--bg', g + 'px'); m.style.setProperty('--br', Math.ceil(n / c));
+}
+function menuFit() { if (G.mode !== 'menu') return; pillsFit(); boonMenuFit(); }
+function pillsFit() { const p = $('mapBtn').parentNode, a = p.firstElementChild, b = p.lastElementChild; if (!a || !gameEl.classList.contains('papermenu')) return; p.style.zoom = ''; const z0 = parseFloat(getComputedStyle(p).zoom) || 1, span = b.getBoundingClientRect().right - a.getBoundingClientRect().left, room = gameEl.clientWidth - 28; if (span > room) p.style.zoom = Math.max(.6, z0 * room / span).toFixed(3); } // (v202as65) the three pills always clear of both edges
+addEventListener('resize', menuFit); if (document.fonts && document.fonts.ready) document.fonts.ready.then(menuFit); addEventListener('load', menuFit);
 function showMenu() {
   G.demo = false; // (a ?scene= round is over)
   if (PS.on) psEnd(true); if (PA.on) paperScene(false);
@@ -7955,7 +7963,7 @@ function showMenu() {
     $('mapBtn').innerHTML = pm ? '<img class="pi" src="models/paper/a/ui/scroll.webp" alt="">Map' : '🗺️ Map'; $('rewardsBtn').innerHTML = (pm ? '<img class="pi" src="models/paper/a/art/r_chest.webp" alt="">Rewards' : '🎁 Rewards') + '<i id="rewDot"></i>'; $('rewDot').classList.toggle('on', dot); }
   G.menuSetup = true; setupLevel(save.level); G.menuSetup = false; G.mode = 'menu'; renderUpgrades(); if (G.worldOverride != null) menuArt(G.worldOverride); /* (v202as62: the old painting is only shown by Preview next world; the title page fetched 200 KB of it and never showed it) */ if (crowdReady && save.level >= 4) loadPaladinArt();
   $('menu').classList.add('on'); $('result').classList.remove('on'); $('boon').classList.remove('on'); gameEl.classList.add('overlay'); gameEl.classList.remove('lostwash'); POST.mat.uniforms.uWash.value = 0;
-  { const L = boonList().map(id => BOON_BY[id]).filter(Boolean); $('boonMenu').innerHTML = L.map(b => `<em style="--r:${BOON_CAT[b.c][1]}" title="${b.name}">${boonPic(b)}</em>`).join(''); }
+  { const L = boonList().map(id => BOON_BY[id]).filter(Boolean); $('boonMenu').innerHTML = L.map(b => `<em style="--r:${BOON_CAT[b.c][1]}" title="${b.name}">${boonPic(b)}</em>`).join(''); } menuFit(); setTimeout(menuFit, 1600); /* (again once the page's entrance has settled) */
   if (save.boonDue && save.boonDue.n === save.level - 1) showBoons(() => showMenu()); // (the game was closed before the choice was made)
 }
 // the banner. One message at a time: the rest wait their turn (a level's opening tips used to overwrite each other), tips wait for
@@ -8296,7 +8304,7 @@ function showPalUnlock() {
   audio(); smp('joins', .18, 0); buzz([30, 40, 60]);
 }
 $('storyGo').onclick = () => {
-  if (G.unlockCard) { G.unlockCard = false; $('story').classList.remove('on'); gameEl.classList.remove('overlay'); $('storyGo').textContent = 'Fight!'; $('storyEmb').parentNode.setAttribute('viewBox', '0 0 48 48'); renderRewards(); return; } save.storySeen = save.storySeen || {}; save.storySeen[G.level] = 1; persist(); $('story').classList.remove('on'); gameEl.classList.remove('overlay'); G.paused = false; audio(); };
+  if (G.unlockCard) { G.unlockCard = false; $('story').classList.remove('on'); if (G.mode !== 'menu') gameEl.classList.remove('overlay'); /* (v202as65: the card opens over the title page, which keeps the battle HUD hidden) */ $('storyGo').textContent = 'Fight!'; $('storyEmb').parentNode.setAttribute('viewBox', '0 0 48 48'); renderRewards(); return; } save.storySeen = save.storySeen || {}; save.storySeen[G.level] = 1; persist(); $('story').classList.remove('on'); gameEl.classList.remove('overlay'); G.paused = false; audio(); };
 // daily rewards: a chest once a day, three missions picked for the day, and the Stable (coats for the Paladin's warhorse)
 const MISSIONS = {
   win: { txt: n => `Win ${n} battles`, n: 3 }, stars3: { txt: n => `Earn 3 stars ${n} times`, n: 2 }, fired: { txt: n => `Send ${n} soldiers into battle`, n: 1500 },
