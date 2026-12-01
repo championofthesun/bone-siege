@@ -5511,8 +5511,17 @@ function psFont() { // the storybook's own typeface (Fraunces, soft: v202f), fet
   setTimeout(() => { if (document.fonts) Promise.all(['italic 40px Fraunces', '800 40px Fraunces', '40px Fraunces'].map(f => document.fonts.load(f))).catch(() => {}); }, 300);
 }
 const PS_SERIF = 'Fraunces, Georgia, "Times New Roman", serif';
+/* (v202as68) THE POP-UPS FOLD WITH THE PAPER. Each piece is hinged to the lower page and kept parallel to the page that stands up behind it, as in a real
+   pop-up book: on a tale's first page it lies flat across the spine and rises exactly as the upper page rises; on the pages after it, it lies folded
+   under the turning leaf and rises with that leaf. It used to stand up on its own timer, so the page cut through it (first page) or it pushed up
+   through the standing page (later pages). */
+function psPiece(nm, hk) { const P = PS, D = PS_DIM[nm] || PS_DIM_PAGES[nm] || 1; let h = P.H * hk, w = h * D; if (w > P.W) { w = P.W; h = w / D; }
+  return new THREE.Mesh(new THREE.PlaneGeometry(w, h).translate(0, h / 2, 0), new THREE.MeshBasicMaterial({ toneMapped: false, map: paTex(nm), transparent: true, alphaTest: .01, depthWrite: false, side: THREE.DoubleSide })); } // (v202as) blended edges: smooth on a phone
+const psHas = nm => { const x = paTex(nm); return !!(x.image && x.image.width); };
+function psWarm(key) { const T = PS_TALES[key]; if (T) for (const l of T.layers) paTex(l[0]); } // a page's pictures, fetched before the page is needed
+function psReady(key) { const T = PS_TALES[key]; return !T || T.layers.every(l => psHas(l[0])); }
 function psStart(key = 0, snap0, cont) { gameEl.classList.add('pson'); // (v202as53) cont: the next page of the same tale, the book already open: no battlefield page, the pop-up rises at once
-  const TL = PS.T = PS_TALES[key]; PS.key = key; PS.on = true; PS.ready = false; PS.t = 0; PS.once = {}; Object.assign(PS, { lay: null, nch: -1, dn: false, t0: null, full: false, shown: 0, torn: false, turnAt: 0, bits: null, cont: !!cont, flip: null, leaf: null }); if (cont) PS.t = 1; clearToasts(); endCap(''); ['turn', 'pop', TL.snd, TL.next && PS_TALES[TL.next].snd].filter(Boolean).forEach(psLoad); psFont(); // (the next page's voice is fetched while this one is read)
+  const TL = PS.T = PS_TALES[key]; PS.key = key; PS.on = true; PS.ready = false; PS.t = 0; PS.once = {}; Object.assign(PS, { lay: null, nch: -1, dn: false, t0: null, full: false, shown: 0, torn: false, turnAt: 0, bits: null, cont: !!cont, flip: null, leaf: null, nx: null, texOK: false, holdT: 0, waitT: 0 }); if (cont) PS.t = 1; clearToasts(); endCap(''); ['turn', 'pop', TL.snd, TL.next && PS_TALES[TL.next].snd].filter(Boolean).forEach(psLoad); psFont(); if (TL.next) psWarm(TL.next); // (the next page's voice and pictures are fetched while this one is read)
   for (const f of floats) { f.t = 0; if (f.el) f.el.style.opacity = '0'; } // (v201: his last words were still fading and showed through the story page)
   const cv = renderer.domElement; let snap = snap0; if (!snap && cont) { snap = document.createElement('canvas'); snap.width = snap.height = 2; } if (!snap) { render(); snap = document.createElement('canvas'); snap.width = cv.width; snap.height = cv.height; snap.getContext('2d').drawImage(cv, 0, 0); } // the battlefield as it is now (or the last page, when the tale runs on)
   const sc = PS.scene = new THREE.Scene(), asp = cv.width / cv.height, fov = 40, H = 10, W = H * asp, D = H / 2 / Math.tan(fov * Math.PI / 360), SP = -.5, HU = 5 + SP, HL = 5 - SP;
@@ -5563,15 +5572,14 @@ function psStart(key = 0, snap0, cont) { gameEl.classList.add('pson'); // (v202a
   // the pop-up pieces stand on the lower page in front of the upper one
   PS.layers = [];
   for (const [nm, hk, zk, at, lean, sway, xk] of TL.layers) {
-    let h = H * hk, w = h * (PS_DIM[nm] || PS_DIM_PAGES[nm] || 1); const D = PS_DIM[nm] || PS_DIM_PAGES[nm] || 1; if (w > W * 1.0) { w = W * 1.0; h = w / D; }
-    const g = new THREE.PlaneGeometry(w, h).translate(0, h / 2, 0), o = new THREE.Mesh(g, basic({ map: paTex(nm), transparent: true, alphaTest: .01, depthWrite: false, side: THREE.DoubleSide })); // (v202as) blended edges: smooth on a phone
+    const o = psPiece(nm, hk), w = o.geometry.parameters.width, h = o.geometry.parameters.height;
     o.position.set((xk || 0) * W, .004 * (PS.layers.length + 2), SP + zk); o.rotation.x = -Math.PI / 2; o.renderOrder = 2 + PS.layers.length; sc.add(o);
     const sh = new THREE.Mesh(new THREE.PlaneGeometry(w * 1.05, h * .4), basic({ map: blobTex, color: C('#5a3818'), transparent: true, opacity: 0, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.position.set((xk || 0) * W, .003, SP + zk - h * .14); sh.renderOrder = 1; sc.add(sh); // its shadow on the page as it stands
     PS.layers.push({ o, sh, at, lean, sway: !!sway });
   }
   PS.tap = () => { if (!PS.on || PS.t < 2.8 || PT.on || PS.flip) return; if (PS.shown < 1) PS.full = true; else if (PS.T.shred != null && !PS.torn) psTear(true); else if (!PS.turnAt) psTurn(); };
   window.addEventListener('pointerdown', PS.tap);
-  PS.ready = true; if (cont) psTick(0); /* (v202as55) the next page is set up before its first frame: it drew one frame from straight above, the old screen-wide page and the pieces lying flat showing, as a flash between the turns */
+  PS.ready = true; psTick(0); /* (v202as55) a page is set up before its first frame: the next page drew one frame from straight above, the old screen-wide page and the pieces lying flat showing, as a flash between the turns. (v202as68) The first page too: for one frame its pieces showed lying on top of the battlefield page, which had not been lifted clear of them yet */
 }
 function psLayout() { // the story set in lines on the page once, with a big drop cap; then only the first n letters are drawn
   const c = PS.tc, x = c.getContext('2d'), w = c.width, h = c.height, all = PS.T.txt.join(' '), body = all.slice(1);
@@ -5595,7 +5603,8 @@ function psText(nch, done) {
   PS.tt.needsUpdate = true;
 }
 function psTick(dt) {
-  if (!PS.ready) return; const P = PS, t = P.t += dt, once = (k, at) => !P.once[k] && t >= at && (P.once[k] = 1), W = P.W, H = P.H, D = P.D;
+  if (!PS.ready) return; const P = PS; P.t += dt; if (!P.cont && !P.texOK) { P.texOK = P.layers.every(L => { const x = L.o.material.map; return x.image && x.image.width; }) || (P.holdT = (P.holdT || 0) + dt) > 5; if (!P.texOK) P.t = Math.min(P.t, .28); } /* (v202as68) no page turns onto pieces that are not there yet */
+  const t = P.t, once = (k, at) => !P.once[k] && t >= at && (P.once[k] = 1), W = P.W, H = P.H, D = P.D;
   if (!P.cont && once('turn', .3)) psSnd('turn', .8);
   // the battlefield page turns over the spine on the left, its free edge leading, so it curls like paper
   const p = clamp((t - .3) / 1.35, 0, 1), e = p * p * (3 - 2 * p), pos = P.pg.attributes.position, col = P.pg.attributes.color, cols = 49, X = new Float32Array(cols), Y = new Float32Array(cols), TH = new Float32Array(cols);
@@ -5607,10 +5616,10 @@ function psTick(dt) {
   const uk = P.cont ? 1 : clamp((t - 1.3) / 1.2, 0, 1), ue = uk * uk * (3 - 2 * uk); P.up.rotation.x = -Math.PI / 2 * (1 - ue) - .06 * ue;
   const ck = P.cont ? 1 : clamp((t - 1.35) / 1.5, 0, 1), ce = ck * ck * (3 - 2 * ck), wide = clamp((P.asp - .46) / .35, 0, 1);
   P.cam.position.set(0, D * (1 - (.32 + .06 * wide) * ce), D * (1.2 - .1 * wide) * ce); P.cam.up.set(0, ce, -(1 - ce)).normalize(); P.cam.lookAt(0, H * .15 * ce, H * .1 * ce);
-  if (once('pop', 1.25)) psSnd('pop', .7);
+  if (!P.cont && once('pop', 1.25)) psSnd('pop', .7);
   { const m = P.motes, pa = m.geometry.attributes.position; m.material.opacity = P.cont ? .9 : clamp((t - 1.8) / 1.2, 0, .9); for (let k = 0; k < pa.count; k++) { let y = pa.getY(k) + dt * (.2 + (k % 5) * .06); if (y > 7) y = 0; pa.setY(k, y); pa.setX(k, pa.getX(k) + Math.sin(t * .8 + k) * dt * .12); } pa.needsUpdate = true; }
-  if (!P.flip) for (const L of P.layers) { const k = clamp((t - L.at) / .6, 0, 1), c1 = 1.9, y = k <= 0 ? 0 : 1 + (c1 + 1) * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2);
-    L.o.rotation.x = -Math.PI / 2 + (Math.PI / 2 - L.lean) * y; L.sh.material.opacity = .42 * Math.min(1, Math.max(0, y)); if (L.sway && k >= 1) L.o.rotation.z = Math.sin((t - L.at) * 1.7) * .035; if (P.cont) L.o.visible = k > 0; } // (v202as54: during a turn the pieces ride on the turning page: psFlipTick)
+  if (!P.flip) P.layers.forEach((L, i) => { const tau = t - (P.cont ? 1 : 2.3) - i * .09, wob = tau > 0 ? .085 * Math.exp(-5 * tau) * Math.sin(11 * tau) : 0; // (it rises with the page, then quivers to rest: forward first, away from the page behind it)
+    L.o.rotation.x = -Math.PI / 2 + (Math.PI / 2 - L.lean) * ue + wob; L.sh.material.opacity = .42 * (P.cont ? clamp((t - 1) / .35, 0, 1) : ue); if (L.sway && tau > .9) L.o.rotation.z = Math.sin((tau - .9) * 1.7) * .035; }); // (v202as54: during a turn the pieces ride on the turning page: psFlipTick)
   if (P.flip && psFlipTick(dt)) return; // (the next page has just opened: the rest of this frame belonged to the old one)
   // the narrator reads; the words write themselves on the page in time with him
   const sk = P.T.snd; if (P.t0 == null && t >= 2.6 && (PSND[sk] && PSND[sk].buf || t > 6 || muted || !actx) && once('read', 2.6)) { P.src = psSnd(sk, 1); P.dur = P.src && PSND[sk].buf ? PSND[sk].buf.duration : 11; P.t0 = t; }
@@ -5622,7 +5631,9 @@ function psTick(dt) {
   if (P.bits) psTearTick(dt);
 }
 // (v202as53) a page of the tale turns in the book itself: the lower page, words and all, lifts at the spine and swings up onto the upper page while the pop-up folds down; the next page then opens in the same book (it used to turn the whole screen)
-function psTurn() { if (PS.T && PS.T.next) psFlip(); else pageTurn(() => psEnd()); }
+function psTurn() { const P = PS; if (!(P.T && P.T.next)) { pageTurn(() => psEnd()); return; }
+  if (!psReady(P.T.next) && P.t - (P.waitT = P.waitT || P.t) < 4) { P.turnAt = P.t + .15; return; } // (v202as68) the leaf waits for the next page's pictures
+  psFlip(); }
 function psFlip() {
   const P = PS; if (P.flip || !P.scene) return; const { W, HL, SP } = P, basic = o => new THREE.MeshBasicMaterial(Object.assign({ toneMapped: false }, o));
   const g = new THREE.Group(); g.position.set(0, .014, SP + .02); P.scene.add(g); const inner = new THREE.Group(); g.add(inner);
@@ -5631,14 +5642,17 @@ function psFlip() {
   const text = lay(P.TW, P.TD, basic({ map: P.tt, transparent: true, side: THREE.FrontSide }), HL * .5, .003); text.renderOrder = 10;
   const back = lay(W, HL, basic({ map: P.upT, side: THREE.BackSide }), 0, 0, true); back.renderOrder = 9;
   if (P.textM) P.textM.visible = false;
-  P.layers.forEach((L, i) => { const o = L.o; if (L.sway) o.rotation.z = 0; L.rx0 = o.rotation.x; g.attach(o); o.position.y = .004 + .002 * i; L.zk = o.position.z; L.h = o.geometry.parameters.height; o.renderOrder += 20; o.material.depthTest = true; L.sh.visible = false; }); // (v202as54) the pop-up is glued to the page: it rides up with it and folds flat against it, ending pressed between the pages
-  P.leaf = { g, inner, front, text }; P.flip = { t: 0 }; psSnd('turn', .8);
+  P.nx = []; const NT = PS_TALES[P.T.next]; if (NT) NT.layers.forEach(([nm, hk, zk, at, lean, sway, xk], i) => { const o = psPiece(nm, hk); o.position.set((xk || 0) * W, .003 + .003 * i, SP + zk); o.rotation.x = Math.PI / 2; o.renderOrder = 2 + i; P.scene.add(o); P.nx.push({ o, lean }); }); // (they lie toward the reader, face down, under the leaf)
+  P.layers.forEach((L, i) => { const o = L.o; L.rz0 = o.rotation.z; L.rx0 = o.rotation.x; g.attach(o); o.position.y = .004 + .002 * i; L.zk = o.position.z; L.h = o.geometry.parameters.height; o.renderOrder += 20; o.material.depthTest = true; L.sh.visible = false; }); // (v202as54) the pop-up is glued to the page: it rides up with it and folds flat against it, ending pressed between the pages
+  P.leaf = { g, inner, front, text }; P.flip = { t: 0 }; psSnd('turn', .8); psFlipTick(0);
 }
 function psFlipTick(dt) {
   const P = PS, F = P.flip, L = P.leaf; F.t += dt; const f = clamp(F.t / 1.05, 0, 1), e = f * f * (3 - 2 * f);
   const phi = (Math.PI / 2 + .06 - .025) * e; L.g.rotation.x = -phi; // (it lands a hair in front of the upper page: nothing pressed between them shows through)
-  for (const q of P.layers) { const lie = Math.PI / 2 - .002, r = lie - (lie - q.rx0) * Math.max(0, 1 - phi / .44); q.o.rotation.x = r; q.o.scale.y = 1 + (Math.min(1, (P.HU - .2 - q.zk) / q.h) - 1) * e; } // each piece folds forward flat onto the turning page by the time it is 25 degrees up, before its back turns to the reader (so its tip never leans back into the upper page, and nothing stands above the page once it passes upright), shortened if it would hang past the page's edge
+  for (const q of P.layers) { const lie = Math.PI / 2 - .002, r = lie - (lie - q.rx0) * Math.max(0, 1 - phi / .44); q.o.rotation.x = r; q.o.rotation.z = (q.rz0 || 0) * Math.max(0, 1 - F.t / .15); q.o.scale.y = 1 + (Math.min(1, (P.HU - .2 - q.zk) / q.h) - 1) * e; } // each piece folds forward flat onto the turning page by the time it is 25 degrees up, before its back turns to the reader (so its tip never leans back into the upper page, and nothing stands above the page once it passes upright), shortened if it would hang past the page's edge
   L.inner.scale.z = 1 + (P.HU / P.HL - 1) * e; const sh = 1 - .28 * Math.sin(e * Math.PI); L.front.material.color.setScalar(sh); L.text.material.color.setScalar(sh); // (it shades as it stands up into the light and lies back down)
+  for (const q of P.nx || []) q.o.rotation.x = Math.PI / 2 - (Math.PI / 2 + q.lean) * e; // the next page's pop-up opens with the leaf, parallel to it
+  if (!F.pop && f > .3) { F.pop = 1; psSnd('pop', .7); }
   if (f >= 1 && !F.done) { F.done = true; psEnd(); return true; }
 }
 function psTear(thenTurn) { // (v202as23) the warlord's cut-out tears into strips of paper (Magmaw: grey ash) that the wind lifts off the page
@@ -8544,7 +8558,7 @@ function dirTitle(a, b) { const e = $('dirT'); if (!a) { e.classList.remove('on'
 function dirStart(s) {
   if (DIR.s) dirStop(true); Object.assign(DIR, { s, t: 0, ev: {}, speed: 1, fov0: camera.fov, held: G.firing, q: null }); G.firing = false; G.toastKeep = 0;
   gameEl.classList.add('cinema'); const c = $('cine'); c.classList.add('on', 'dir'); c.classList.toggle('short', s.len < 2.6); endCap(''); sayCap(''); dirTitle(); if (!s.keepStage) stageClear(true);
-  s.pal = paladin.visible; if (s.noPal) paladin.visible = false; if (s.fadeIn) DIR.fade = 1; DIR.fadeTo = 0; if (s.start) s.start();
+  s.pal = paladin.visible; if (s.noPal) paladin.visible = false; if (s.fadeIn && !PT.on) DIR.fade = 1; /* (v202as68: no fade from black under a turning page: the page turned onto a dark one) */ DIR.fadeTo = 0; if (s.start) s.start();
 }
 function dirStop(skipped) {
   const s = DIR.s; if (!s) return; DIR.s = null; DIR.speed = 1; if (PA.heroes) PA.heroes.visible = false; DIR.fadeTo = 0; gameEl.classList.remove('cinema'); $('cine').classList.remove('on', 'dir', 'short', 'end'); endCap(''); sayCap(''); dirTitle(); if (!s.keepStage) stageClear(false); if (s.noPal) paladin.visible = s.pal;
@@ -8553,7 +8567,7 @@ function dirStop(skipped) {
 function dirAbort() { const s = DIR.s; if (!s) { DIR.fade = DIR.fadeTo = 0; return; } const d = s.done; s.done = null; dirStop(true); if (s.abort) s.abort(); DIR.fade = DIR.bars = DIR.amt = 0; s.done = d; } // the level is set up again under it
 addEventListener('pointerup', () => { DIR.held = false; }, true); addEventListener('pointercancel', () => { DIR.held = false; }, true);
 function dirTick(dt) {
-  const s = DIR.s, real = dt / DIR.speed; DIR.t += real; const t = DIR.t, once = (k, at) => t >= at && !DIR.ev[k] && (DIR.ev[k] = true);
+  const s = DIR.s, real = PT.on && !s.ot ? 0 : dt / DIR.speed; /* (v202as68) a scene under a turning page holds its first frame until the page is over */ DIR.t += real; const t = DIR.t, once = (k, at) => t >= at && !DIR.ev[k] && (DIR.ev[k] = true);
   if (s.tick) s.tick(t, real, once); if (DIR.s === s && t >= s.len) dirStop(false);
 }
 function dirFilm(dt) { // the bars slide, the light of a scene comes and goes, fades to black
@@ -8985,36 +8999,37 @@ function arrival() { // (v202as) each warlord his own entrance on his gate (Rowa
   const gp = PA.gb && PA.gb.g.visible ? PA.gb.g.position.clone() : new THREE.Vector3(0, 2.2, -41.5), Z = gp.z, Yk = gp.y + (V === 'rowan' ? 2.7 : i === 4 ? 4.6 : 3.4), d = i === 4 ? 1.3 : 1;
   const line = road ? '' : n === 46 ? 'Out of my hall!' : ROAR[w], pose = p => { PA.poseHold = p; }, puff = (cols, cnt, kind, y = Yk - 1.5) => burst(gp.x, y, Z + 1, cols, cnt, 7, { sph: true, life: 1.1, g: 3, sz: 1.6, kind });
   const roar = () => { pose('roar'); bossSay('roar', i, .9); hitBoom(.6); buzz(40); }, title = () => { sayCap(''); if (wl) dirTitle(wlName(wl), n === LAP_LEN + 1 ? 'Now on the wall' : wl.title); };
-  let tick = null; PA.gbOff = { y: 0 };
+  let tick = null; const off = PA.gbOff = { y: 0 };
   if (V === 'sekra') { // he rises out of the sand behind his gate, and the camera rises with him
     shots.push({ t: [0, T0], pos: [[0, Yk - 1.8, Z + 9.5], [0, Yk + .5, Z + 11.5]], at: [[0, Yk - .9, Z], [0, Yk + .15, Z]], fov: [38, 31], grade: gr, vig: .7 });
-    tick = t => { const u = clamp((t - .2) / 1.1, 0, 1); PA.gbOff.y = -3.4 * (1 - u) * (1 - u); };
+    tick = t => { const u = clamp((t - .2) / 1.1, 0, 1); off.y = -3.4 * (1 - u) * (1 - u); };
     at(.25, () => puff(['#e8c784', '#d9b06a', '#f3dca8'], 30, PK.PAPER)); at(.8, () => puff(['#e8c784', '#f3dca8'], 22, PK.PAPER)); at(1.35, () => { roar(); title(); });
   } else if (V === 'hrimgar') { // the camera swoops down out of the sky; he raises his spear, a burst of snow, then the roar
     shots.push({ t: [0, T0], pos: [[0, Yk + 8, Z + 15], [0, Yk + 2.2, Z + 12], [0, Yk + .55, Z + 10.5]], at: [[0, Yk - 1.2, Z], [0, Yk + .1, Z]], fov: [46, 31], grade: gr, vig: .7 });
     at(.55, () => pose('wind')); at(1.0, () => puff(['#ffffff', '#dff1ff', '#bfe4ff'], 44, PK.PAPER, Yk)); at(1.45, () => { roar(); title(); });
   } else if (V === 'magmaw') { // the camera tracks across his gate; he leaps up out of it in a spray of embers
     shots.push({ t: [0, T0], pos: [[-7, Yk + 1, Z + 11.5], [0, Yk + .5, Z + 11], [5, Yk + .7, Z + 10.5]], at: [[-1.5, Yk, Z], [0, Yk + .1, Z], [.8, Yk + .1, Z]], fov: [36, 32], grade: gr, vig: .7 });
-    tick = t => { const u = clamp((t - .85) / .55, 0, 1); PA.gbOff.y = Math.sin(u * Math.PI) * 1.7; };
+    tick = t => { const u = clamp((t - .85) / .55, 0, 1); off.y = Math.sin(u * Math.PI) * 1.7; };
     at(.85, () => pose('wind')); at(1.4, () => { puff(['#ff7a1a', '#ffcf4a', '#ff3a1a'], 36, PK.SPARK, Yk - 1); roar(); title(); });
   } else if (V === 'king') { // on his bridge: the camera pulls back as the lens closes in (the land falls away behind him), and he winds up to throw
     shots.push({ t: [0, T0], pos: [[0, Yk + .4, Z + 9 * d], [0, Yk + .9, Z + 16 * d]], at: [[0, Yk, Z], [0, Yk + .1, Z]], fov: [42, 25], grade: gr, vig: .75 });
     at(1.1, () => { puff(['#c050ff', '#ffffff', '#7a2aff'], 30, PK.SPARK, Yk); roar(); title(); }); at(2.2, () => pose('wind'));
   } else if (V === 'hall') { // the camera glides up the hall to his throne; he rises from it and shouts
     shots.push({ t: [0, T0], pos: [[0, 2.4, Z + 24], [0, Yk - .5, Z + 18], [0, Yk + .8, Z + 13 * d]], at: [[0, Yk - 1.6, Z], [0, Yk + .15, Z]], fov: [50, 30], grade: gr, vig: .75 });
-    tick = t => { const u = clamp((t - 1.1) / .5, 0, 1); PA.gbOff.y = -.8 * (1 - u); };
+    tick = t => { const u = clamp((t - 1.1) / .5, 0, 1); off.y = -.8 * (1 - u); };
     at(1.25, () => { puff(['#c050ff', '#ffd84a', '#ffffff'], 26, PK.SPARK, Yk); roar(); title(); });
   } else { // Rowan, crowned: from the crown down to his eyes, and the sword goes up
     shots.push({ t: [0, T0], pos: [[0, Yk + 1.8, Z + 6.5], [0, Yk + .5, Z + 9]], at: [[0, Yk + 1.7, Z], [0, Yk + .1, Z]], fov: [26, 31], grade: gr, vig: .75 });
     at(1.0, () => { puff(['#b400ff', '#e8c0ff', '#ffffff'], 24, PK.SPARK, Yk + 1); pose('wind'); title(); });
   }
   if (line) at(V === 'hall' ? 1.25 : .3, () => { sayCap(line); kingVoice('roar', .95, 4); }); /* (v202as57) on a speech card with his name, up out of the way: as a caption it stayed on screen under the warlord's banner */
-  at(T0 - .25, () => { endCap(''); sayCap(''); dirTitle(); PA.poseHold = null; PA.gbOff.y = 0; });
+  at(T0 - .25, () => { endCap(''); sayCap(''); dirTitle(); PA.poseHold = null; off.y = 0; });
   const name = n === 46 ? ['The Throne Room', 'You are inside'] : road ? [WORLDS[worldIdx].name, 'The Endless Road'] : [WORLDS[worldIdx].name, 'Chapter ' + ['I', 'II', 'III', 'IV', 'V'][w]]; // (the book's chapters, as the ribbons have it)
-  shots.push({ t: [T0, T0 + L], raw: true, pos: [[0, 12, -25], [0, 18, -9], () => [CAM.x, CAM.y, CAM.z]], at: [[0, 5, -47], () => [LOOK.x, LOOK.y, LOOK.z]], fov: [46, () => 0], grade: gr, gk: .3, vig: .45 });
+  { const q = shots[0], a = camera.aspect, f1 = q.fov[q.fov.length - 1], fE = a < .5874 ? Math.atan(Math.tan(f1 * Math.PI / 360) * Math.pow(.5874 / a, .62)) * 360 / Math.PI : a > .72 ? f1 * .86 : f1; // (v202as68) one unbroken move: the flight to your cannon starts from where the close-up ended, at its lens and in its light (it used to cut to a wide shot)
+    shots.push({ t: [T0, T0 + L], raw: true, pos: [q.pos[q.pos.length - 1], [0, 19, Z + 26], () => [CAM.x, CAM.y, CAM.z]], at: [q.at[q.at.length - 1], [0, 4, Z + 8], () => [LOOK.x, LOOK.y, LOOK.z]], fov: [fE, () => 0], grade: gr, vig: q.vig }); }
   at(T0 + .12, () => { dirTitle(name[0], name[1]); brass(196, .5, .05); brass(294, .9, .05, .14); swell(L * .8, .05, 1800, 260); }); at(T0 + L * .62, () => dirTitle()); at(T0 + L * .7, () => { for (const g of G.gates) { g.mesh.visible = true; g.pulse = 1; } if (laneWalls) laneWalls.visible = true; sawGroup.visible = true; tone(660, .08, 'triangle', .04, 1.4); });
   const s = { len: T0 + L, freeze: true, noAnts: false, shots, fadeIn: true, start: () => hold(s.len * .8), tick: t => { if (tick && t < T0) tick(t); if (V === 'hall') s.foeZ = t < T0 ? -33 : undefined; /* (no skeletons in the lens as it glides up the hall) */ for (const e of ev) if (!e[2] && t >= e[0]) { e[2] = 1; e[1](); } } };
-  const tidy = () => { PA.poseHold = null; PA.gbOff = null; endCap(''); sayCap(''); dirTitle(); if (G.sqLater) setTimeout(() => { if (G.mode !== 'menu') maybeStory(); }, 0); }; /* (not when the entrance was cut short by leaving for the menu) */ // (then the squire's card, on the road's first level)
+  const tidy = () => { PA.poseHold = null; if (PA.gbOff === off) PA.gbOff = null; endCap(''); sayCap(''); dirTitle(); if (G.sqLater) setTimeout(() => { if (G.mode !== 'menu') maybeStory(); }, 0); }; /* (not when the entrance was cut short by leaving for the menu) */ // (then the squire's card, on the road's first level)
   s.done = () => { tidy(); save.scenes[key] = 1; persist(); }; s.abort = tidy; dirStart(s); return true;
 }
 // ---- a captain marches out: a second and a half
