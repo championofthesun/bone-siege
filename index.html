@@ -720,7 +720,7 @@ svg.ico.sm{width:18px;height:18px}
 #dk.tale .dk-skip{display:block}
 #psSkip{z-index:16}#game.pson #psSkip{display:block} /* (v202as26) the storybook tales can be skipped */
 #dk .dk-hint{display:none!important}
-#dk .dk-txt{text-wrap:pretty}
+#dk .dk-txt{text-wrap:wrap} /* (v202as72: full-width lines in the caption box; pretty left empty paper on the right on an iPhone) */
 #dk .dk-txt span{transition:none}
 /* v202u: the pop-up book. Each page is layers: the scenery folds up off the paper, then each figure springs up (or rises from behind it) and keeps moving */
 #dk .dk-pop{position:relative;height:60%;width:auto;max-width:116%;margin:0 auto;aspect-ratio:4/5;flex:none;overflow:hidden;filter:drop-shadow(0 3px 2px rgba(60,30,8,.28))}
@@ -807,13 +807,13 @@ svg.ico.sm{width:18px;height:18px}
 #game.papermenu .uptoggle svg{fill:#f2b632!important;stroke:#6b4426;stroke-width:1.8px;paint-order:stroke;filter:none!important}
 #game.papermenu .menu-pills{gap:8px}
 #game.ot #toast{visibility:visible!important;top:calc(env(safe-area-inset-top) + 9%)} /* (v202as34: Grimbald's name in the sky over his castle, not across his horns) */
-#game.ot #endCap{left:5%;right:5%;bottom:calc(env(safe-area-inset-bottom) + 4%);padding:13px 18px 15px;border-radius:16px;background:#faf3e3;box-shadow:0 0 0 2px #c99232,0 0 0 5px #faf3e3,0 0 0 6px #8a5a2a,0 8px 18px rgba(0,0,0,.45);font-family:var(--pk-fell);font-weight:400;font-size:clamp(16px,5vw,21px);line-height:1.35;color:#3a2410;-webkit-text-stroke:0;text-shadow:none;text-align:left;text-wrap:pretty;transform:translateY(8px);transition:opacity .35s,transform .35s} /* (v202as34) the tale's lines on the same parchment as the book's first page, below the picture, not white text over it */
+#game.ot #endCap{left:5%;right:5%;bottom:calc(env(safe-area-inset-bottom) + 4%);padding:13px 18px 15px;border-radius:16px;background:#faf3e3;box-shadow:0 0 0 2px #c99232,0 0 0 5px #faf3e3,0 0 0 6px #8a5a2a,0 8px 18px rgba(0,0,0,.45);font-family:var(--pk-fell);font-weight:400;font-size:clamp(16px,5vw,21px);line-height:1.35;color:#3a2410;-webkit-text-stroke:0;text-shadow:none;text-align:left;text-wrap:wrap;transform:translateY(8px);transition:opacity .35s,transform .35s} /* (v202as34) the tale's lines on the same parchment as the book's first page, below the picture, not white text over it */
 #game.ot #endCap.on{transform:none}
 /* (v202as57) the King's shout before a warlord's entrance: a small parchment card with his name on a purple tag, high on the screen, clear of the banner */
 #sayCap{position:absolute;left:7%;right:7%;top:calc(env(safe-area-inset-top) + 6.5%);z-index:3;text-align:center;pointer-events:none;opacity:0;transform:translateY(-8px) scale(.96);transition:opacity .28s,transform .34s cubic-bezier(.2,1.4,.4,1)}
 #sayCap.on{opacity:1;transform:none}
 #sayCap i{display:block;position:relative;z-index:1;width:max-content;margin:0 auto -11px;padding:3px 14px 4px;border-radius:999px;background:linear-gradient(180deg,#8a4fc0,#55287f);color:#fff4d8;font-family:var(--disp);font-style:normal;font-size:14px;letter-spacing:.06em;text-transform:uppercase;box-shadow:0 0 0 2px #fffaea,0 3px 0 2px rgba(50,20,70,.35)}
-#sayCap b{display:inline-block;max-width:100%;padding:17px 20px 13px;border-radius:12px;background:var(--grain),linear-gradient(180deg,#fffaea,#f1e2bf);background-blend-mode:multiply,normal;box-shadow:0 0 0 2px #c99232,0 0 0 4.5px #fffaea,0 0 0 5.5px #8a5a2a,0 8px 16px rgba(30,15,4,.4);font-family:var(--pk-fell);font-style:italic;font-weight:700;font-size:clamp(18px,5.4vw,24px);line-height:1.25;color:#3a2410;text-wrap:balance}
+#sayCap b{display:inline-block;max-width:100%;padding:17px 20px 13px;border-radius:12px;background:var(--grain),linear-gradient(180deg,#fffaea,#f1e2bf);background-blend-mode:multiply,normal;box-shadow:0 0 0 2px #c99232,0 0 0 4.5px #fffaea,0 0 0 5.5px #8a5a2a,0 8px 16px rgba(30,15,4,.4);font-family:var(--pk-fell);font-style:italic;font-weight:700;font-size:clamp(18px,5.4vw,24px);line-height:1.25;color:#3a2410;text-wrap:wrap}
 /* (v202as57) the world's name and the warlord's name on the red ribbon */
 #game #dirT b.rib,#game #toast b.rib{display:block!important;position:relative;width:min(88vw,370px);aspect-ratio:3/1;margin:0 auto;padding:0!important;border:0!important;border-radius:0!important;clip-path:none!important;background:url(models/paper/a/ui/ribbon2.webp) center/100% 100% no-repeat!important;color:#fff4d8!important;-webkit-text-stroke:0!important;text-shadow:0 2px 0 #5a1010!important;font-family:var(--pk-fell)!important;font-weight:800!important;font-size:44px;letter-spacing:.2px;text-transform:none!important;white-space:nowrap;filter:drop-shadow(0 5px 4px rgba(40,10,5,.35))}
 #game #toast b.rib{margin-top:2px}
@@ -941,6 +941,17 @@ svg.ico.sm{width:18px;height:18px}
 @keyframes swIn{from{opacity:0;transform:translateY(22px) scale(.985)}}
 @keyframes swOut{to{opacity:0;transform:translateY(22px) scale(.985)}}
 #game.papermenu #map #mapClose.btn.big,#game.papermenu #rewards #rwBack.btn.big{border-image-source:url(models/paper/a/ui/btn_cream.webp)!important;color:var(--pk-ink)!important;-webkit-text-stroke:0!important;text-shadow:none!important} /* (Back is the second choice: cream, the blue is kept for going on) */
+@media (max-height:760px){ /* (v202as72) the Rewards page fits a phone's screen: it scrolled, the frame ended half way down and the title slid under the sound buttons */
+#game.papermenu #rewards{gap:4px!important;padding-top:calc(env(safe-area-inset-top) + 4px)!important}
+#game.papermenu #rewards>.map-title{margin-top:calc(env(safe-area-inset-top) + 38px)!important;width:min(58vw,228px)!important}
+#game.papermenu .rw-sec{gap:5px}#game.papermenu .rw-head{font-size:19px}
+#game.papermenu .rw-chest,#game.papermenu .rw-m,#game.papermenu .rw-skin{padding:4px 12px}
+#game.papermenu .rw-m b,#game.papermenu .rw-m span,#game.papermenu .rw-skin b,#game.papermenu .rw-skin span,#game.papermenu .rw-chest b,#game.papermenu .rw-chest span{line-height:1.12}
+#game.papermenu .rw-bar{margin-top:3px!important}
+#game.papermenu .rw-pic,#game.papermenu .rw-box.pic{width:42px;height:42px}#game.papermenu .rw-chest .rw-box,#game.papermenu .rw-chest .pic{width:46px!important;height:46px!important}
+#game.papermenu #rewards #rwBack.btn.big{font-size:23px!important;border-width:12px 30px!important;border-image-width:12px 30px!important}
+#game.papermenu #rwBack{margin-bottom:calc(env(safe-area-inset-bottom) + 14px)!important}
+}
 .bt-t{visibility:hidden}
 .bt{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;filter:drop-shadow(0 2px 0 rgba(90,16,16,.85))}
 .bt text{fill:currentColor;stroke:#6e1212;paint-order:stroke;stroke-linejoin:round;-webkit-text-stroke:0;font-family:inherit;font-weight:inherit;letter-spacing:inherit}
@@ -5241,7 +5252,7 @@ function paReset() { // each round: gates lettered on signs, the castle and camp
 /* (v202aq) a world's light on the page, level by level toward its boss, as the 3D worlds had it: its own morning light (levels 1-4),
    warming to dusk by level 6, darkening to a storm by level 9; the boss level keeps its own red-violet grade (paBossMood). Gentle, so the
    painted colours stay true: the grade is multiplied, and the sky behind the book is tinted with it */
-const PA_DUSK = { sh: [1.07, .95, .9], hi: [1.08, .98, .84], sat: 1.05, con: 1.02, sky: [1, .8, .66] }, PA_STORM = { sh: [.84, .82, 1.08], hi: [.9, .88, .98], sat: .82, con: 1.1, sky: [.6, .56, .8] }, _paSky = new THREE.Color();
+const PA_DUSK = { sh: [1.04, .95, .97], hi: [1.05, .985, .93], sat: 1.03, con: 1.02, sky: [1, .8, .66] } /* (v202as72: gentler: the light took 19% of the blue out of every highlight, and by level 6 the whole page read as a yellow filter; now warm light over plum shadows, the greens stay green) */, PA_STORM = { sh: [.84, .82, 1.08], hi: [.9, .88, .98], sat: .82, con: 1.1, sky: [.6, .56, .8] }, _paSky = new THREE.Color();
 function paStage() {
   const n = G.level || 1, k = n > LAP_LEN ? [0, 5, 8][roadStage(n)] : (n - 1) % WORLD_LEN, a = clamp(k / 5, 0, 1), b = clamp((k - 5) / 3, 0, 1), u = POST.mat.uniforms, mx = (i, key) => (1 + (PA_DUSK[key][i] - 1) * a) * (1 - b) + PA_STORM[key][i] * b;
   u.uShadow.value.multiply(_v.set(mx(0, 'sh'), mx(1, 'sh'), mx(2, 'sh'))); u.uHigh.value.multiply(_v.set(mx(0, 'hi'), mx(1, 'hi'), mx(2, 'hi')));
@@ -8152,8 +8163,8 @@ function collect(mult) {
   const unlock = !hadPal && palReady() && !G.practice; // the first captain has fallen: the Paladin joins you
   persist();
   const retry = G.mode === 'resultLose' && mult === 1;
-  const paNext = paperUI() && G.mode === 'resultWin' && !unlock && save.level <= WORLD_LEN * PA_WORLDS && (save.level - 1) % WORLD_LEN !== 0; // v201: World 1 turns the page straight onto the next level
-  const after = paNext ? () => pageTurn(paNextLevel) : () => pageTurn(() => { showMenu(); coinFly(before, gained); if (retry) setTimeout(() => { if (G.mode === 'menu' && $('upSheet').hidden && $('menu').classList.contains('on')) openUp(true); }, 1300); // Upgrade & retry: the sheet opens as the last coin lands
+  const paGo = paperUI() && G.mode === 'resultWin' && save.level <= WORLD_LEN * PA_WORLDS && (save.level - 1) % WORLD_LEN !== 0, paNext = paGo && !unlock; // v201: World 1 turns the page straight onto the next level
+  const after = unlock && paGo ? () => { $('result').classList.remove('on', 'rbwait'); $('boon').classList.remove('on'); G.palThen = () => pageTurn(paNextLevel); showPalUnlock(); } /* (v202as72) Rowan joins you on the battlefield you just won, and Ride! goes on to the next level (it sent you to the title page first) */ : paNext ? () => pageTurn(paNextLevel) : () => pageTurn(() => { showMenu(); coinFly(before, gained); if (retry) setTimeout(() => { if (G.mode === 'menu' && $('upSheet').hidden && $('menu').classList.contains('on')) openUp(true); }, 1300); // Upgrade & retry: the sheet opens as the last coin lands
     if (unlock) setTimeout(() => { if (G.mode === 'menu') showPalUnlock(); else G.palCardDue = true; }, 700); }); // (never over a battle the player already started)
   const interstitial = G.mode === 'resultWin' && save.level > 3 && mult === 1 && !G.practice && (save.playT || 0) > 600 && performance.now() - (G.adAt || -1e9) > 100000, /* (v202as26) not in a player's first 10 minutes of battle, at least 100 s after any ad (an ad they chose counts), never after a loss */ due = G.mode === 'resultWin' && !G.rbDone && !(G.rbNeed && !save.boonDue) && boonDue(save.level - 1), go =() => { if (interstitial) showAd('Interstitial · plays between levels', 2, after); else after(); };
   if (due) { persist(); showBoons(go); } else go();
@@ -8316,7 +8327,7 @@ function showPalUnlock() {
   audio(); smp('joins', .18, 0); buzz([30, 40, 60]);
 }
 $('storyGo').onclick = () => {
-  if (G.unlockCard) { G.unlockCard = false; $('story').classList.remove('on'); if (G.mode !== 'menu') gameEl.classList.remove('overlay'); /* (v202as65: the card opens over the title page, which keeps the battle HUD hidden) */ $('storyGo').textContent = 'Fight!'; $('storyEmb').parentNode.setAttribute('viewBox', '0 0 48 48'); renderRewards(); return; } save.storySeen = save.storySeen || {}; save.storySeen[G.level] = 1; persist(); $('story').classList.remove('on'); gameEl.classList.remove('overlay'); G.paused = false; audio(); };
+  if (G.unlockCard) { G.unlockCard = false; $('story').classList.remove('on'); if (G.mode !== 'menu') gameEl.classList.remove('overlay'); /* (v202as65: the card opens over the title page, which keeps the battle HUD hidden) */ $('storyGo').textContent = 'Fight!'; $('storyEmb').parentNode.setAttribute('viewBox', '0 0 48 48'); renderRewards(); if (G.palThen) { const f = G.palThen; G.palThen = null; f(); } return; } save.storySeen = save.storySeen || {}; save.storySeen[G.level] = 1; persist(); $('story').classList.remove('on'); gameEl.classList.remove('overlay'); G.paused = false; audio(); };
 // daily rewards: a chest once a day, three missions picked for the day, and the Stable (coats for the Paladin's warhorse)
 const MISSIONS = {
   win: { txt: n => `Win ${n} battles`, n: 3 }, stars3: { txt: n => `Earn 3 stars ${n} times`, n: 2 }, fired: { txt: n => `Send ${n} soldiers into battle`, n: 1500 },
@@ -8812,7 +8823,7 @@ function oneTake() {
   const fin = () => { if (meadowBack) meadowBack.visible = true; for (const o of meadowBits) o.visible = true; clear(); endCap('', 0, 1); OPEN.mus = false; puReset(); G.foeRise = undefined; PA.poseHold = null; G.oneTake = false; gameEl.classList.remove('ot'); stageClear(false); }; // (v202r: the whole stage comes back, the aim line too: it had been left hidden)
   const s = { len: T.back + .05, freeze: true, keepStage: true, cine: true, ot: true, noFilm: true, noFoes: true, fadeIn: false, shots, cam,
     start: () => { stageClear(true); puTick(0, 1.6);
-      her = HER.map(([w, x, h]) => ({ c: card(w + '/castle', h, x, HZ, .12), p: card(w + '/gb_idle', h * .8, x, HZ - .7, .12, { rise: true }), roar: paTex(w + '/gb_roar') }));
+      her = HER.map(([w, x, h]) => ({ c: card(w + '/castle', h, x, HZ, .12), p: card(w + '/gb_idle', h * .66, x, HZ + 1.6, .12), /* (v202as72) he stands on his own ground before his gate and folds up out of the page like the rest: rising behind the castle to half its height, he looked perched on the roof, cut off at the waist */ roar: paTex(w + '/gb_roar') }));
       land = HER.map(([w, x], i) => { const [gd, bh, bx, bz] = LAND[i], g = card('open/gr_' + w, gd, x, HZ + 6, 0), b = card('open/hb_' + w, bh, bx, bz, .1); g.m.position.y = .03 + i * .012; b.m.rotation.x = -.1; b.m.position.y = 0; return [g, b]; });
       meadowBack = PA.g.children.find(o => o.isMesh && o.material && o.material.map === paTex('back')) || null; if (meadowBack) meadowBack.visible = false;
       meadowBits = PA.g.children.filter(o => o.isMesh && o.visible && o.material && o.material.map && o.position.z < -46 && o.position.z > -76 && Math.abs(o.position.x) > 9.5 && !cards.some(c => c.m === o)); for (const o of meadowBits) o.visible = false; // (the Meadow's own trees beside the far page)
@@ -8822,9 +8833,9 @@ function oneTake() {
       toastTick(dt); puTick(t, 1.6); if (s.noFoes && t > 1.9) { s.noFoes = false; G.foeRise = DIR.t; } if (G.foeRise !== undefined && DIR.t - G.foeRise > 2) G.foeRise = undefined;
       for (const c of cards) fit(c);
       VO.forEach((v, i) => { if (once('vo' + i, v)) say(i); }); if (once('cap0', VO[0] + 7.2) || once('cap1', VO[1] + 6.6)) endCap('');
-      her.forEach((q, i) => { const t0 = POPS[i]; pop(q.c, t, t0); rise(q.p, t, t0 + .35, q.c.h * .5);
+      her.forEach((q, i) => { const t0 = POPS[i]; pop(q.c, t, t0); pop(q.p, t, t0 + .35);
         if (once('pp' + i, t0)) psSnd('pop', .45);
-        if (once('hr' + i, t0 + 1.05)) { if (q.roar.image && q.roar.image.width) { q.p.m.material.map = q.roar; q.p.tex = q.roar; q.p.ok = false; } burst(HER[i][1], q.c.h * .9, HZ + .4, HER[i][3], 26, 6, { sph: true, life: 1.1, g: 3, sz: 1.5, kind: PK.PAPER }); swell(.5, .04, 900, 220); } });
+        if (once('hr' + i, t0 + 1.05)) { if (q.roar.image && q.roar.image.width) { q.p.m.material.map = q.roar; q.p.tex = q.roar; q.p.ok = false; } burst(HER[i][1], q.p.h * .8, HZ + 1.9, HER[i][3], 26, 6, { sph: true, life: 1.1, g: 3, sz: 1.5, kind: PK.PAPER }); swell(.5, .04, 900, 220); } });
       if (once('campIn', T.v3 + 2.2)) for (const c of camp) c.m.visible = true;
       camp.forEach((c, j) => { pop(c, t, T.v3 + 2.4 + j * .16); if (once('cp' + j, T.v3 + 2.4 + j * .16)) psSnd('pop', .25); });
       if (once('campGone', T.drift + .8)) for (const c of camp) c.m.visible = false; // (behind the camera by now)
