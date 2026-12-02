@@ -436,6 +436,8 @@ svg.ico.sm{width:18px;height:18px}
 #crowd{border-color:#ffe6ae;background:linear-gradient(145deg,#1d3972,#1c1e48)}
 #hint{text-shadow:0 3px 0 #10214b,0 0 18px rgba(48,102,255,.75)}
 @media(max-height:690px){.logo{max-width:240px}.tag{font-size:13px}.lvl{margin-top:8px}.worldname{margin-top:4px}}
+#game.papermenu .lvl{margin-top:16px}#game.papermenu .worldname{margin-top:20px}#game.papermenu .trail{margin-top:12px} /* (v202as90) even steps: tagline, level, the world's name clear of the pill's shadow, the dots */
+@media(max-height:690px){#game.papermenu .logo{max-width:214px}#game.papermenu .lvl{margin-top:10px}#game.papermenu .worldname{margin-top:19px}#game.papermenu .trail{margin-top:9px}}
 
 /* the phone-smooth trial: no blurred edges on anything that is repainted during a battle */
 #game.lean .bar{box-shadow:0 4px 0 rgba(8,14,40,.38),inset 0 2px 0 rgba(9,12,34,.6)}
@@ -584,7 +586,8 @@ svg.ico.sm{width:18px;height:18px}
 #game.paper #result.tight .res-stars{margin-top:0}.paper #result.tight .res-stars img.seal{width:40px}.paper #result.tight .res-stars img.seal:nth-of-type(2){width:52px}
 .paper #result.tight .res-sub{line-height:1.2}.paper #result.tight .res-coins{font-size:34px;margin-top:0}.paper #result.tight .res-coins::after{width:32px;height:32px}
 #game.paper #result.tight #resBoons{margin:0 0 2px;gap:3px}
-#game.paper #result.tight .spacer{flex:0 0 clamp(10px,3vh,26px);min-height:0}#pt .pt-c #result,#pt .pt-c #result *,#pt .pt-c #pause *{animation:none!important;transition:none!important} /* (v202as52) the page turn's copies of the scroll show it as it was left: copied, its entrance animations started again, so the power-up cards popped back in and the chosen one reset before the page turned */
+#game.paper #result.tight .spacer{flex:0 0 clamp(10px,3vh,26px);min-height:0}#pt .pt-c #result,#pt .pt-c #result *,#pt .pt-c #pause *{animation:none!important;transition:none!important}#pt .pt-c *,#pt .pt-old *{animation:none!important;transition:none!important;will-change:auto!important} /* (v202as90: copies hold still: each animated piece in each strip had been a graphics layer of its own) */
+#pt .pt-leaf{transform-origin:0 50%;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:6px 0 18px rgba(40,20,6,.35)}#pt .pt-leaf>.pt-sh{z-index:5} /* (v202as52) the page turn's copies of the scroll show it as it was left: copied, its entrance animations started again, so the power-up cards popped back in and the chosen one reset before the page turned */
 #game.paper #result .stack{margin-top:auto;margin-bottom:calc(env(safe-area-inset-bottom) + 16px)} /* (v202as49: the buttons keep their place at the foot of the screen: they sat under the scroll and jumped down when the power-up pictures arrived and the scroll grew) */
 #game.paper #result.tight .stack{gap:9px}
 #game.paper #result.tight .stack .btn.big{border-width:12px 28px!important;font-size:24px;white-space:nowrap}#game.paper #result.tight .stack .btn.big.sm{font-size:clamp(15px,5.6cqw,20px)}
@@ -779,6 +782,7 @@ svg.ico.sm{width:18px;height:18px}
 #dk .dk-tale.dk-r{background-size:200% 100%;background-position:right center;box-shadow:inset 18px 0 22px -12px rgba(60,30,10,.5)}
 #dk .dk-l{background-size:200% 100%;background-position:left center;box-shadow:inset -18px 0 22px -12px rgba(60,30,10,.5)}
 #dk .dk-book>.dk-stage{inset:0 0 0 -100%}
+#dk .dk-gut{position:absolute;left:-9px;top:0;bottom:0;width:18px;pointer-events:none;transform:translateZ(.8px);background:linear-gradient(90deg,rgba(70,36,12,0),rgba(70,36,12,.22) 38%,rgba(46,22,8,.4) 50%,rgba(70,36,12,.22) 62%,rgba(70,36,12,0));opacity:0;transition:opacity .5s} #dk.open .dk-gut{opacity:1} /* (v202as90) the fold */
 #dk .dk-endp.dk-l::before{content:'';position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(90deg,#e9dcbd 0%,#f6eedb 7%,#faf3e3 60%,#f4eada 100%);opacity:var(--ep,0)}
 #dk .dk-stage .pw,#dk .dk-stage .pw img{backface-visibility:hidden;-webkit-backface-visibility:hidden} /* (v202as89: a pop-up piece seen from behind, riding on a page past upright, is not drawn: it could show through the page) */
 #dk .dk-endp.dk-l{background:#f6eedb url(models/paper/a/open/p1_ground.webp) left center/200% 100% no-repeat!important;box-shadow:inset -18px 0 22px -12px rgba(60,30,10,.5)!important;border-radius:6px 2px 2px 6px} /* (the inside of the cover is the left page of the first spread) */
@@ -5756,6 +5760,18 @@ function pageTurn(change, o = {}) { // o.back: the previous page swings back in 
   /* (v202as56) the copies of a screen live in a frame that keeps that screen's own classes ("#game" and all), laid exactly over the game: inside the game itself they took on the NEXT screen's classes the moment it changed, and restyled mid-turn (the menu's sound buttons jumped away and a pause button appeared) */
   const frame = cls => { const r = gameEl.getBoundingClientRect(), f = document.createElement('div'); f.id = 'game'; f.className = cls + ' ptframe'; f.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;background:transparent;z-index:1000;pointer-events:auto`; document.body.appendChild(f); return f; };
   const root = document.createElement('div'); root.id = 'pt'; const under = document.createElement('div'); under.className = 'pt-under'; root.appendChild(under);
+  if (o.leaf) { // (v202as90) one page, hinged at its left edge, turned over onto the next screen already in place beneath it: a single copy of the screen being left
+    const old = document.createElement('div'), snap = ptSnap(), cv = document.createElement('canvas'); old.className = 'pt-old pt-leaf'; cv.width = snap.width; cv.height = snap.height; cv.getContext('2d').drawImage(snap, 0, 0); cv.className = 'pt-snap'; cv.style.left = 0; cv.style.width = W + 'px'; old.appendChild(cv);
+    for (const el of visOf()) clone(el, old); const sh = document.createElement('div'); sh.className = 'pt-sh'; old.appendChild(sh);
+    const fr = frame(gameEl.className), ro = document.createElement('div'); ro.id = 'pt'; ro.appendChild(old); fr.appendChild(ro); PT.on = true;
+    try { change(); } catch (e) { console.error(e); } psLoad('turn').then(() => psSnd('turn', .5));
+    const ms = o.ms || 900, t0 = performance.now();
+    const fin = () => { if (!PT.on) return; fr.remove(); PT.on = false; PT.set = PT.fin = null; if (o.done) o.done(); };
+    const set = p => { const e = p * p * (3 - 2 * p); old.style.transform = `rotateY(${(-96 * e).toFixed(2)}deg)`; sh.style.opacity = (Math.sin(e * Math.PI / 2) * .35).toFixed(3); };
+    PT.set = set; PT.fin = fin; set(0);
+    const step = now => { if (!PT.on || PT.set !== set) return; const q = Math.min(1, (now - t0) / ms); set(q); if (q < 1) requestAnimationFrame(step); else fin(); };
+    requestAnimationFrame(step); setTimeout(() => { if (PT.fin === fin) fin(); }, ms + 2500); return;
+  }
   const strips = []; let fOld = null, fNew = null;
   const build = (snap, vis) => { const kx = snap.width / W; let parent = root;
     for (let i = 0; i < N; i++) {
@@ -8281,7 +8297,7 @@ function resumeGame() {
 $('pauseBtn').addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); pauseGame(); });
 $('resumeBtn').onclick = resumeGame;
 $('restartBtn').onclick = () => pageTurn(() => { resumeGame(); startPlay(); });
-$('quitBtn').onclick = () => pageTurn(() => { resumeGame(); showMenu(); }, { back: true });
+$('quitBtn').onclick = () => pageTurn(() => { resumeGame(); showMenu(); }, { leaf: true }); // (v202as90: one leaf: 16 strip copies of the title page lost the game on a phone, which reloaded)
 // leaving the app silences it everywhere (it only did so mid-battle, so menu music played on in the background), and coming
 // back brings the sound back unless the pause card is up
 if (LEAN) window.addEventListener('blur', () => { if (matchMedia('(pointer: coarse)').matches) pauseGame(); }); // leaving for the browser's own buttons: stop drawing at once, so they aren't slow
@@ -9000,7 +9016,7 @@ function dkBuild() {
   const caps = DK_TALE.map((p, i) => `<p class="dk-txt dk-cap" data-i="${i}">${p.txt.split(' ').map(w => '<span>' + w + '</span>').join(' ')}</p>`).join(''); // (the words sit in a caption under the book, square to the eye)
   d.innerHTML = '<div class="dk-set" aria-hidden="true"></div><div class="dk-world"><div class="dk-desk"></div><div class="dk-book"><div class="dk-block"></div>'
     + '<div class="dk-page dk-p2"><i class="dk-gilt"></i></div>' + leaves
-    + '<div class="dk-leaf dk-cover"><div class="dk-face dk-front"><div class="dk-emb"></div><img class="dk-logo" src="models/paper/a/ui/logo.webp" alt="Skullstorm" draggable="false"><div class="dk-sub">A Pop-Up Tale</div></div><div class="dk-face dk-back dk-endp dk-l" style="' + gr(0) + '"></div></div>' + stages
+    + '<i class="dk-gut"></i><div class="dk-leaf dk-cover"><div class="dk-face dk-front"><div class="dk-emb"></div><img class="dk-logo" src="models/paper/a/ui/logo.webp" alt="Skullstorm" draggable="false"><div class="dk-sub">A Pop-Up Tale</div></div><div class="dk-face dk-back dk-endp dk-l" style="' + gr(0) + '"></div></div>' + stages
     + '</div><div class="dk-glow"></div></div><div class="dk-caps">' + caps + '</div><span class="dk-hint">Tap the book to open it</span><button class="dk-skip" type="button">Skip ›</button><button class="dk-snd" type="button" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>';
   d.querySelector('.dk-skip').addEventListener('click', e => { e.stopPropagation(); audio(); dkSkip(); });
   d.querySelector('.dk-snd').addEventListener('click', e => { e.stopPropagation(); audio(); if (actx && actx.resume) actx.resume(); e.currentTarget.classList.remove('on'); }); // (v202u: sound for the storyteller, without turning a page)
