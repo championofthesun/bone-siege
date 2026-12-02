@@ -769,10 +769,11 @@ svg.ico.sm{width:18px;height:18px}
 #dk .dk-stage .psh{position:absolute;height:9%;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse at 50% 40%,rgba(40,20,5,.42),rgba(40,20,5,.18) 45%,transparent 72%);opacity:0;pointer-events:none}#dk .dk-stage.pop .psh{animation:pshIn .7s ease-out var(--d) both}#dk .dk-stage.fold .psh{animation:pshOut .4s ease-in both}@keyframes pshIn{from{opacity:0;transform:translateX(-50%) scale(.4,.2)}to{opacity:1;transform:translateX(-50%) scale(1)}}@keyframes pshOut{from{opacity:1}to{opacity:0}} /* v202z: the soft shadow each standing piece casts on the page */
 #dk .dk-stage .psh{display:none!important} /* (v202as39: off: the pages are not quite flat by the spine, they cut through it, and it showed as a hard-edged dark band in front of the pop-up; each cut-out keeps its own drop shadow) */
 /* v202y: the open book is a two-page spread with the spine at the centre */ /* (same shape as the screen, so the dive still lands exactly) */
-#dk .dk-book{left:calc(50% - 15.33cqh);top:20%;height:46%;width:auto;aspect-ratio:2/3}
-#loading,#dk{container-type:size}#dk .dk-world{transform-origin:50% 43%;transform:rotateX(50deg)} /* (the closed book rests centred before it opens, matching the loading screen) */#loading .dk-book{left:calc(50% - 15.33cqh);top:20%;height:46%;width:auto;aspect-ratio:2/3}
-#loading .dk-world{transform-origin:50% 43%;transform:rotateX(50deg)}
-#dk .dk-sub,#loading .dk-sub{font-size:clamp(9px,2.15cqh,24px);white-space:nowrap;letter-spacing:1px} /* (v202as33: sized with the book, which is sized by the screen height; by width it wrapped onto the wax seal) */
+#dk,#loading{--bh:min(46cqh,80cqw)} /* (v202as81) the book's height: 46% of the screen, less on a narrow one so the open spread fits its width */
+#dk .dk-book{left:calc(50% - var(--bh) / 3);top:calc(43% - var(--bh) / 2);height:var(--bh);width:auto;aspect-ratio:2/3}
+#loading,#dk{container-type:size}#dk .dk-world{transform-origin:50% 43%;transform:translate(calc(var(--bh) * .27117),9cqh) rotateX(50deg) scale(.8135)} /* (the closed book rests centred before it opens, matching the loading screen) */#loading .dk-book{left:calc(50% - var(--bh) / 3);top:calc(43% - var(--bh) / 2);height:var(--bh);width:auto;aspect-ratio:2/3}
+#loading .dk-world{transform-origin:50% 43%;transform:translate(calc(var(--bh) * .27117),9cqh) rotateX(50deg) scale(.8135)} /* (v202as81: as the opening lays it: closed where its back half stays, lower, at the open spread's size) */
+#dk .dk-sub,#loading .dk-sub{font-size:clamp(9px,calc(var(--bh) * .04674),24px);white-space:nowrap;letter-spacing:1px} /* (v202as33: sized with the book, which is sized by the screen height; by width it wrapped onto the wax seal) */
 #dk .dk-tale.dk-r{background-size:200% 100%;background-position:right center;box-shadow:inset 18px 0 22px -12px rgba(60,30,10,.5)}
 #dk .dk-l{background-size:200% 100%;background-position:left center;box-shadow:inset -18px 0 22px -12px rgba(60,30,10,.5)}
 #dk .dk-book>.dk-stage{inset:0 0 0 -100%}
@@ -834,7 +835,7 @@ svg.ico.sm{width:18px;height:18px}
 /* (v202as79) the book lies on a storyteller's table at night: a painted cut-paper set (candles, quill and scroll, coins; behind it an arched window on a moonlit
    violet sky, the hills and a castle), the camera easing slowly in on it. It replaced v202as78's magic circles, mist and stars: Sterling found them noisy and witchy. */
 #dk::after,#loading:not(.tapgo)::after{display:none!important}
-.dk-set{position:absolute;inset:0;z-index:0;pointer-events:none;background:#120c1f url(models/paper/a/open/table.webp) 50% 40%/cover no-repeat;transform-origin:50% 45%;animation:setIn 16s cubic-bezier(.25,.6,.35,1) both}#loading.tapgo .dk-set{display:none}
+.dk-set{position:absolute;inset:0;z-index:0;pointer-events:none;background:#120c1f url(models/paper/a/open/table.webp) 50% 40%/cover no-repeat;transform-origin:50% 43%}#loading.tapgo .dk-set{display:none}
 @keyframes setIn{from{transform:scale(1)}to{transform:scale(1.09)}}
 @media (prefers-reduced-motion:reduce){.dk-set{animation:none}}
 
@@ -842,7 +843,7 @@ svg.ico.sm{width:18px;height:18px}
 #dk .dk-front,#loading .dk-front{background:url(models/paper/a/open/cover2.webp) center/100% 100% no-repeat!important;border-radius:4px 8px 8px 4px}
 #dk .dk-front::before,#loading .dk-front::before,#dk .dk-front::after,#loading .dk-front::after{display:none!important}
 #dk .dk-logo,#loading .dk-logo{top:28%!important;width:74%!important;left:50%!important;filter:drop-shadow(0 5px 6px rgba(28,4,2,.62)) drop-shadow(0 1px 1px rgba(0,0,0,.45))!important}
-#dk .dk-sub,#loading .dk-sub{top:68.1%!important;transform:translateY(-52%);left:24%!important;right:24%!important;line-height:1!important;font-size:clamp(7px,1.75cqh,20px)!important;letter-spacing:.2px!important;font-weight:700;color:#3a1f08!important;text-shadow:0 1px 0 rgba(255,232,160,.4)!important;white-space:nowrap}
+#dk .dk-sub,#loading .dk-sub{top:68.1%!important;transform:translateY(-52%);left:24%!important;right:24%!important;line-height:1!important;font-size:clamp(7px,calc(var(--bh) * .03804),20px)!important;letter-spacing:.2px!important;font-weight:700;color:#3a1f08!important;text-shadow:0 1px 0 rgba(255,232,160,.4)!important;white-space:nowrap}
 #dk .dk-sub::before,#dk .dk-sub::after,#loading .dk-sub::before,#loading .dk-sub::after{display:none!important}
 /* (v202as38) the book rests on something: its back board sits flush with the cover on the spine side (it poked out red at the bottom-left), a deeper soft shadow under it, a thin highlight along the cover's top edge */
 #dk .dk-book::before,#loading .dk-book::before{inset:0 -2.4% -1.8% 0;box-shadow:0 3px 3px rgba(12,5,0,.7),0 10px 16px rgba(12,5,0,.55),0 22px 40px rgba(12,5,0,.35)} /* (v202as80: a tight shadow where it touches the wood: it seemed to float) */
@@ -5761,10 +5762,10 @@ function pageTurn(change, o = {}) { // o.back: the previous page swings back in 
   const R = W * .085, span = Math.PI * R / sw; // (v202as56) a real page curl: the page stays flat ahead of a tight roll of radius R that travels from the right edge to the left; past the roll the paper lies turned over, its back sweeping across (the old bend hinged the whole page at the left edge, so for a third of the turn hardly anything seemed to move)
   const set = p => { if (o.back && fNew && fNew.className !== gameEl.className + ' ptframe') fNew.className = gameEl.className + ' ptframe'; /* (turning back in, the copies are of the live screen: they follow its classes, some of which arrive a moment late) */ const ez = .85 * (1 - Math.cos(Math.PI * p)) / 2 + .15 * p, c = N + .2 - (N + .2 + R / sw + .7) * ez; let prev = 0, X = 0, edge = 0, top = 0;
     for (let i = 0; i < N; i++) { const th = clamp((i + .5 - c) * sw / R, 0, Math.PI), S = strips[i];
-      S.s.style.transform = 'rotateY(' + (-(th - prev)).toFixed(4) + 'rad)'; const lit = Math.sin(th); S.sh.style.opacity = (lit * .55).toFixed(3); S.bs.style.opacity = (th >= Math.PI ? .08 : lit * .4).toFixed(3); prev = th;
+      S.s.style.transform = 'rotateY(' + (-(th - prev)).toFixed(4) + 'rad)'; const lit = Math.sin(th); S.sh.style.opacity = (lit * .2).toFixed(3); S.bs.style.opacity = (th >= Math.PI ? .05 : lit * .14).toFixed(3); /* (v202as81: softer: each strip shaded in its own step read as dark bars) */ prev = th;
       X += Math.cos(th) * sw; if (X > edge) edge = X; if (th > top) top = th; }
     const a = Math.min(1, top / (Math.PI / 2)) * (c > 0 ? 1 : Math.max(0, 1 + c / (R / sw + .7)));
-    under.style.background = `linear-gradient(90deg, rgba(30,16,6,${(.36 * a).toFixed(3)}) ${Math.round(edge)}px, rgba(30,16,6,${(.16 * a).toFixed(3)}) ${Math.round(edge + 22)}px, rgba(30,16,6,0) ${Math.round(edge + 80)}px)`; };
+    under.style.background = `linear-gradient(90deg, rgba(30,16,6,${(.16 * a).toFixed(3)}) ${Math.round(edge)}px, rgba(30,16,6,${(.07 * a).toFixed(3)}) ${Math.round(edge + 22)}px, rgba(30,16,6,0) ${Math.round(edge + 80)}px)`; };
   const fin = () => { if (!PT.on) return; for (const f of [fNew, fOld]) if (f) f.remove(); root.remove(); PT.on = false; PT.set = PT.fin = null; if (o.done) o.done(); };
   const P = p => o.back ? 1 - p : p; PT.set = set; PT.fin = fin; set(P(0));
   const step = now => { if (!PT.on || PT.set !== set) return; const p = Math.min(1, (now - t0) / ms); set(P(p)); if (p < 1) requestAnimationFrame(step); else fin(); };
@@ -8586,7 +8587,7 @@ function dirStop(skipped) {
 function dirAbort() { const s = DIR.s; if (!s) { DIR.fade = DIR.fadeTo = 0; return; } const d = s.done; s.done = null; dirStop(true); if (s.abort) s.abort(); DIR.fade = DIR.bars = DIR.amt = 0; s.done = d; } // the level is set up again under it
 addEventListener('pointerup', () => { DIR.held = false; }, true); addEventListener('pointercancel', () => { DIR.held = false; }, true);
 function dirTick(dt) {
-  const s = DIR.s, real = PT.on && !s.ot ? 0 : dt / DIR.speed; /* (v202as68) a scene under a turning page holds its first frame until the page is over */ DIR.t += real; const t = DIR.t, once = (k, at) => t >= at && !DIR.ev[k] && (DIR.ev[k] = true);
+  const s = DIR.s, real = (PT.on && !s.ot) || (DK.on && s.ot) ? 0 : dt / DIR.speed; /* (v202as81: the opening waits at its first frame while the book is up: the dive lands on exactly that picture) */ /* (v202as68) a scene under a turning page holds its first frame until the page is over */ DIR.t += real; const t = DIR.t, once = (k, at) => t >= at && !DIR.ev[k] && (DIR.ev[k] = true);
   if (s.tick) s.tick(t, real, once); if (DIR.s === s && t >= s.len) dirStop(false);
 }
 function dirFilm(dt) { // the bars slide, the light of a scene comes and goes, fades to black
@@ -8986,7 +8987,7 @@ function dkBuild() {
   d.querySelector('.dk-snd').addEventListener('click', e => { e.stopPropagation(); audio(); if (actx && actx.resume) actx.resume(); e.currentTarget.classList.remove('on'); }); // (v202u: sound for the storyteller, without turning a page)
   gameEl.appendChild(d); DK.el = d; return d;
 }
-const DK_OPEN = 1.155 * 36 / 46 * .9; /* (v202as80: a tenth smaller, so the open spread lying on the table stays inside a phone screen) */ /* (v202as38: the closed book is 46% of the screen now, so it eases back as it opens) */ // (v202as37) as the cover opens the camera leans in this far: the 2:3 spread then is as wide as the old 3:4 one at 1.32x
+const BOOK_LOW = 9; /* (v202as81) the book lies this % of the screen lower than the middle, on the wood: it sat on the window ledge */ const DK_OPEN = 1.155 * 36 / 46 * .9; /* (v202as80: a tenth smaller, so the open spread lying on the table stays inside a phone screen) */ /* (v202as38: the closed book is 46% of the screen now, so it eases back as it opens) */ // (v202as37) as the cover opens the camera leans in this far: the 2:3 spread then is as wide as the old 3:4 one at 1.32x
 function dkSplit(st, leaf) { // (v202as41) each pop-up piece is cut at the spine: the part left of it stays on the left page, the part right of it goes onto the turning page (a copy of the stage inside the leaf, in the same place)
   st.classList.add('closing'); const S = st.offsetWidth / 2, cl = st.cloneNode(true); cl.className = 'dk-stage pop closing dk-ride'; cl.style.inset = '0 0 0 -100%'; leaf.appendChild(cl);
   const P = [...st.querySelectorAll('.pw')], Q = [...cl.querySelectorAll('.pw')]; st._pw = []; st._pw2 = []; st._ride = cl;
@@ -8996,17 +8997,6 @@ function dkSplit(st, leaf) { // (v202as41) each pop-up piece is cut at the spine
     e.style.transform = e2.style.transform = `translateX(-50%) rotateX(${a}deg)`; st._pw.push([e, a]); st._pw2.push([e2, a]); });
 }
 const dkE = (u, k = 3) => u <= 0 ? 0 : u >= 1 ? 1 : u < .5 ? Math.pow(2 * u, k) / 2 : 1 - Math.pow(-2 * u + 2, k) / 2; // ease in and out
-function dkFreeze(d) { // (v202as78) every running CSS animation in the book held where it is, written onto the element, so the page turn's copies show it as it stands (a copy starts its animations over: the pop-up fell flat and sprang up again)
-  const els = new Set(); for (const a of d.getAnimations ? d.getAnimations({ subtree: true }) : []) if (a.effect && a.effect.target) els.add(a.effect.target);
-  const st = [...els].map(el => { const cs = getComputedStyle(el); return [el, cs.transform, cs.opacity]; }); for (const [el, tf, op] of st) { el.style.animation = 'none'; el.style.transform = tf === 'none' ? 'none' : tf; el.style.opacity = op; }
-}
-function dkLeaf(d, long) { // (v202as80) the book's screen turns over like a single page, hinged at its left edge, onto the first scene already playing beneath it (no copies of the book: see the note above)
-  try { startCine(long); } catch (e) { console.error(e); }
-  const sh = document.createElement('div'); sh.style.cssText = 'position:absolute;inset:0;z-index:99;pointer-events:none;background:linear-gradient(90deg,rgba(30,16,6,.15),rgba(30,16,6,.6));opacity:0'; d.appendChild(sh);
-  d.style.transformOrigin = '0 50%'; d.style.pointerEvents = 'none'; const t0 = performance.now(), ms = 1000;
-  const f = now => { if (!d.isConnected) return; const p = Math.min(1, (now - t0) / ms), e = p * p * (3 - 2 * p); d.style.transform = `perspective(1400px) rotateY(${(-93 * e).toFixed(2)}deg)`; sh.style.opacity = Math.min(1, e * 1.2).toFixed(3); if (p < 1) requestAnimationFrame(f); else dkClose(); };
-  requestAnimationFrame(f); setTimeout(() => { if (d.isConnected) dkClose(); }, ms + 1500);
-}
 function dkOpen(long) {
   const d = DK.el || dkBuild(); DK.on = true; DK.long = long; DK.cine = false; d.classList.add('go'); if (long) d.classList.add('tale');
   const leaves = [...d.querySelectorAll('.dk-tl')].sort((a, b) => a.dataset.i - b.dataset.i);
@@ -9017,6 +9007,9 @@ function dkOpen(long) {
   const COV = long ? [.35, 1.95] : [.25, 1.3], TURN = 1.9, HOLD = 2.4, WGAP = .17, WFADE = .55, DIVE = long ? 1.6 : 1.2, N = long ? leaves.length : 0;
   const S = DK.s = { i: 0, ph: 'cover', at: 0, hold: 0, full: false, turns: [], dive: 0, vo: [], voEnd: 0, wgI: -1, wg: WGAP }; let sndC = false;
   const snd = d.querySelector('.dk-snd'); if (snd) snd.classList.toggle('on', !!(long && (!actx || actx.state !== 'running')));
+  const snapScene = () => { try { render(); const url = renderer.domElement.toDataURL('image/jpeg', .9), p2 = world.querySelector('.dk-p2'); let im = world.querySelector('.dk-p2 .dk-snap'); if (!im && p2) { im = document.createElement('img'); im.className = 'dk-snap'; im.alt = ''; p2.prepend(im); }
+    if (im) { im.style.width = im.style.height = (100 * k).toFixed(2) + '%'; im.style.transform = `scale(${(1 / k).toFixed(5)})`; im.src = url; } } catch (e) { console.error(e); } }; // (v202as81: laid out at the size it ends the dive at, and shrunk onto the page)
+  const setEl = d.querySelector('.dk-set'), lo = world.offsetHeight * BOOK_LOW / 100; if (setEl) setEl.style.transformOrigin = world.style.transformOrigin;
   DK.next = () => { if (S.ph === 'type') S.full = true; else if (S.ph === 'hold') S.hold = 0; }; // a tap: finish the words, or turn the page now
   const step = now => {
     if (!DK.on) return; const t = (now - DK.t0) / 1000;
@@ -9025,7 +9018,8 @@ function dkOpen(long) {
     if (N && S.i < N && (S.ph === 'type' || S.ph === 'hold') && !S.vo[S.i] && actx && actx.state === 'running' && !muted) { const v = PSND.vo, L = DK_VO[S.i]; if (v && v.buf && L) { const src = S.vo[S.i] = actx.createBufferSource(), g = actx.createGain(); src.buffer = v.buf; src.playbackRate.value = VO_RATE; g.gain.value = 1.15; src.connect(g); g.connect(actx.destination); src.start(0, L[0], L[1]); S.voEnd = t + L[1] / VO_RATE; if (snd) snd.classList.remove('on'); } } // v202u: the storyteller reads each page (once sound is allowed)
     if (S.ph === 'type' && S.wgI !== S.i) { S.wgI = S.i; const v = PSND.vo; S.wg = v && v.buf && DK_VO[S.i] && !muted && actx && actx.state === 'running' ? clamp(DK_VO[S.i][1] / VO_RATE * .8 / leaves[S.i]._sp.length, .12, .4) : WGAP; } // (the words keep pace with his reading)
     if (S.ph === 'type') { let done = true; leaves[S.i]._sp.forEach((s, j) => { const o = S.full ? 1 : clamp((t - S.at - j * S.wg) / WFADE, 0, 1); if (o < 1) done = false; s.style.opacity = o.toFixed(3); }); if (done) { S.ph = 'hold'; S.full = false; S.hold = t + (S.vo[S.i] ? Math.max(.9, S.voEnd - t + .8) : HOLD); } } // one word after another, each fading up out of the paper; the page waits for the end of his line
-    if (S.ph === 'hold' && t >= S.hold && long && S.i === N - 1 && !DK.cine) { S.ph = 'world'; DK.cine = true; G.fromDesk = true; psSnd('turn', .4); dkFreeze(d); dkLeaf(d, long); return; } /* (v202as75) the tale's last page in the book turns over onto the first scene of the tale, in the world: no dive into a picture of the board and no black */
+    if (S.ph === 'hold' && long && S.i === N - 1 && !DK.cine && t >= S.hold - .35) { DK.cine = true; d.classList.remove('tale'); G.fromDesk = true; try { startCine(long); } catch (e) { console.error(e); } S.snapAt = t + .2; } /* (v202as81) the first scene starts under the book a moment before the last page turns, held at its first frame */
+    if (S.snapAt && t >= S.snapAt) { S.snapAt = 0; snapScene(); } /* ... and its picture is laid on the page beneath, for the dive */
     if (S.ph === 'hold' && t >= S.hold) { S.ph = 'turn'; S.at = t; S.turns[S.i] = t; { const st = leaves[S.i]._st; if (st) dkSplit(st, leaves[S.i]); } /* (v202as41: the pop-up closes WITH its page, below) */ psSnd('turn', .4); }
     if (S.ph === 'turn' && t >= S.at + TURN * .8) { S.i++; if (S.i < N) { S.ph = 'type'; S.at = t; } else { S.ph = 'dive'; S.dive = S.at + TURN; } } // the next page's words begin as this one settles
     const w = 0; // (v202as35: no hop before it opens: from the loading screen the book must not move until its cover does)
@@ -9036,8 +9030,9 @@ function dkOpen(long) {
       const st = l._st; if (st && st._pw && !st._done) { const fr = 1 - Math.pow(1 - clamp((t - S.turns[i]) / .45, 0, 1), 2.2), op = clamp((1 - fr) / .3, 0, 1); /* (v202as42: flat within .45 s of the turn starting, while the page has barely lifted: folding with the page's own progress left the figure standing as it was cut at the spine and swept through) */ /* (v202as41) like a real pop-up: the left part folds down onto the left page; the right part rides on the turning page, folding flat against it as it swings over, and ends shut between the pages */
         for (const [e, a] of st._pw.concat(st._pw2)) e.style.transform = `translateX(-50%) rotateX(${(a * (1 - fr)).toFixed(2)}deg) scaleY(${(1 - .82 * fr).toFixed(3)})`; for (const [e] of st._pw.concat(st._pw2)) e.style.opacity = op.toFixed(3); /* (v202as42: the last of it, a thin flat strip at its base, goes into the page: left lying there it read as a smear on the map) */ /* (v202as42: and each piece draws down toward its base as it folds, like a card into its slot: lying full length on the tilted page it still read as a standing figure cut in half at the spine) */
         if (u >= .56 && st._ride) { st._ride.remove(); st._ride = null; } /* (flat on the page's underside by now) */ if (u >= .97) { st._done = true; st.classList.add('gone'); } } });
-    caps.forEach((c, j) => c.classList.toggle('on', !!N && j === S.i && (S.ph === 'type' || S.ph === 'hold'))); d.classList.toggle('open', cu > .3); const tilt = (50 + 4 * cu) * (1 - du), /* (v202as80: lying at the table's angle, held as it opens: it tipped from 26 to 58 degrees and read as a bounce) */ /* (v202v: the open book lies back, so the pop-ups stand up off it) */ zu = N ? dkE((t - COV[1] - .1) / 1.4) : 0, zm = 1 + (DK_OPEN - 1) * zu, sc = zm + (k - zm) * du + .035 * w; /* (v202z: once the cover is open the camera leans in on the spread) */
-    world.style.transform = `translateY(${(dyC * du).toFixed(1)}px) translateX(${(hb * cu * (1 - du)).toFixed(1)}px) translateY(${(-1.5 * w + 3 * zu * (1 - du)).toFixed(2)}%) rotateX(${tilt.toFixed(2)}deg) scale(${sc.toFixed(4)})`; // (the closed book sits centred, slides so the open spread is centred, and in the dive the right page comes to fill the screen)
+    caps.forEach((c, j) => c.classList.toggle('on', !!N && j === S.i && (S.ph === 'type' || S.ph === 'hold'))); d.classList.toggle('open', cu > .99); /* (v202as81: the left board appears only once the cover lies on it: it showed flat on the table while the cover was still standing) */ const tilt = 50 * (1 - du), /* (v202as80: lying at the table's angle, held as it opens: it tipped from 26 to 58 degrees and read as a bounce) */ /* (v202v: the open book lies back, so the pop-ups stand up off it) */ sc = DK_OPEN + (k - DK_OPEN) * du; /* (v202z: once the cover is open the camera leans in on the spread) */
+    { const cx = hb * DK_OPEN * (1 - du), cy = dyC * du + lo * (1 - du), r = sc / DK_OPEN; world.style.transform = `translate(${cx.toFixed(1)}px,${cy.toFixed(1)}px) rotateX(${tilt.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
+      if (setEl) setEl.style.transform = du > 0 ? `translate(${(cx - r * hb * DK_OPEN).toFixed(1)}px,${(cy - r * lo).toFixed(1)}px) scale(${r.toFixed(4)})` : ''; } /* (v202as81) the book lies still where it is on the table, its back half closed where it will stay, and only the cover swings open; in the dive the table goes with it (the spot under the book stays under it): the camera moves, not the book */ // (the closed book sits centred, slides so the open spread is centred, and in the dive the right page comes to fill the screen)
     glow.style.opacity = (Math.sin(clamp((t - COV[0]) / (COV[1] - COV[0] + .5), 0, 1) * Math.PI) * .8).toFixed(3); gilt.style.opacity = (1 - du).toFixed(3);
     if (!DK.cine && S.ph === 'dive' && t > S.dive - .1) { DK.cine = true; d.classList.remove('tale'); G.fromDesk = true; try { startCine(long); } catch (e) { console.error(e); } }
     const fade = S.ph === 'dive' ? S.dive + DIVE : 1e9; d.style.opacity = t < fade ? 1 : Math.max(0, 1 - (t - fade) / .12).toFixed(3);
