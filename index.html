@@ -8786,96 +8786,93 @@ const thunderClap = (v = .55) => { cineFlash(.5, 180); setTimeout(() => cineFlas
 function oneTake() {
   G.fromDesk = false; save.introDay = today(); save.openSeen = 1; persist();
   G.oneTake = true; startPlay(); gameEl.classList.add('ot'); // (startPlay holds its banners back while G.oneTake: they come in the shot)
-  const a = VIEW.w / VIEW.h, tn = Math.tan(50 * Math.PI / 360), PH = 33 * PAGE_H / PAGE_W, PZ = -50 + PH / 2, Hc = a < 33 / PH ? (PH / 2) / tn : (33 / 2) / (tn * a);
-  const GB = [0, 7.1, -43.6], C = [CAM.x, CAM.y, CAM.z], L = [LOOK.x, LOOK.y, LOOK.z], F = camera.fov;
-  /* v202as73: THE TALE OF THE BONE CROWN, told in the worlds themselves (Sterling: scenes of the cut-outs doing things, not book pages; the
-     last one in Grimbald's world, then out to the start of play). The book's dive goes dark, then:
-       1 the forge: the finest smith hammers the crown; it flares violet and he backs away from it
-       2 the grave, by night: a ragged king lifts the crown and turns to bone (a card flip); the dead climb out of the earth around him
-       3 the far page: the heroes stand before their own gates and, one by one, flip into the warlords you fight
-       4 back over the land to the last camp at night: its soldiers spring up round a fire
-       5 dawn breaks as the camera climbs the road to Grimbald; he roars on "Break his gate", and it pulls back to your cannon
-     Scenes 1 and 2 are little stages of their own well behind the board (FO, GO), shown only while they play. Narration: snd/vo.mp3 (William,
-     six lines, DK_VO), line 0 read in the book. */
-  const T0 = .55, CUT = [1.9, 12.9, 21.9], T = { hold: 1.2 + T0, v3: 31.4, camp: 35.0, drift: 39.6, gb: 43.6, near: 47.3, back: 51.3 }, VO = [2.3, 13.2, 22.2, 34.0, 40.3]; /* (v202as74) the camp's line ends at 39.7: Grimbald's waits for it (it began under "And you."), and he roars once his line is over */
-  const shots = [{ t: [0, T.back], pos: [[0, Hc, PZ + .05], C], at: [[0, 0, PZ], L], fov: [50, F] }]; // (the flight itself is cam() below)
+  const a = VIEW.w / VIEW.h, GB = [0, 7.1, -43.6], C = [CAM.x, CAM.y, CAM.z], L = [LOOK.x, LOOK.y, LOOK.z], F = camera.fov;
+  /* v202as75: THE TALE OF THE BONE CROWN, a storybook whose pages are the worlds. The book's last page turns over onto the forge, and every
+     change of scene after it is the same page turn the game uses between screens:
+       1 the forge: the smith raises his hammer and brings it down on the crown, again and again; it flares violet; he throws up an arm and backs away
+       2 the grave, by night: a ragged king digs; he lifts the crown out, turns to bone (a card flip), and the dead climb out round him
+       3 one hero to a page, each in his own land before his own gate: the horde closes in, he fights, the crown takes him and he rises as his warlord
+       4 the last camp at night, round its fire; then dawn as the camera climbs the road to Grimbald, who roars on "Break his gate", and back to your cannon
+     Each scene is a little stage of its own well away from the board (shown only while it plays). Pose cut-outs swap like the warlords' do in battle. */
+  const CUTS = [0, 10.7, 19.5, 22.6, 25.7, 28.9], T = { drift: 35.4, gb: 39.4, near: 42.9, back: 46.9 }, VO = [.9, 11.2, 19.9, 29.4, 35.9];
+  const shots = [{ t: [0, T.back], pos: [[0, 4, -124], C], at: [[0, 2, -140], L], fov: [40, F] }]; // (the flight itself is cam() below)
   const ofs = f => a < .5874 ? Math.atan(Math.tan(f * Math.PI / 360) * Math.pow(.5874 / a, .62)) * 360 / Math.PI : a > .72 ? f * .86 : f;
-  const P0 = [0, Hc, PZ + .05], A0 = [0, 0, PZ], P3 = [.9, 6.3, -24.5], A3 = [0, GB[1] - .3, GB[2]], P4 = [.4, 6.8, -27.6], A4 = [0, GB[1] + .1, GB[2]];
-  const HZ = -60, V1 = [-8.5, 6.4, -44.5], V3 = [8.5, 6.4, -44.5], W1 = [-8.5, 4.2, HZ], W3 = [8.5, 4.2, HZ], PC = [2.2, 6.8, 6.6], AC = [0, .8, -5], PD = [-1.8, 7.2, 6.0], AD = [0, 1.1, -7];
-  const FO = [0, 0, -140], GO = [60, 0, -140], fo = (x, y, z) => [FO[0] + x, FO[1] + y, FO[2] + z], go = (x, y, z) => [GO[0] + x, GO[1] + y, GO[2] + z];
+  const P3 = [.9, 6.3, -24.5], A3 = [0, GB[1] - .3, GB[2]], P4 = [.4, 6.8, -27.6], A4 = [0, GB[1] + .1, GB[2]], PC = [2.2, 6.8, 6.6], AC = [0, .8, -5], PD = [-1.8, 7.2, 6.0], AD = [0, 1.1, -7];
+  const ORG = [[0, 0, -140], [60, 0, -140], [120, 0, -140], [180, 0, -140], [240, 0, -140]], at = (k, x, y, z) => [ORG[k][0] + x, ORG[k][1] + y, ORG[k][2] + z]; // forge, grave, and a stage for each hero
   const bz = (P, e) => P.length < 3 ? P[0].map((v, i) => v + (P[1][i] - v) * e) : P[0].map((v, i) => (1 - e) * (1 - e) * v + 2 * (1 - e) * e * P[1][i] + e * e * P[2][i]);
   const mv = (t0, t1, p, at, f, e) => { const L = [0]; let q = p[0]; for (let i = 1; i <= 64; i++) { const r = bz(p, i / 64); L.push(L[i - 1] + Math.hypot(r[0] - q[0], r[1] - q[1], r[2] - q[2])); q = r; } return { t0, t1, p, at, f, e, L }; };
-  const MV = [mv(0, T.hold, [P0, P0], [A0, A0], [50, 50], 3), // the book's picture (under the dark)
-    mv(CUT[0], CUT[1], [fo(-.3, 4.0, 16.2), fo(-.3, 3.3, 14.0)], [fo(-.3, 2.3, 0), fo(-.2, 2.1, 0)], [ofs(40), ofs(38)], 3), // 1 the forge: a slow lean in
-    mv(CUT[1], CUT[2], [go(-.4, 2.9, 11.2), go(-.2, 2.4, 8.6)], [go(0, 1.9, -.2), go(0, 1.8, -.2)], [ofs(40), ofs(38)], 3), // 2 the grave
-    mv(CUT[2], T.v3, [V1, V3], [W1, W3], [ofs(44), ofs(44)], 3), // 3 along the fallen heroes
-    mv(T.v3, T.camp, [V3, [8.5, 26, -46], PC], [W3, [0, 4, -62], AC], [ofs(44), ofs(46)], 3), // back over the whole land to your camp
-    mv(T.camp, T.drift, [PC, PD], [AC, AD], [ofs(46), ofs(44)], 3), // a slow drift past it
+  const MV = [mv(CUTS[0], CUTS[1], [at(0, -.3, 4.0, 16.2), at(0, -.3, 3.3, 13.6)], [at(0, -.3, 2.3, 0), at(0, -.2, 2.1, 0)], [ofs(40), ofs(38)], 3), // 1 the forge: a slow lean in
+    mv(CUTS[1], CUTS[2], [at(1, -.4, 2.9, 11.2), at(1, -.2, 2.4, 8.6)], [at(1, 0, 1.9, -.2), at(1, 0, 1.8, -.2)], [ofs(40), ofs(38)], 3), // 2 the grave
+    ...[0, 1, 2].map(i => mv(CUTS[2 + i], CUTS[3 + i], [at(2 + i, .4, 3.4, 12.6), at(2 + i, 0, 2.9, 10.2)], [at(2 + i, 0, 2.5, -1), at(2 + i, 0, 2.4, -1)], [ofs(42), ofs(39)], 3)), // 3 a page for each hero
+    mv(CUTS[5], T.drift, [PC, PD], [AC, AD], [ofs(46), ofs(44)], 3), // 4 the last camp, a slow drift past it
     mv(T.drift, T.gb, [PD, [1.5, 6, -12], P3], [AD, [0, 3, -25], A3], [ofs(44), ofs(40)], 3), // up the road to Grimbald as day breaks
     mv(T.gb, T.near, [P3, P4], [A3, A4], [ofs(40), ofs(37)], 3), // in on him as the tale names him
     mv(T.near + .6, T.back, [P4, [1.3, 8.8, -15], C], [A4, [0, 3.2, -30], L], [ofs(37), F], 5)]; // back over the road to your cannon, coming to rest on it (no jolt as play begins)
-  const cam = t => { let o = [...P0, ...A0, 50]; for (const m of MV) if (t >= m.t0) { const v = clamp((t - m.t0) / (m.t1 - m.t0), 0, 1), w = m.e === 5 ? v * v * v * (10 - 15 * v + 6 * v * v) : v * v * (3 - 2 * v), d = w * m.L[64]; let i = 0; while (i < 63 && m.L[i + 1] < d) i++; const u = (i + clamp((d - m.L[i]) / (m.L[i + 1] - m.L[i] || 1), 0, 1)) / 64; o = [...bz(m.p, u), ...bz(m.at, u), m.f[0] + (m.f[1] - m.f[0]) * w]; }
-    camera.position.set(o[0], o[1], o[2]); { const pit = Math.atan2(o[1] - o[4], Math.hypot(o[3] - o[0], o[5] - o[2])), sU = clamp((1.45 - pit) / .7, 0, 1); camera.up.set(0, sU, -(1 - sU)).normalize(); } camera.lookAt(_look.set(o[3], o[4], o[5])); camera.up.set(0, 1, 0); if (Math.abs(camera.fov - o[6]) > .001) { camera.fov = o[6]; camera.updateProjectionMatrix(); } };
+  const cam = t => { let o = null; for (const m of MV) if (t >= m.t0) { const v = clamp((t - m.t0) / (m.t1 - m.t0), 0, 1), w = m.e === 5 ? v * v * v * (10 - 15 * v + 6 * v * v) : v * v * (3 - 2 * v), d = w * m.L[64]; let i = 0; while (i < 63 && m.L[i + 1] < d) i++; const u = (i + clamp((d - m.L[i]) / (m.L[i + 1] - m.L[i] || 1), 0, 1)) / 64; o = [...bz(m.p, u), ...bz(m.at, u), m.f[0] + (m.f[1] - m.f[0]) * w]; }
+    if (!o) return; camera.position.set(o[0], o[1], o[2]); { const pit = Math.atan2(o[1] - o[4], Math.hypot(o[3] - o[0], o[5] - o[2])), sU = clamp((1.45 - pit) / .7, 0, 1); camera.up.set(0, sU, -(1 - sU)).normalize(); } camera.lookAt(_look.set(o[3], o[4], o[5])); camera.up.set(0, 1, 0); if (Math.abs(camera.fov - o[6]) > .001) { camera.fov = o[6]; camera.updateProjectionMatrix(); } };
   // the cut-outs only the opening uses: a card that lies printed flat until it folds up, one that stands from the start, or one that rises out of the earth
   const cards = [], groups = [], card = (n, h, x, z, lean, o = {}) => { const tex = paTex(n), m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).translate(0, .5, 0), new THREE.MeshBasicMaterial({ map: tex, alphaTest: .5, alphaToCoverage: true, side: THREE.DoubleSide, toneMapped: false, fog: false }));
     m.position.set(x, o.rise ? -h : o.stand ? 0 : .02, z); m.rotation.x = o.rise || o.stand ? -lean : -Math.PI / 2; m.scale.set(h, h, 1); (o.par || PA.g).add(m); const c = { m, h, lean, tex, sq: 1, ...o }; cards.push(c); return c; };
   const fit = c => { const im = c.tex.image; if (im && im.width) c.m.scale.x = c.h * im.width / im.height * c.sq; };
+  const pose = (c, tex) => { if (tex && c.tex !== tex && tex.image && tex.image.width) { c.tex = tex; c.m.material.map = tex; } }; // (a pose swapped like the warlords' in battle; only once its picture is in)
   const pop = (c, t, t0) => { const u = clamp((t - t0) / .6, 0, 1), e = u <= 0 ? 0 : 1 + 2.2 * Math.pow(u - 1, 3) + 1.2 * Math.pow(u - 1, 2); c.m.rotation.x = -Math.PI / 2 + (Math.PI / 2 - c.lean) * e; };
   const rise = (c, t, t0, d = .55) => { const u = clamp((t - t0) / d, 0, 1), e = 1 - Math.pow(1 - u, 3); c.m.position.y = -c.h + c.h * e; };
   const flip = (c, t, t0, to) => { const u = (t - t0) / .4; if (u < 0) return; if (u >= .5 && c.tex !== to) { c.tex = to; c.m.material.map = to; } c.sq = u >= 1 ? 1 : Math.max(.02, Math.abs(Math.cos(u * Math.PI))); }; // (a card turned over: it narrows to an edge and comes back as the other side)
-  const stage = () => { const g = new THREE.Group(); g.visible = false; PA.g.add(g); groups.push(g); return g; };
-  const HER = [['w2', -8.5, 5.9, ['#e8c784', '#f3dca8', '#d9b06a'], 'open/o_sekra'], ['w3', 0, 5.6, ['#ffffff', '#dff1ff', '#bfe4ff'], 'open/o_hrimgar'], ['w4', 8.5, 5.6, ['#ff7a1a', '#ffcf4a', '#ff3a1a'], 'open/o_smith']], POPS = [22.4, 25.4, 28.4];
-  const VIOLET = ['#c040ff', '#8a2be2', '#e2b6ff'], EMBER = ['#ff7a1a', '#ffcf4a', '#ff3a1a'];
-  const LAND = [[22, 10.9, -18, -77], [22, 11.6, 0, -78], [22, 10.0, 18, -77]]; let land = [], meadowBack = null, meadowBits = [];
-  let her = [], camp = [], S1 = null, S2 = null, fire = null;
+  const stage = k => { const g = new THREE.Group(); g.position.set(...ORG[k]); g.visible = false; PA.g.add(g); groups.push(g); return g; };
+  const HER = [['w2', 'open/o_sekra', 'open/o_sekra_f', ['#e8c784', '#f3dca8', '#d9b06a'], 5.9], ['w3', 'open/o_hrimgar', 'open/o_hrimgar_f', ['#ffffff', '#dff1ff', '#bfe4ff'], 5.6], ['w4', 'open/o_smith', 'open/o_smith_up', ['#ff7a1a', '#ffcf4a', '#ff3a1a'], 5.6]];
+  const VIOLET = ['#c040ff', '#8a2be2', '#e2b6ff'], EMBER = ['#ff7a1a', '#ffcf4a', '#ff3a1a'], DIRT = ['#8a6a44', '#b08a5a', '#6b4a2a'];
+  let S1 = null, S2 = null, her = [], camp = [], fire = null;
   const u = POST.mat.uniforms, G0 = { sh: u.uShadow.value.clone(), hi: u.uHigh.value.clone(), sat: u.uSat.value, con: u.uCon.value }, NIGHT = { sh: new THREE.Vector3(.26, .29, .56), hi: new THREE.Vector3(.44, .49, .78), sat: .7, con: 1.08 };
   const night = k => { u.uShadow.value.lerpVectors(G0.sh, NIGHT.sh, k); u.uHigh.value.lerpVectors(G0.hi, NIGHT.hi, k); u.uSat.value = G0.sat + (NIGHT.sat - G0.sat) * k; u.uCon.value = G0.con + (NIGHT.con - G0.con) * k; }; // (moonlight on the grave and the camp; the day comes back as the camera climbs the road)
-  const say = i => { endCap(OT_LINES[i]); const v = i === 4 ? PSND.vo5 : PSND.vo, Lv = i === 4 ? [0, 7.2] : DK_VO[i + 1]; /* (v202as74: Grimbald's line is its own take, snd/vo5.mp3: in the long take it was read 'firm, rousing', 4 dB louder than the rest, and sounded like another narrator) */ if (!v || !v.buf || !Lv || !actx || actx.state !== 'running' || muted) return; const src = actx.createBufferSource(), g = actx.createGain(); src.buffer = v.buf; src.playbackRate.value = VO_RATE; g.gain.value = 1.15; src.connect(g); g.connect(actx.destination); src.start(0, Lv[0], Lv[1]); OPEN.vo.push(src); };
+  const say = i => { endCap(OT_LINES[i]); const v = i === 4 ? PSND.vo5 : PSND.vo, Lv = i === 4 ? [0, 7.2] : DK_VO[i + 1]; /* (v202as74: Grimbald's line is its own take, snd/vo5.mp3) */ if (!v || !v.buf || !Lv || !actx || actx.state !== 'running' || muted) return; const src = actx.createBufferSource(), g = actx.createGain(); src.buffer = v.buf; src.playbackRate.value = VO_RATE; g.gain.value = 1.15; src.connect(g); g.connect(actx.destination); src.start(0, Lv[0], Lv[1]); OPEN.vo.push(src); };
   const clink = () => { tone(1500 + Math.random() * 300, .07, 'triangle', .05); tone(760, .12, 'square', .025); };
   const clear = () => { for (const c of cards) { if (c.m.parent) c.m.parent.remove(c.m); c.m.geometry.dispose(); c.m.material.dispose(); } cards.length = 0; for (const g of groups) PA.g && PA.g.remove(g); groups.length = 0; her = []; camp = []; };
-  const fin = () => { night(0); if (meadowBack) meadowBack.visible = true; for (const o of meadowBits) o.visible = true; clear(); endCap('', 0, 1); OPEN.mus = false; puReset(); G.foeRise = undefined; PA.poseHold = null; G.oneTake = false; gameEl.classList.remove('ot'); stageClear(false); }; // (v202r: the whole stage comes back, the aim line too: it had been left hidden)
+  const fin = () => { night(0); clear(); endCap('', 0, 1); OPEN.mus = false; puReset(); G.foeRise = undefined; PA.poseHold = null; G.oneTake = false; gameEl.classList.remove('ot'); stageClear(false); }; // (v202r: the whole stage comes back, the aim line too: it had been left hidden)
   const s = { len: T.back + .05, freeze: true, keepStage: true, cine: true, ot: true, noFilm: true, noFoes: true, fadeIn: false, shots, cam,
-    start: () => { stageClear(true); puTick(0, 1.6); DIR.fade = DIR.fadeTo = 1; // (dark under the book: its dive dissolves into the first scene)
-      { const g = stage(); g.position.set(...FO); S1 = { g, gr: card('open/gr_w4', 28, 0, 10, 0, { par: g }), bk: card('open/hb_w4', 11.5, 0, -16, .1, { par: g, stand: true }), fg: card('open/o_forge', 4.2, 1.0, -1.2, .05, { par: g, stand: true }), sm: card('open/o_smith', 3.2, -1.6, .8, .06, { par: g, stand: true }) }; }
-      { const g = stage(); g.position.set(...GO); S2 = { g, gr: card('open/p1_ground', 19, 0, 9, 0, { par: g }), bk: card('back', 9.5, 0, -9.6, .1, { par: g, stand: true }), mound: card('open/p1_back', 2.6, -1.2, -2.8, .08, { par: g, rise: true }), king: card('open/o_king', 3.4, 0, .5, .05, { par: g, stand: true }), bone: paTex('open/p1_c0'),
-        dead: [['hs_grunt', -1.7, 2.2], ['hs_rogue', 1.8, 1.9], ['hs_warrior', -2.4, -.6], ['hs_grunt', 2.5, -.9], ['hs_rogue', 1.0, -2.6]].map(([n, x, z]) => card(n, 2.0, x, z, .06, { par: g, rise: true })) /* (they climb out all round him, the nearest first in the picture) */ }; }
-      her = HER.map(([w, x, h, , hero]) => ({ c: card(w + '/castle', h, x, HZ, .12), p: card(hero, h * .66, x, HZ + 1.6, .12), war: paTex(w + '/gb_idle'), roar: paTex(w + '/gb_roar') })); /* (v202as72) each stands on his own ground before his gate: rising behind the castle he looked perched on the roof */
-      land = HER.map(([w, x], i) => { const [gd, bh, bx, bz] = LAND[i], g = card('open/gr_' + w, gd, x, HZ + 6, 0), b = card('open/hb_' + w, bh, bx, bz, .1); g.m.position.y = .03 + i * .012; b.m.rotation.x = -.1; b.m.position.y = 0; return [g, b]; });
-      meadowBack = PA.g.children.find(o => o.isMesh && o.material && o.material.map === paTex('back') && !cards.some(c => c.m === o)) || null; if (meadowBack) meadowBack.visible = false;
-      meadowBits = PA.g.children.filter(o => o.isMesh && o.visible && o.material && o.material.map && o.position.z < -46 && o.position.z > -76 && Math.abs(o.position.x) > 9.5 && !cards.some(c => c.m === o)); for (const o of meadowBits) o.visible = false; // (the Meadow's own trees beside the far page)
+    start: () => { stageClear(true); puTick(0, 1.6); DIR.fade = DIR.fadeTo = 0;
+      { const g = stage(0); S1 = { g, gr: card('open/gr_w4', 28, 0, 10, 0, { par: g }), bk: card('open/hb_w4', 11.5, 0, -16, .1, { par: g, stand: true }), fg: card('open/o_forge', 4.2, 1.0, -1.2, .05, { par: g, stand: true }), sm: card('open/o_smith', 3.2, -1.6, .8, .06, { par: g, stand: true }),
+        low: paTex('open/o_smith'), up: paTex('open/o_smith_up'), fear: paTex('open/o_smith_fear') }; }
+      { const g = stage(1); S2 = { g, gr: card('open/p1_ground', 19, 0, 9, 0, { par: g }), bk: card('back', 9.5, 0, -9.6, .1, { par: g, stand: true }), mound: card('open/p1_back', 2.6, -1.2, -2.8, .08, { par: g, rise: true }), king: card('open/o_king_dig', 3.4, 0, .5, .05, { par: g, stand: true }), lift: paTex('open/o_king'), bone: paTex('open/p1_c0'),
+        dead: [['hs_grunt', -1.7, 2.2], ['hs_rogue', 1.8, 1.9], ['hs_warrior', -2.4, -.6], ['hs_grunt', 2.5, -.9], ['hs_rogue', 1.0, -2.6]].map(([n, x, z]) => card(n, 2.0, x, z, .06, { par: g, rise: true })) }; } /* (they climb out all round him) */
+      her = HER.map(([w, idle, fight, col, ch], i) => { const g = stage(2 + i); return { g, col, gr: card('open/gr_' + w, 28, 0, 10, 0, { par: g }), bk: card('open/hb_' + w, 11.5, 0, -16, .1, { par: g, stand: true }), castle: card(w + '/castle', ch, 0, -6, .06, { par: g, stand: true }),
+        hero: card(idle, 3.3, 0, 1.2, .05, { par: g, stand: true }), idle: paTex(idle), fight: paTex(fight), war: paTex(w + '/gb_idle'), roar: paTex(w + '/gb_roar'),
+        foes: [['hs_grunt', -1, 2.6], ['hs_rogue', 1, 2.2], ['hs_warrior', -1, -.4]].map(([n, sd, z]) => ({ c: card(n, 2.0, sd * 5.5, z, .06, { par: g, stand: true }), sd })) }; }); // (the horde closes in from both sides)
       camp = [[-3.2, -1.2, 2.1], [-1.8, -.4, 2.3], [1.8, -.4, 2.2], [3.2, -1.2, 2.1], [-4.4, -2.2, 2.0]].map(([x, z, h], j) => card('open/p3_c' + j, h, x, CANNON_Z + 2 + z, .3)); fire = card('open/o_fire', 1.6, 0, CANNON_Z + 3.3, .3); for (const c of camp.concat(fire)) c.m.visible = false; },
     tick: (t, dt, once) => {
-      if (DK.on) { if (DIR.t > T.hold) DIR.t = T.hold; } else if (!s.bookGone) { s.bookGone = true; if (DIR.t < T.hold) DIR.t = T.hold; } /* (v202as38) the tale waits for the book to go (its picture swaps to this clock a varying fraction of a second late) */
-      toastTick(dt); puTick(t, 1.6); if (s.noFoes && t > CUT[2]) { s.noFoes = false; G.foeRise = DIR.t; } if (G.foeRise !== undefined && DIR.t - G.foeRise > 2) G.foeRise = undefined;
+      toastTick(dt); puTick(t, 1.6); if (s.noFoes && t > CUTS[5]) { s.noFoes = false; G.foeRise = DIR.t; } if (G.foeRise !== undefined && DIR.t - G.foeRise > 2) G.foeRise = undefined;
       for (const c of cards) fit(c);
-      S1.g.visible = t >= CUT[0] - .4 && t < CUT[1]; S2.g.visible = t >= CUT[1] && t < CUT[2];
+      CUTS.forEach((c, i) => { if (i && once('pt' + i, c - .02)) pageTurn(() => {}, { ms: 1000 }); }); // every change of scene is a page of the book turning
+      S1.g.visible = t < CUTS[1] + 1.1; S2.g.visible = t >= CUTS[1] - .1 && t < CUTS[2] + 1.1; her.forEach((q, i) => { q.g.visible = t >= CUTS[2 + i] - .1 && t < CUTS[3 + i] + 1.1; });
       VO.forEach((v, i) => { if (once('vo' + i, v)) say(i); if (i < 4 && once('cx' + i, v + DK_VO[i + 1][1] / VO_RATE + .5)) endCap(''); });
-      { const nk = t >= CUT[1] && t < CUT[2] ? 1 : t >= T.v3 && t < T.drift ? clamp((t - T.v3) / 1.8, 0, 1) : t >= T.drift ? 1 - clamp((t - T.drift) / 2.4, 0, 1) : 0, dip = t < CUT[0] || CUT.some((c, i) => i && t >= c - .34 && t < c + .02);
-        night(nk); DIR.fadeTo = dip ? 1 : .34 * nk; } // a dip through black between the scenes; by night the picture is also held part way down (the grade alone only tints the paper)
-      // 1 the forge
-      { const l = t - CUT[0], sm = S1.sm.m, hits = [.9, 1.7, 2.5, 3.3]; let lean = .06, x = -1.6;
-        for (const h of hits) { const k = l - h; if (k > -.18 && k < .25) lean = .06 - (k < 0 ? (k + .18) / .18 : 1 - k / .25) * .22; /* (a bob forward onto the anvil) */ if (once('hm' + h, CUT[0] + h)) { clink(); burst(...fo(.7, 2.3, -.6), EMBER, 10, 4, { sph: true, life: .5, g: 9, sz: .8, kind: PK.PAPER }); } }
-        if (l > 4.4) { const k = clamp((l - 4.4) / .5, 0, 1), e = 1 - Math.pow(1 - k, 3); lean = .06 + .3 * e; x = -1.6 - .7 * e; } // he backs away from what he made
+      { const nk = t >= CUTS[1] && t < CUTS[2] ? 1 : t >= CUTS[5] && t < T.drift ? 1 : t >= T.drift ? 1 - clamp((t - T.drift) / 2.4, 0, 1) : 0; night(nk); DIR.fadeTo = .34 * nk; } // (by night the picture is also held part way down: the grade alone only tints the paper)
+      // 1 the forge: up, and down on the crown; four blows, then the flare
+      { const l = t - CUTS[0], q = S1, sm = q.sm.m; let lean = .06, x = -1.6;
+        for (const h of [1.0, 1.9, 2.8, 3.7]) { if (l >= h && l < h + .35) pose(q.sm, q.up); if (once('hm' + h, CUTS[0] + h + .35)) { pose(q.sm, q.low); clink(); burst(...at(0, .7, 2.3, -.6), EMBER, 12, 4, { sph: true, life: .5, g: 9, sz: .8, kind: PK.PAPER }); } const k = l - h - .35; if (k > -.15 && k < .25) lean = .06 - (k < 0 ? (k + .15) / .15 : 1 - k / .25) * .18; }
+        if (once('flare', CUTS[0] + 4.6)) { burst(...at(0, .8, 2.6, -.9), VIOLET, 34, 5, { sph: true, life: 1.1, g: 1.5, sz: 1.2, kind: PK.PAPER }); swell(1.1, .06, 260, 1800); pose(q.sm, q.fear); }
+        if (l > 4.6) { const k = clamp((l - 4.6) / .6, 0, 1), e = 1 - Math.pow(1 - k, 3); lean = .06 + .16 * e; x = -1.6 - .8 * e; } // he backs away from what he made
         sm.rotation.x = -lean; sm.position.x = x;
-        if (once('flare', CUT[0] + 4.4)) { burst(...fo(.8, 2.6, -.9), VIOLET, 30, 5, { sph: true, life: 1.1, g: 1.5, sz: 1.2, kind: PK.PAPER }); swell(1.1, .06, 260, 1800); }
-        if (l > 4.4 && l < 9 && once('cf' + Math.floor(l * 2.5), t)) burst(...fo(.8, 2.8, -.9), VIOLET, 3, 1.2, { sph: true, life: .9, g: -1.2, sz: .7, kind: PK.PAPER }); // (violet scraps drift up off the crown)
-        const dim = 1 - .45 * clamp((l - 7.4) / 2.2, 0, 1); S1.fg.m.material.color.setScalar(dim); S1.sm.m.material.color.setScalar(dim); S1.bk.m.material.color.setScalar(.6 + .4 * dim); S1.gr.m.material.color.setScalar(.6 + .4 * dim); } // (the forge goes cold: he buries it)
-      // 2 the grave
-      { const l = t - CUT[1], K = S2.king;
-        K.m.rotation.z = Math.sin(l * 2.1) * .025; if (l > 0 && l < 4.4 && once('km' + Math.floor(l * 1.6), t)) burst(...go(0, 3.2, .5), VIOLET, 2, 1, { sph: true, life: .8, g: -1.4, sz: .6, kind: PK.PAPER });
-        flip(K, t, CUT[1] + 4.4, S2.bone); if (once('turn', CUT[1] + 4.6)) { burst(...go(0, 2.0, .7), VIOLET, 40, 6, { sph: true, life: 1.2, g: 2, sz: 1.3, kind: PK.PAPER }); swell(1.2, .08, 180, 2400); hitBoom(.5); }
-        rise(S2.mound, t, CUT[1] + 5.4, .7); S2.dead.forEach((c, j) => { const t0 = CUT[1] + 5.7 + j * .28; rise(c, t, t0); if (once('dd' + j, t0)) { psSnd('pop', .3); burst(...go(c.m.position.x, .3, c.m.position.z), ['#8a6a44', '#b08a5a', '#f3ecdc'], 8, 2.5, { sph: true, life: .6, g: 8, sz: .8, kind: PK.PAPER }); } c.m.rotation.z = l > 6 ? Math.sin(l * 2.6 + j) * .04 : 0; }); }
-      // 3 the heroes fall, one by one, and rise again as his
-      her.forEach((q, i) => { const t0 = POPS[i]; pop(q.c, t, t0); pop(q.p, t, t0 + .3);
-        if (once('pp' + i, t0)) psSnd('pop', .45);
-        flip(q.p, t, t0 + 1.7, q.war); if (once('fl' + i, t0 + 1.8)) { burst(HER[i][1], q.p.h * .6, HZ + 1.9, VIOLET, 30, 5, { sph: true, life: 1.1, g: 2, sz: 1.3, kind: PK.PAPER }); swell(.7, .05, 220, 2000); }
-        if (once('hr' + i, t0 + 2.5)) { if (q.roar.image && q.roar.image.width) { q.p.m.material.map = q.roar; q.p.tex = q.roar; } burst(HER[i][1], q.p.h * .8, HZ + 1.9, HER[i][3], 26, 6, { sph: true, life: 1.1, g: 3, sz: 1.5, kind: PK.PAPER }); swell(.5, .04, 900, 220); } });
+        if (l > 4.6 && l < 9 && once('cf' + Math.floor(l * 2.5), t)) burst(...at(0, .8, 2.8, -.9), VIOLET, 3, 1.2, { sph: true, life: .9, g: -1.2, sz: .7, kind: PK.PAPER }); // (violet scraps drift up off the crown)
+        const dim = 1 - .45 * clamp((l - 7.4) / 2.2, 0, 1); q.fg.m.material.color.setScalar(dim); q.sm.m.material.color.setScalar(dim); q.bk.m.material.color.setScalar(.6 + .4 * dim); q.gr.m.material.color.setScalar(.6 + .4 * dim); } // (the forge goes cold: he buries it)
+      // 2 the grave: he digs, he finds it, he turns, the dead stand up
+      { const l = t - CUTS[1], q = S2, K = q.king;
+        if (l < 4.6) { const ph = (l * 1.7) % 1; K.m.rotation.x = -(.05 + (ph < .3 ? ph / .3 : 1 - (ph - .3) / .7) * -.16); if (l > .2 && once('dg' + Math.floor(l * 1.7), t)) burst(...at(1, .5, .25, 1.1), DIRT, 6, 2.2, { sph: true, life: .5, g: 9, sz: .7, kind: PK.PAPER }); } // (each stroke of the spade throws up earth)
+        else { K.m.rotation.x = -.05; K.m.rotation.z = Math.sin(l * 2.1) * .025; }
+        if (once('lift', CUTS[1] + 4.6)) { pose(K, q.lift); burst(...at(1, 0, 3.2, .6), VIOLET, 16, 3, { sph: true, life: .9, g: -1, sz: .8, kind: PK.PAPER }); swell(.6, .04, 400, 1500); }
+        if (l > 4.6 && l < 5.4 && once('km' + Math.floor(l * 4), t)) burst(...at(1, 0, 3.2, .5), VIOLET, 2, 1, { sph: true, life: .8, g: -1.4, sz: .6, kind: PK.PAPER });
+        flip(K, t, CUTS[1] + 5.4, q.bone); if (once('turn', CUTS[1] + 5.6)) { burst(...at(1, 0, 2.0, .7), VIOLET, 40, 6, { sph: true, life: 1.2, g: 2, sz: 1.3, kind: PK.PAPER }); swell(1.2, .08, 180, 2400); hitBoom(.5); }
+        rise(q.mound, t, CUTS[1] + 6.0, .7); q.dead.forEach((c, j) => { const t0 = CUTS[1] + 6.2 + j * .26; rise(c, t, t0); if (once('dd' + j, t0)) { psSnd('pop', .3); burst(...at(1, c.m.position.x, .3, c.m.position.z), DIRT, 8, 2.5, { sph: true, life: .6, g: 8, sz: .8, kind: PK.PAPER }); } c.m.rotation.z = l > 6.5 ? Math.sin(l * 2.6 + j) * .04 : 0; }); }
+      // 3 a page for each hero: the horde closes in, he fights, and the crown takes him
+      her.forEach((q, i) => { const c0 = CUTS[2 + i], l = t - c0, H = q.hero;
+        q.foes.forEach(({ c, sd }, j) => { const k = clamp((l - .1 - j * .12) / .9, 0, 1), e = 1 - Math.pow(1 - k, 2); c.m.position.x = sd * (5.5 - 3.6 * e); c.m.position.y = k < 1 ? Math.abs(Math.sin(l * 9 + j)) * .12 : 0; c.m.rotation.z = -sd * .06 * (1 - e); });
+        if (l < 1.6) pose(H, (l > .3 && l < .7) || (l > 1.0 && l < 1.4) ? q.fight : q.idle); // (he strikes, and strikes again)
+        if ((once('hit' + i + 'a', c0 + .35) || once('hit' + i + 'b', c0 + 1.05))) { tone(900, .06, 'square', .03); burst(...at(2 + i, (l < .8 ? -1 : 1) * 1.2, 1.4, 1.8), ['#f3f3f1', '#d8d2c4'], 6, 3, { sph: true, life: .5, g: 8, sz: .7, kind: PK.PAPER }); }
+        flip(H, t, c0 + 1.6, q.war); if (once('fl' + i, c0 + 1.7)) { burst(...at(2 + i, 0, 2.0, 1.4), VIOLET, 34, 5, { sph: true, life: 1.1, g: 2, sz: 1.3, kind: PK.PAPER }); swell(.7, .05, 220, 2000); }
+        if (once('hr' + i, c0 + 2.3)) { pose(H, q.roar); burst(...at(2 + i, 0, 2.6, 1.4), q.col, 26, 6, { sph: true, life: 1.1, g: 3, sz: 1.5, kind: PK.PAPER }); swell(.5, .04, 900, 220); } });
       // 4 the last camp, round its fire
-      if (once('campIn', T.v3 + 2.2)) for (const c of camp.concat(fire)) c.m.visible = true;
-      camp.forEach((c, j) => { pop(c, t, T.v3 + 2.4 + j * .16); if (once('cp' + j, T.v3 + 2.4 + j * .16)) psSnd('pop', .25); }); pop(fire, t, T.v3 + 2.3);
-      if (fire.m.visible) { fire.m.scale.y = fire.h * (1 + Math.sin(t * 17) * .03 + Math.sin(t * 7.3) * .02); if (t > T.v3 + 2.6 && once('em' + Math.floor(t * 3), t)) burst(0, 1, CANNON_Z + 3.3, EMBER, 2, 1.4, { sph: true, life: .9, g: -2, sz: .5, kind: PK.PAPER }); }
+      if (once('campIn', CUTS[5])) for (const c of camp.concat(fire)) c.m.visible = true;
+      camp.forEach((c, j) => { pop(c, t, CUTS[5] + .5 + j * .16); if (once('cp' + j, CUTS[5] + .5 + j * .16)) psSnd('pop', .25); }); pop(fire, t, CUTS[5] + .3);
+      if (fire.m.visible) { fire.m.scale.y = fire.h * (1 + Math.sin(t * 17) * .03 + Math.sin(t * 7.3) * .02); if (t > CUTS[5] + .6 && once('em' + Math.floor(t * 3), t)) burst(0, 1, CANNON_Z + 3.3, EMBER, 2, 1.4, { sph: true, life: .9, g: -2, sz: .5, kind: PK.PAPER }); }
       if (once('campGone', T.drift + .8)) for (const c of camp.concat(fire)) c.m.visible = false; // (behind the camera by now)
-      if (once('herGone', T.camp)) { for (const q of her) q.c.m.visible = q.p.m.visible = false; for (const [g, b] of land) g.m.visible = b.m.visible = false; if (meadowBack) meadowBack.visible = true; for (const o of meadowBits) o.visible = true; } // (far behind the castle: the battle never sees them)
       // 5 Grimbald: named, then he roars on "Break his gate", and the camera pulls back to your cannon
       if (once('roar', T.near + .4)) { PA.poseHold = 'roar'; bossSay('roar', 0, .9); hitBoom(.7); buzz([20, 30, 60]); swell(.9, .08, 2400, 260); toastMsg(WARLORDS[0].title.toUpperCase(), 'GRIMBALD', { name: true }); }
       if (once('gbT', T.near + 1.7) && G.toastT > .41) G.toastT = .41; // (his name goes before the camera pulls back under it)
@@ -8885,11 +8882,11 @@ function oneTake() {
       if (once('capEnd', T.back - .7)) endCap('');
     },
     done: sk => { if (sk) OPEN.vo.forEach(q => { try { q.stop(); } catch (e) {} }); OPEN.vo = []; fin(); }, abort: () => { OPEN.vo.forEach(q => { try { q.stop(); } catch (e) {} }); OPEN.vo = []; fin(); } };
-  dirStart(s);
+  dirStart(s); cam(0);
 }
 function otWarm() { // (v202as22) the opening's own cut-outs, fetched while the book is read
   if (PAPER !== 'a') return; for (const w of ['w2', 'w3', 'w4']) for (const n of ['castle', 'gb_idle', 'gb_roar']) paTex(w + '/' + n); for (const w of ['w2', 'w3', 'w4']) { paTex('open/gr_' + w); paTex('open/hb_' + w); } for (let j = 0; j < 5; j++) paTex('open/p3_c' + j);
-  for (const n of ['o_smith', 'o_forge', 'o_king', 'o_sekra', 'o_hrimgar', 'o_fire', 'p1_ground', 'p1_back', 'p1_c0']) paTex('open/' + n); for (const n of ['hs_grunt', 'hs_rogue', 'hs_warrior', 'back']) paTex(n); psLoad('pop'); psLoad('vo5');
+  for (const n of ['o_smith', 'o_smith_up', 'o_smith_fear', 'o_forge', 'o_king', 'o_king_dig', 'o_sekra', 'o_sekra_f', 'o_hrimgar', 'o_hrimgar_f', 'o_fire', 'p1_ground', 'p1_back', 'p1_c0']) paTex('open/' + n); for (const n of ['hs_grunt', 'hs_rogue', 'hs_warrior', 'back']) paTex(n); psLoad('pop'); psLoad('vo5');
 }
 function startCine(full) {
   if (PAPER === "a" && G.fromDesk && (full || !save.openSeen) && save.level <= WORLD_LEN) return oneTake(); // v202o: the long opening from the desk is one unbroken shot
@@ -8992,6 +8989,7 @@ function dkOpen(long) {
     if (N && S.i < N && (S.ph === 'type' || S.ph === 'hold') && !S.vo[S.i] && actx && actx.state === 'running' && !muted) { const v = PSND.vo, L = DK_VO[S.i]; if (v && v.buf && L) { const src = S.vo[S.i] = actx.createBufferSource(), g = actx.createGain(); src.buffer = v.buf; src.playbackRate.value = VO_RATE; g.gain.value = 1.15; src.connect(g); g.connect(actx.destination); src.start(0, L[0], L[1]); S.voEnd = t + L[1] / VO_RATE; if (snd) snd.classList.remove('on'); } } // v202u: the storyteller reads each page (once sound is allowed)
     if (S.ph === 'type' && S.wgI !== S.i) { S.wgI = S.i; const v = PSND.vo; S.wg = v && v.buf && DK_VO[S.i] && !muted && actx && actx.state === 'running' ? clamp(DK_VO[S.i][1] / VO_RATE * .8 / leaves[S.i]._sp.length, .12, .4) : WGAP; } // (the words keep pace with his reading)
     if (S.ph === 'type') { let done = true; leaves[S.i]._sp.forEach((s, j) => { const o = S.full ? 1 : clamp((t - S.at - j * S.wg) / WFADE, 0, 1); if (o < 1) done = false; s.style.opacity = o.toFixed(3); }); if (done) { S.ph = 'hold'; S.full = false; S.hold = t + (S.vo[S.i] ? Math.max(.9, S.voEnd - t + .8) : HOLD); } } // one word after another, each fading up out of the paper; the page waits for the end of his line
+    if (S.ph === 'hold' && t >= S.hold && long && S.i === N - 1 && !DK.cine) { S.ph = 'world'; DK.cine = true; G.fromDesk = true; psSnd('turn', .4); pageTurn(() => { dkClose(); try { startCine(long); } catch (e) { console.error(e); } }); return; } /* (v202as75) the tale's last page in the book turns over onto the first scene of the tale, in the world: no dive into a picture of the board and no black */
     if (S.ph === 'hold' && t >= S.hold) { S.ph = 'turn'; S.at = t; S.turns[S.i] = t; { const st = leaves[S.i]._st; if (st) dkSplit(st, leaves[S.i]); } /* (v202as41: the pop-up closes WITH its page, below) */ psSnd('turn', .4); }
     if (S.ph === 'turn' && t >= S.at + TURN * .8) { S.i++; if (S.i < N) { S.ph = 'type'; S.at = t; } else { S.ph = 'dive'; S.dive = S.at + TURN; } } // the next page's words begin as this one settles
     const w = 0; // (v202as35: no hop before it opens: from the loading screen the book must not move until its cover does)
