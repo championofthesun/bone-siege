@@ -8797,7 +8797,7 @@ function oneTake() {
        5 dawn breaks as the camera climbs the road to Grimbald; he roars on "Break his gate", and it pulls back to your cannon
      Scenes 1 and 2 are little stages of their own well behind the board (FO, GO), shown only while they play. Narration: snd/vo.mp3 (William,
      six lines, DK_VO), line 0 read in the book. */
-  const T0 = .55, CUT = [1.9, 12.9, 21.9], T = { hold: 1.2 + T0, v3: 31.4, camp: 35.0, drift: 38.2, gb: 41.0, near: 44.6, back: 48.6 }, VO = [2.3, 13.2, 22.2, 34.0, 38.6];
+  const T0 = .55, CUT = [1.9, 12.9, 21.9], T = { hold: 1.2 + T0, v3: 31.4, camp: 35.0, drift: 39.6, gb: 43.6, near: 47.3, back: 51.3 }, VO = [2.3, 13.2, 22.2, 34.0, 40.3]; /* (v202as74) the camp's line ends at 39.7: Grimbald's waits for it (it began under "And you."), and he roars once his line is over */
   const shots = [{ t: [0, T.back], pos: [[0, Hc, PZ + .05], C], at: [[0, 0, PZ], L], fov: [50, F] }]; // (the flight itself is cam() below)
   const ofs = f => a < .5874 ? Math.atan(Math.tan(f * Math.PI / 360) * Math.pow(.5874 / a, .62)) * 360 / Math.PI : a > .72 ? f * .86 : f;
   const P0 = [0, Hc, PZ + .05], A0 = [0, 0, PZ], P3 = [.9, 6.3, -24.5], A3 = [0, GB[1] - .3, GB[2]], P4 = [.4, 6.8, -27.6], A4 = [0, GB[1] + .1, GB[2]];
@@ -8830,7 +8830,7 @@ function oneTake() {
   let her = [], camp = [], S1 = null, S2 = null, fire = null;
   const u = POST.mat.uniforms, G0 = { sh: u.uShadow.value.clone(), hi: u.uHigh.value.clone(), sat: u.uSat.value, con: u.uCon.value }, NIGHT = { sh: new THREE.Vector3(.26, .29, .56), hi: new THREE.Vector3(.44, .49, .78), sat: .7, con: 1.08 };
   const night = k => { u.uShadow.value.lerpVectors(G0.sh, NIGHT.sh, k); u.uHigh.value.lerpVectors(G0.hi, NIGHT.hi, k); u.uSat.value = G0.sat + (NIGHT.sat - G0.sat) * k; u.uCon.value = G0.con + (NIGHT.con - G0.con) * k; }; // (moonlight on the grave and the camp; the day comes back as the camera climbs the road)
-  const say = i => { endCap(OT_LINES[i]); const v = PSND.vo, Lv = DK_VO[i + 1]; if (!v || !v.buf || !Lv || !actx || actx.state !== 'running' || muted) return; const src = actx.createBufferSource(), g = actx.createGain(); src.buffer = v.buf; src.playbackRate.value = VO_RATE; g.gain.value = 1.15; src.connect(g); g.connect(actx.destination); src.start(0, Lv[0], Lv[1]); OPEN.vo.push(src); };
+  const say = i => { endCap(OT_LINES[i]); const v = i === 4 ? PSND.vo5 : PSND.vo, Lv = i === 4 ? [0, 7.2] : DK_VO[i + 1]; /* (v202as74: Grimbald's line is its own take, snd/vo5.mp3: in the long take it was read 'firm, rousing', 4 dB louder than the rest, and sounded like another narrator) */ if (!v || !v.buf || !Lv || !actx || actx.state !== 'running' || muted) return; const src = actx.createBufferSource(), g = actx.createGain(); src.buffer = v.buf; src.playbackRate.value = VO_RATE; g.gain.value = 1.15; src.connect(g); g.connect(actx.destination); src.start(0, Lv[0], Lv[1]); OPEN.vo.push(src); };
   const clink = () => { tone(1500 + Math.random() * 300, .07, 'triangle', .05); tone(760, .12, 'square', .025); };
   const clear = () => { for (const c of cards) { if (c.m.parent) c.m.parent.remove(c.m); c.m.geometry.dispose(); c.m.material.dispose(); } cards.length = 0; for (const g of groups) PA.g && PA.g.remove(g); groups.length = 0; her = []; camp = []; };
   const fin = () => { night(0); if (meadowBack) meadowBack.visible = true; for (const o of meadowBits) o.visible = true; clear(); endCap('', 0, 1); OPEN.mus = false; puReset(); G.foeRise = undefined; PA.poseHold = null; G.oneTake = false; gameEl.classList.remove('ot'); stageClear(false); }; // (v202r: the whole stage comes back, the aim line too: it had been left hidden)
@@ -8889,7 +8889,7 @@ function oneTake() {
 }
 function otWarm() { // (v202as22) the opening's own cut-outs, fetched while the book is read
   if (PAPER !== 'a') return; for (const w of ['w2', 'w3', 'w4']) for (const n of ['castle', 'gb_idle', 'gb_roar']) paTex(w + '/' + n); for (const w of ['w2', 'w3', 'w4']) { paTex('open/gr_' + w); paTex('open/hb_' + w); } for (let j = 0; j < 5; j++) paTex('open/p3_c' + j);
-  for (const n of ['o_smith', 'o_forge', 'o_king', 'o_sekra', 'o_hrimgar', 'o_fire', 'p1_ground', 'p1_back', 'p1_c0']) paTex('open/' + n); for (const n of ['hs_grunt', 'hs_rogue', 'hs_warrior', 'back']) paTex(n); psLoad('pop');
+  for (const n of ['o_smith', 'o_forge', 'o_king', 'o_sekra', 'o_hrimgar', 'o_fire', 'p1_ground', 'p1_back', 'p1_c0']) paTex('open/' + n); for (const n of ['hs_grunt', 'hs_rogue', 'hs_warrior', 'back']) paTex(n); psLoad('pop'); psLoad('vo5');
 }
 function startCine(full) {
   if (PAPER === "a" && G.fromDesk && (full || !save.openSeen) && save.level <= WORLD_LEN) return oneTake(); // v202o: the long opening from the desk is one unbroken shot
