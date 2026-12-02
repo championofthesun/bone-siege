@@ -7991,11 +7991,11 @@ function showMenu() {
   if (G.practice) { if (G.practiceKeep) save = JSON.parse(G.practiceKeep); G.practice = false; G.practiceKeep = null; save.sfx = !muted; save.mus = MUS.on; }
   openLv(false); if (G.lvPick) { G.lvPick = false; setTimeout(() => { if (G.mode === 'menu' && $('upSheet').hidden) openLv(true); }, 900); } /* (back from a test level: the list again, for the next one) */
   $('rewDot').classList.toggle('on', rewardsReady()); // back from a boss practice: your real progress returns
-  gameEl.classList.toggle('papermenu', G.worldOverride == null); /* (v202as: the Endless Road too) */ { const tw = G.worldOverride != null ? G.worldOverride : worldOf(save.level); new Image().src = titleArt(tw); $('menu').dataset.w = tw; } ptSizes();
+  gameEl.classList.add('papermenu'); /* (v202as84: previewing a land keeps the storybook title page, with that land's art: it fell back to the old title page) */ /* (v202as: the Endless Road too) */ { const tw = G.worldOverride != null ? G.worldOverride : worldOf(save.level); new Image().src = titleArt(tw); $('menu').dataset.w = tw; } ptSizes();
   { const pm = gameEl.classList.contains('papermenu'), up = $('upToggle'), pills = $('mapBtn').parentNode, dot = $('rewDot').classList.contains('on'); // (v201) the title page: Upgrades joins the pills, painted icons in place of emoji
     if (pm && up.parentNode !== pills) pills.insertBefore(up, $('rewardsBtn')); else if (!pm && up.parentNode === pills) $('boonMenu').after(up);
     $('mapBtn').innerHTML = pm ? '<img class="pi" src="models/paper/a/ui/scroll.webp" alt="">Map' : '🗺️ Map'; $('rewardsBtn').innerHTML = (pm ? '<img class="pi" src="models/paper/a/art/r_chest.webp" alt="">Rewards' : '🎁 Rewards') + '<i id="rewDot"></i>'; $('rewDot').classList.toggle('on', dot); }
-  G.menuSetup = true; setupLevel(save.level); G.menuSetup = false; G.mode = 'menu'; renderUpgrades(); if (G.worldOverride != null) menuArt(G.worldOverride); /* (v202as62: the old painting is only shown by Preview next world; the title page fetched 200 KB of it and never showed it) */ if (crowdReady && save.level >= 4) loadPaladinArt();
+  G.menuSetup = true; setupLevel(save.level); G.menuSetup = false; G.mode = 'menu'; renderUpgrades();  /* (v202as62: the old painting is only shown by Preview next world; the title page fetched 200 KB of it and never showed it) */ if (crowdReady && save.level >= 4) loadPaladinArt();
   $('menu').classList.add('on'); $('result').classList.remove('on'); $('boon').classList.remove('on'); gameEl.classList.add('overlay'); gameEl.classList.remove('lostwash'); POST.mat.uniforms.uWash.value = 0;
   { const L = boonList().map(id => BOON_BY[id]).filter(Boolean); $('boonMenu').innerHTML = gameEl.classList.contains('papermenu') ? '' : L.map(b => `<em style="--r:${BOON_CAT[b.c][1]}" title="${b.name}">${boonPic(b)}</em>`).join(''); } menuFit(); setTimeout(menuFit, 1600); /* (again once the page's entrance has settled) */
   if (save.boonDue && save.boonDue.n === save.level - 1) showBoons(() => showMenu()); // (the game was closed before the choice was made)
@@ -8400,6 +8400,7 @@ $('bossBtn').onclick = () => { $('bossRow').hidden = !$('bossRow').hidden; };
 /* (v202as60) Test a level: any level, played as a first-timer sees it (tales, entrances, story), on a copy of the save that is thrown away on the way back to the menu. Shown once ?dev is opened on a device (?dev=0 hides it again); ?level=N starts one straight away */
 
 { const q = new URLSearchParams(location.search); if (q.has('dev')) try { if (q.get('dev') === '0') localStorage.removeItem('skullstorm.dev'); else localStorage.setItem('skullstorm.dev', '1'); } catch (e) {} }
+try { if (new URLSearchParams(location.search).has('level')) localStorage.setItem('skullstorm.dev', '1'); } catch (e) {} /* (v202as84: opened once with ?level, this device keeps the level list) */
 function devOn() { try { return localStorage.getItem('skullstorm.dev') === '1' || new URLSearchParams(location.search).has('level'); } catch (e) { return false; } };
 function openLv(on) {
   $('lvSheet').hidden = !on; if (!on) return;
