@@ -1483,6 +1483,7 @@ const camera = new THREE.PerspectiveCamera(55, 0.5, 0.4, 200);
 const CAM = new THREE.Vector3(0, 29, 8.5), LOOK = new THREE.Vector3(0, 0, -20.5);
 // portrait phones get a lower, closer camera: the road fills the width and the army reads about a third bigger (the far
 // scenery and the top of the castle go under the HUD, where little of it showed anyway)
+const CAM_LOW = new THREE.Vector3(0, 17, 12), LOOK_LOW = new THREE.Vector3(0, 3, -19.4), LOW_CAM_LV = new Set([1]); /* (v202as82) the trial's lower camera, and the levels it is on */
 const CAM_WIDE = CAM.clone(), LOOK_WIDE = LOOK.clone(), CAM_TALL = new THREE.Vector3(0, 22.5, 7.8), LOOK_TALL = new THREE.Vector3(0, 1, -20); // about 47° down, tilted back enough that the Bone King stands in view over his castle all battle, the cannon clear of the camp bar at the bottom
 
 // sky gradient + fog: repainted by each world
@@ -5782,7 +5783,7 @@ function setupLevel(n) {
   boonsOn(); G.hornT = 0;
   if (BACK && !G.sim) BACK.reset(); // (everything back on the live list before anything is rebuilt or joined)
   if (!G.sim) clearToasts(); G.tauntT = -99; MUS.lift = MUS.push = 0; // (the King's taunt timer runs on G.t, which restarts each level, and the music's key change must not carry over)
-  gameEl.classList.remove('cine'); G.level = n; if (HEAL.on) worldIdx = -1; /* (a healed land is built again as it was) */ G.cfg = levelCfg(n, n === save.level ? save.fails || 0 : 0); if (G.sim && G.cfgPatch) Object.assign(G.cfg, G.cfgPatch); applyWorld(G.worldOverride != null ? G.worldOverride : worldOf(n)); citPlace(n);
+  gameEl.classList.remove('cine'); G.level = n; try { camPick(); } catch (e) {} if (HEAL.on) worldIdx = -1; /* (a healed land is built again as it was) */ G.cfg = levelCfg(n, n === save.level ? save.fails || 0 : 0); if (G.sim && G.cfgPatch) Object.assign(G.cfg, G.cfgPatch); applyWorld(G.worldOverride != null ? G.worldOverride : worldOf(n)); citPlace(n);
   for (const g of G.gates) { disposeGroup(g.mesh); if (g.mesh.userData.good) { g.mesh.userData.good.dispose(); g.mesh.userData.poor.dispose(); } }
   G.gates = boonGates(G.cfg.gates, n).map((g, i) => ({ ...g, z: g.z - 2.1, bit: 1 << i, cx: g.x, pulse: 0, ready: true, cool: 0, mesh: makeGateMesh({ ...g, z: g.z - 2.1 }) })); // rows sit a little further up, clear of the gatehouse
   if (FUSE && !G.sim) FUSE.gates(G.gates);
@@ -7905,10 +7906,11 @@ function sizePost() {
   POST.mat.uniforms.uTexel.value.set(1 / _db.x, 1 / _db.y);
   POST.mat.uniforms.uSharp.value = clamp(.15 + .2 * (DPR / pixelRatio - 1), .15, .35); // kept light: strong sharpening on an upscaled image turns the sprites' hard outlines into stair-steps
 }
+function camPick() { const tall = camera.aspect < .72, low = tall && LOW_CAM_LV.has(G.level); CAM.copy(low ? CAM_LOW : tall ? CAM_TALL : CAM_WIDE); LOOK.copy(low ? LOOK_LOW : tall ? LOOK_TALL : LOOK_WIDE); } // (v202as82: a level can have the lower camera)
 function resize() { G.pauseDrawn = false; // (a resize clears the canvas: redraw the paused frame)
   const w = gameEl.clientWidth, h = gameEl.clientHeight; if (!w || !h) return; VIEW.w = w; VIEW.h = h;
   renderer.setSize(w, h, false); camera.aspect = w / h; sizePost();
-  const tall = camera.aspect < .72; CAM.copy(tall ? CAM_TALL : CAM_WIDE); LOOK.copy(tall ? LOOK_TALL : LOOK_WIDE);
+  camPick(); const tall = camera.aspect < .72;
   camera.fov = tall ? (camera.aspect < .5 ? 59 : 57) : 54; camera.updateProjectionMatrix();
 }
 window.addEventListener('resize', resize);
@@ -8991,7 +8993,7 @@ function dkBuild() {
   d.querySelector('.dk-snd').addEventListener('click', e => { e.stopPropagation(); audio(); if (actx && actx.resume) actx.resume(); e.currentTarget.classList.remove('on'); }); // (v202u: sound for the storyteller, without turning a page)
   gameEl.appendChild(d); DK.el = d; return d;
 }
-const DK_OPEN = 1.155 * 36 / 46 * .9; /* (v202as80: a tenth smaller, so the open spread lying on the table stays inside a phone screen) */ /* (v202as38: the closed book is 46% of the screen now, so it eases back as it opens) */ // (v202as37) as the cover opens the camera leans in this far: the 2:3 spread then is as wide as the old 3:4 one at 1.32x
+const DK_PUSH = .3; /* (v202as82) how far the camera eases in on the open book before the dive */ const DK_OPEN = 1.155 * 36 / 46 * .9; /* (v202as80: a tenth smaller, so the open spread lying on the table stays inside a phone screen) */ /* (v202as38: the closed book is 46% of the screen now, so it eases back as it opens) */ // (v202as37) as the cover opens the camera leans in this far: the 2:3 spread then is as wide as the old 3:4 one at 1.32x
 function dkSplit(st, leaf) { // (v202as41) each pop-up piece is cut at the spine: the part left of it stays on the left page, the part right of it goes onto the turning page (a copy of the stage inside the leaf, in the same place)
   st.classList.add('closing'); const S = st.offsetWidth / 2, cl = st.cloneNode(true); cl.className = 'dk-stage pop closing dk-ride'; cl.style.inset = '0 0 0 -100%'; leaf.appendChild(cl);
   const P = [...st.querySelectorAll('.pw')], Q = [...cl.querySelectorAll('.pw')]; st._pw = []; st._pw2 = []; st._ride = cl;
@@ -9013,7 +9015,7 @@ function dkOpen(long) {
   const snd = d.querySelector('.dk-snd'); if (snd) snd.classList.toggle('on', !!(long && (!actx || actx.state !== 'running')));
   const snapScene = () => { try { render(); const url = renderer.domElement.toDataURL('image/jpeg', .95), p2 = world.querySelector('.dk-p2'); let im = world.querySelector('.dk-p2 .dk-snap'); if (!im && p2) { im = document.createElement('img'); im.className = 'dk-snap'; im.alt = ''; p2.prepend(im); }
     if (im) { const W = d.clientWidth, H = d.clientHeight; im.style.width = W + 'px'; im.style.height = H + 'px'; im.style.transform = `translateX(${((p2.offsetWidth - W / k) / 2).toFixed(2)}px) scale(${(1 / k).toFixed(5)})`; im.src = url; } } /* (v202as81b: the screen's own shape, shrunk onto the middle of the page: stretched to the page's shape it ended the dive wider than the scene) */ catch (e) { console.error(e); } }; // (v202as81: laid out at the size it ends the dive at, and shrunk onto the page)
-  world.style.transform = ''; const setEl = d.querySelector('.dk-set'), lo = new DOMMatrix(getComputedStyle(world).transform).m42; /* (v202as81b: how far below the middle the stylesheet lays it, on the painting's open wood) */ if (setEl) setEl.style.transformOrigin = world.style.transformOrigin;
+  world.style.transform = ''; const popY = -.12 * book.offsetHeight * DK_OPEN, /* (eased in about the book's middle, he rises into the open space above the caption; it lifts a touch more) */ setEl = d.querySelector('.dk-set'), lo = new DOMMatrix(getComputedStyle(world).transform).m42; /* (v202as81b: how far below the middle the stylesheet lays it, on the painting's open wood) */ if (setEl) setEl.style.transformOrigin = world.style.transformOrigin;
   DK.next = () => { if (S.ph === 'type') S.full = true; else if (S.ph === 'hold') S.hold = 0; }; // a tap: finish the words, or turn the page now
   const step = now => {
     if (!DK.on) return; const t = (now - DK.t0) / 1000;
@@ -9035,10 +9037,10 @@ function dkOpen(long) {
       const st = l._st; if (st && st._pw && !st._done) { const fr = 1 - Math.pow(1 - clamp((t - S.turns[i]) / .45, 0, 1), 2.2), op = clamp((1 - fr) / .3, 0, 1); /* (v202as42: flat within .45 s of the turn starting, while the page has barely lifted: folding with the page's own progress left the figure standing as it was cut at the spine and swept through) */ /* (v202as41) like a real pop-up: the left part folds down onto the left page; the right part rides on the turning page, folding flat against it as it swings over, and ends shut between the pages */
         for (const [e, a] of st._pw.concat(st._pw2)) e.style.transform = `translateX(-50%) rotateX(${(a * (1 - fr)).toFixed(2)}deg) scaleY(${(1 - .82 * fr).toFixed(3)})`; for (const [e] of st._pw.concat(st._pw2)) e.style.opacity = op.toFixed(3); /* (v202as42: the last of it, a thin flat strip at its base, goes into the page: left lying there it read as a smear on the map) */ /* (v202as42: and each piece draws down toward its base as it folds, like a card into its slot: lying full length on the tilted page it still read as a standing figure cut in half at the spine) */
         if (u >= .9 && i === N - 1 && !S.endp) { S.endp = true; const e = cover.querySelector('.dk-endp'); if (e) e.style.backgroundImage = 'none'; } /* (v202as81b: under the last turned leaf the left page is plain paper: the Bone King's ground showed as a green line along its foot) */ if (u >= .56 && st._ride) { st._ride.remove(); st._ride = null; } /* (flat on the page's underside by now) */ if (u >= .97) { st._done = true; st.classList.add('gone'); } } });
-    caps.forEach((c, j) => c.classList.toggle('on', !!N && j === S.i && (S.ph === 'type' || S.ph === 'hold'))); d.classList.toggle('open', cu > .99); /* (v202as81: the left board appears only once the cover lies on it: it showed flat on the table while the cover was still standing) */ const tilt = 50 * (1 - du), /* (v202as80: lying at the table's angle, held as it opens: it tipped from 26 to 58 degrees and read as a bounce) */ /* (v202v: the open book lies back, so the pop-ups stand up off it) */ sc = DK_OPEN + (k - DK_OPEN) * du; /* (v202z: once the cover is open the camera leans in on the spread) */
+    caps.forEach((c, j) => c.classList.toggle('on', !!N && j === S.i && (S.ph === 'type' || S.ph === 'hold'))); d.classList.toggle('open', cu > .99); /* (v202as81: the left board appears only once the cover lies on it: it showed flat on the table while the cover was still standing) */ const tilt = 50 * (1 - du), /* (v202as80: lying at the table's angle, held as it opens: it tipped from 26 to 58 degrees and read as a bounce) */ /* (v202v: the open book lies back, so the pop-ups stand up off it) */ zp = N ? 1 + DK_PUSH * (1 - Math.exp(-Math.max(0, (S.ph === 'dive' ? Math.min(t, S.dive) : t) - COV[1] - .7) / 3.2)) : 1, z0 = DK_OPEN * zp, sc = z0 + (k - z0) * du; /* (v202as82) from .7 s after the cover lands the camera eases in on him (zp), on through the turn; the dive goes on from there */
     d.style.setProperty('--lit', (1 - du).toFixed(3));
-    { const cx = hb * DK_OPEN * (1 - du), cy = dyC * du + lo * (1 - du), r = sc / DK_OPEN; world.style.transform = `translate(${cx.toFixed(1)}px,${cy.toFixed(1)}px) rotateX(${tilt.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
-      if (setEl) setEl.style.transform = du > 0 ? `translate(${(cx - r * hb * DK_OPEN).toFixed(1)}px,${(cy - r * lo).toFixed(1)}px) scale(${r.toFixed(4)})` : ''; } /* (v202as81) the book lies still where it is on the table, its back half closed where it will stay, and only the cover swings open; in the dive the table goes with it (the spot under the book stays under it): the camera moves, not the book */ // (the closed book sits centred, slides so the open spread is centred, and in the dive the right page comes to fill the screen)
+    { const cx = hb * sc * (1 - du), cy = dyC * du + (lo + (zp - 1) * popY) * (1 - du), r = sc / DK_OPEN; /* (the spine stays mid-screen as it eases in) */ world.style.transform = `translate(${cx.toFixed(1)}px,${cy.toFixed(1)}px) rotateX(${tilt.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
+      if (setEl) setEl.style.transform = r > 1.0001 ? `translate(${(cx - r * hb * DK_OPEN).toFixed(1)}px,${(cy - r * lo).toFixed(1)}px) scale(${r.toFixed(4)})` : ''; } /* (v202as81) the book lies still where it is on the table, its back half closed where it will stay, and only the cover swings open; in the dive the table goes with it (the spot under the book stays under it): the camera moves, not the book */ // (the closed book sits centred, slides so the open spread is centred, and in the dive the right page comes to fill the screen)
     glow.style.opacity = (Math.sin(clamp((t - COV[0]) / (COV[1] - COV[0] + .5), 0, 1) * Math.PI) * .8).toFixed(3); gilt.style.opacity = (1 - du).toFixed(3);
     if (!DK.cine && S.ph === 'dive' && t > S.dive - .1) { DK.cine = true; d.classList.remove('tale'); G.fromDesk = true; try { startCine(long); } catch (e) { console.error(e); } }
     const fade = S.ph === 'dive' ? S.dive + DIVE : 1e9; d.style.opacity = t < fade ? 1 : Math.max(0, 1 - (t - fade) / .12).toFixed(3);
