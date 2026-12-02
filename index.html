@@ -1545,6 +1545,18 @@ function merge(parts) {
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   g.computeBoundingSphere(); return g;
 }
+function woodTex(rep) { // (v202as87) painted wood planks, seamless both ways: the table the pop-up book lies on (the one in the opening)
+  return canvasTex(1024, 1024, (x, w, h) => { const N = 8, ph = h / N; let sd = 7; const rnd = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+    const TONES = [[112, 68, 38], [102, 61, 34], [118, 74, 43], [97, 58, 32]];
+    for (let i = 0; i < N; i++) { const y0 = i * ph; x.fillStyle = `rgb(${TONES[i % 4]})`; x.fillRect(0, y0, w, ph);
+      { const g = x.createLinearGradient(0, 0, w, 0), a0 = .04 + rnd() * .06; g.addColorStop(0, `rgba(150,96,56,${a0})`); for (let k = 1; k < 4; k++) g.addColorStop(k / 4, `rgba(${rnd() < .5 ? '60,32,14' : '150,96,56'},${(.04 + rnd() * .08).toFixed(3)})`); g.addColorStop(1, `rgba(150,96,56,${a0})`); x.fillStyle = g; x.fillRect(0, y0, w, ph); } // (light and dark along the plank)
+      for (let j = 0; j < 16; j++) { const yy = y0 + 7 + rnd() * (ph - 14), amp = 1.5 + rnd() * 5, k1 = 1 + Math.floor(rnd() * 3), f0 = rnd() * 6.283; x.strokeStyle = `rgba(52,26,10,${(.14 + rnd() * .22).toFixed(3)})`; x.lineWidth = .8 + rnd() * 1.6; x.beginPath();
+        for (let px = 0; px <= w; px += 8) { const py = yy + amp * Math.sin(px / w * 6.2832 * k1 + f0); px ? x.lineTo(px, py) : x.moveTo(px, py); } x.stroke(); } // (the grain: whole waves across the width, so it tiles)
+      if (rnd() < .55) { const kx = rnd() * w, ky = y0 + ph * .32 + rnd() * ph * .36, rx = 14 + rnd() * 18, ry = 6 + rnd() * 5; for (const ox of [-w, 0, w]) { x.strokeStyle = 'rgba(48,22,8,.45)'; x.lineWidth = 2; for (let r = 0; r < 3; r++) { x.beginPath(); x.ellipse(kx + ox, ky, rx - r * 5, Math.max(1, ry - r * 1.8), 0, 0, 6.2832); x.stroke(); } x.fillStyle = 'rgba(60,28,10,.5)'; x.beginPath(); x.ellipse(kx + ox, ky, rx * .3, ry * .4, 0, 0, 6.2832); x.fill(); } } // (a knot)
+      const jx = rnd() * w; x.fillStyle = 'rgba(30,14,5,.8)'; x.fillRect(jx, y0, 3, ph); x.fillStyle = 'rgba(190,130,80,.22)'; x.fillRect(jx + 3, y0, 2, ph); // (where two boards meet)
+      x.fillStyle = 'rgba(28,13,5,.9)'; x.fillRect(0, y0, w, 4); x.fillStyle = 'rgba(190,130,80,.25)'; x.fillRect(0, y0 + 4, w, 2); x.fillStyle = 'rgba(20,8,2,.22)'; x.fillRect(0, y0 + ph - 6, w, 6); } // (the gap between planks)
+  }, rep);
+}
 function canvasTex(w, h, draw, repeat) {
   const cv = document.createElement('canvas'); cv.width = w; cv.height = h; draw(cv.getContext('2d'), w, h);
   const t = new THREE.CanvasTexture(cv); t.encoding = THREE.sRGBEncoding; t.anisotropy = MAX_ANISO;
@@ -5339,6 +5351,7 @@ function paBuild() {
     fragmentShader: 'varying vec2 vUv; void main() { float side = 1.0 - smoothstep(.45, 1.0, abs(vUv.x * 2.0 - 1.0)); gl_FragColor = vec4(.12, .08, .05, .72 * pow(vUv.y, 1.4) * side); }' }); // (v202ac) the cut-outs' contact shadow: v = 1 is the card's foot
   const table = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), new THREE.MeshBasicMaterial({ color: C(PA_LOOK[PA.w].cloth), toneMapped: false, fog: false })); table.rotation.x = -Math.PI / 2; table.position.set(0, -.6, -40); g.add(table); // the book's cloth cover
   const PW = 33, PH = PW * PAGE_H / PAGE_W, PZ = -50 + PH / 2; // the painted road (0.314 of the page) is the game's road; the painted river runs just in front of the castle, a moat
+  { const T = 26, WX = 320, WZ = 170, wd = new THREE.Mesh(new THREE.PlaneGeometry(WX, WZ), new THREE.MeshBasicMaterial({ map: PA.woodT || (PA.woodT = woodTex([WX / T, WZ / T])), color: C('#e6d3c0'), toneMapped: false, fog: false })); wd.rotation.x = -Math.PI / 2; wd.position.set(0, -.5, -30); g.add(wd); } // (v202as87) the table under the book, out past the page on every side
   const under = new THREE.Mesh(new THREE.PlaneGeometry(PW + 1.2, PH + .8), new THREE.MeshBasicMaterial({ color: C('#e9dcc0'), toneMapped: false, fog: false })); under.rotation.x = -Math.PI / 2; under.position.set(0, -.04, PZ + .25); g.add(under); // the stack of pages under the top one
   const page = new THREE.Mesh(new THREE.PlaneGeometry(PW, PH), new THREE.MeshBasicMaterial({ map: paTex('page'), toneMapped: false, fog: false })); page.rotation.x = -Math.PI / 2; page.position.set(0, -.01, PZ); g.add(page);
   { const FD = PW * 1536 / 2048, bow = d => d <= 0 ? 0 : -.3 * (1 - Math.min(1, d / 3) ** 2 * (3 - 2 * Math.min(1, d / 3))); // the far page dips gently into the fold
